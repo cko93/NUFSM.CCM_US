@@ -120,5 +120,14 @@ const secondaryLinks = [
     <footer class="site-footer">
       <nav aria-label="Site information"><NavLinks links={secondaryLinks} /></nav>
     </footer>
+    <script is:inline>
+      document.addEventListener('keydown', (event) => {
+        if (event.key !== 'Escape') return;
+        const menu = document.querySelector('details.mobile-menu[open]');
+        if (!menu) return;
+        menu.removeAttribute('open');
+        menu.querySelector('summary')?.focus();
+      });
+    </script>
   </body>
 </html>

@@ -101,12 +101,13 @@ body {
 .nav-links a:hover,
 .search-link:hover,
 .mobile-menu summary:hover,
-.nav-links a[data-active],
+.nav-links a[aria-current='true'],
 .nav-links a[aria-current='page'],
 .search-link[aria-current='page'] {
   background: var(--color-background-muted);
 }
 
+.nav-links a[aria-current='true'],
 .nav-links a[aria-current='page'],
 .search-link[aria-current='page'] {
   text-decoration: underline;

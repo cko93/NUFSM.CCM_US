@@ -8,6 +8,6 @@ const { links } = Astro.props;
 
 <ul class="nav-links" role="list">
   {links.map(({ label, href, current, active }) => (
-    <li><a href={href} aria-current={current ? 'page' : undefined} data-active={active || undefined}>{label}</a></li>
+    <li><a href={href} aria-current={current ? 'page' : active ? 'true' : undefined}>{label}</a></li>
   ))}
 </ul>
