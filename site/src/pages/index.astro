@@ -1,0 +1,11 @@
+---
+import Shell from '../layouts/Shell.astro';
+import { siteUrl } from '../lib/site-url';
+---
+
+<Shell>
+  <h1>Critical Care POCUS Curriculum</h1>
+  <p>The Astro curriculum preview starts with Module 01.</p>
+  <p><a href={siteUrl('modules/01-windows.html')}>Module 01 · Windows &amp; Image Acquisition</a></p>
+  <p><a href={siteUrl('risk-gate.html')}>Astryx risk gate</a></p>
+</Shell>

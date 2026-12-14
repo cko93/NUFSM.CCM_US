@@ -1,0 +1,85 @@
+---
+import '@astryxdesign/core/reset.css';
+import '@astryxdesign/core/astryx.css';
+import '@astryxdesign/theme-neutral/theme.css';
+import './shell.css';
+import { siteUrl } from '../lib/site-url';
+
+interface Props {
+  title?: string;
+}
+
+const { title } = Astro.props;
+const siteTitle = 'Critical Care POCUS Curriculum';
+---
+
+<!doctype html>
+<html lang="en" data-astryx-theme="neutral">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title ? `${title} | ${siteTitle}` : siteTitle}</title>
+    <script is:inline>
+      (() => {
+        const root = document.documentElement;
+        const storageKey = 'nufsm-theme';
+        const system = window.matchMedia('(prefers-color-scheme: dark)');
+        const picker = 'select[data-theme-picker]';
+        let preference = 'system';
+
+        try {
+          const stored = localStorage.getItem(storageKey);
+          if (stored === 'light' || stored === 'dark') preference = stored;
+        } catch {
+          // Keep System when storage is unavailable.
+        }
+
+        function applyTheme() {
+          root.dataset.themePreference = preference;
+          root.dataset.theme = preference === 'system'
+            ? (system.matches ? 'dark' : 'light')
+            : preference;
+        }
+
+        function syncPickers() {
+          for (const select of document.querySelectorAll(picker)) {
+            select.value = preference;
+            select.disabled = false;
+          }
+        }
+
+        applyTheme();
+        system.addEventListener('change', applyTheme);
+        document.addEventListener('DOMContentLoaded', syncPickers);
+        document.addEventListener('change', (event) => {
+          const select = event.target;
+          if (!(select instanceof HTMLSelectElement) || !select.matches(picker)) return;
+          preference = select.value;
+          applyTheme();
+          syncPickers();
+          try {
+            localStorage.setItem(storageKey, preference);
+          } catch {
+            // An explicit choice still works until this page closes.
+          }
+        });
+      })();
+    </script>
+  </head>
+  <body>
+    <header class="site-header">
+      <a href={siteUrl('index.html')}>{siteTitle}</a>
+      <label class="theme-picker">
+        Theme
+        <select data-theme-picker disabled>
+          <option value="system">System</option>
+          <option value="light">Light</option>
+          <option value="dark">Dark</option>
+        </select>
+      </label>
+    </header>
+    <main class="site-main">
+      <slot />
+    </main>
+  </body>
+</html>
