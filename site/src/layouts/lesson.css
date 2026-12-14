@@ -42,15 +42,13 @@
 .lesson-body ol { list-style: decimal; }
 .lesson-body hr { border: 0; border-block-start: 1px solid var(--color-border); }
 
-.lesson-body table,
-.pilot-credits table {
+.lesson-body table {
   width: 100%;
   table-layout: fixed;
   border-collapse: collapse;
 }
 
-.lesson-body :is(th, td),
-.pilot-credits :is(th, td) {
+.lesson-body :is(th, td) {
   padding: var(--spacing-2);
   border-block-end: 1px solid var(--color-border);
   text-align: start;
@@ -58,8 +56,7 @@
   overflow-wrap: anywhere;
 }
 
-.lesson-body th,
-.pilot-credits th {
+.lesson-body th {
   background: var(--color-background-muted);
 }
 

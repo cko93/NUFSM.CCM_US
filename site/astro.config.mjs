@@ -6,6 +6,7 @@ import { moduleAssets } from './scripts/module-assets.mjs';
 import { legacyHeadings } from './scripts/pilot-anchors.mjs';
 import { anchorFile, convertedModules, readText } from './scripts/pilot-source.mjs';
 import { reviewModuleBuilds } from './scripts/pilot-review.mjs';
+import { checkCredits } from './scripts/credits.mjs';
 
 const anchors = Object.fromEntries(await Promise.all((await convertedModules()).map(async ({ stem }) => [
   stem, JSON.parse(await readText(anchorFile(stem))),
@@ -26,7 +27,12 @@ export default defineConfig({
     react(), mdx(), moduleAssets(),
     {
       name: 'pocus-module-review',
-      hooks: { 'astro:build:done': ({ dir }) => reviewModuleBuilds(dir) },
+      hooks: {
+        async 'astro:build:done'({ dir }) {
+          await reviewModuleBuilds(dir);
+          await checkCredits(dir);
+        },
+      },
     },
   ],
 });

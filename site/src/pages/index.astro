@@ -1,8 +1,14 @@
 ---
 import { Button } from '@astryxdesign/core/Button';
+import type { MarkdownHeading } from 'astro';
 import Shell from '../layouts/Shell.astro';
-import { moduleGroups } from '../lib/modules';
+import { moduleGroups, modules } from '../lib/modules';
 import { siteAssetUrl, siteUrl } from '../lib/site-url';
+
+const start = siteUrl(`modules/${modules[0].stem}.html`);
+const getHeadings = import.meta.glob<() => MarkdownHeading[]>('../content/modules/*.mdx', {
+  import: 'getHeadings', eager: true,
+});
 ---
 
 <Shell>
@@ -13,13 +19,14 @@ import { siteAssetUrl, siteUrl } from '../lib/site-url';
       Build skills in cardiac image acquisition and interpretation, extend them to lung,
       abdominal, and vascular ultrasound, then apply them to shock and cardiac arrest.
     </p>
-    <Button
-      className="site-action"
-      label="Start Module 01"
-      variant="primary"
-      size="lg"
-      href={siteUrl('modules/01-windows.html')}
-    />
+    <div data-pagefind-ignore>
+      <span data-progress-start>
+        <Button className="site-action" label="Start Module 01" variant="primary" size="lg" href={start} />
+      </span>
+      <span data-progress-resume hidden>
+        <Button className="site-action" label="Resume" variant="primary" size="lg" href={start} />
+      </span>
+    </div>
   </section>
 
   <section class="module-index" aria-labelledby="modules">
@@ -30,11 +37,17 @@ import { siteAssetUrl, siteUrl } from '../lib/site-url';
         <ol start={Number(group.modules[0].number)} role="list">
           {group.modules.map((module) => (
             <li>
-              <a class="module-link" href={siteUrl(`modules/${module.stem}.html`)}>
+              <a
+                class="module-link"
+                href={siteUrl(`modules/${module.stem}.html`)}
+                data-progress-module={module.number}
+                data-progress-sections={JSON.stringify(getHeadings[`../content/modules/${module.stem}.mdx`]().map(({ slug }) => slug))}
+              >
                 <span class="module-number">{module.number}</span>
                 <span>
                   <strong>{module.title}</strong>
                   <span class="module-prompt">{module.prompt}</span>
+                  <span class="module-completed" data-progress-completed data-pagefind-ignore hidden>Completed</span>
                 </span>
                 <span class="module-arrow" aria-hidden="true">→</span>
               </a>
@@ -43,6 +56,7 @@ import { siteAssetUrl, siteUrl } from '../lib/site-url';
         </ol>
       </section>
     ))}
+    <button type="button" class="clear-progress" data-progress-clear data-pagefind-ignore hidden>Clear progress</button>
   </section>
 
   <section class="tools" aria-labelledby="clinical-tools">
@@ -51,6 +65,10 @@ import { siteAssetUrl, siteUrl } from '../lib/site-url';
     <p>Faculty can review learner assessments in the <a href={siteAssetUrl('competency-dashboard.html')}>Competency Registry</a>.</p>
   </section>
 </Shell>
+
+<script>
+  import '../scripts/home-progress';
+</script>
 
 <style>
   .introduction {
@@ -135,6 +153,17 @@ import { siteAssetUrl, siteUrl } from '../lib/site-url';
   .module-prompt {
     display: block;
     font-size: 0.9375rem;
+  }
+
+  .module-completed {
+    color: var(--color-text-secondary);
+    font-size: 0.875rem;
+  }
+
+  .clear-progress {
+    margin-block-start: var(--spacing-3);
+    min-block-size: 44px;
+    text-decoration: underline;
   }
 
   .tools p {

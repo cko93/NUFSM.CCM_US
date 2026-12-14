@@ -3,10 +3,11 @@ import { parse, parseFragment } from 'parse5';
 import { markdownToHtml } from 'satteri';
 import { countModules } from './module-counts.mjs';
 import { publishedModule, snapshotAnchors } from './pilot-anchors.mjs';
-import { moduleCredits } from './pilot-credits.mjs';
+import { moduleCredits } from './credits.mjs';
+import reviewLinks from '../src/content/review-links.json' with { type: 'json' };
 import {
   anchorFile, assetPath, attr, convertedModules, elements, frontmatter, hasAttr, normalize, normalizeQuotes, qmdMedia, qmdQuiz,
-  readText, repository, site, textContent,
+  modules as manifest, readText, repository, site, textContent,
 } from './pilot-source.mjs';
 
 const base = '/NUFSM.CCM_US/';
@@ -21,10 +22,10 @@ function isChrome(node) {
     || classes.some((name) => ['lecture-play', 'callout-title-container'].includes(name));
 }
 
-export function textBlocks(root, imageMarker) {
+export function textBlocks(root, imageMarker, approvedLinks = new Set()) {
   const parts = [];
   function visit(node) {
-    if (isChrome(node)) return;
+    if (isChrome(node) || approvedLinks.has(node)) return;
     if (node.nodeName === '#text') {
       parts.push(node.value);
       return;
@@ -77,14 +78,61 @@ function differences(before, after) {
   return changes;
 }
 
-function links(root) {
+function links(root, approvedLinks = new Set()) {
   return [...elements(root)].filter((node) => node.tagName === 'a' && !isChrome(node))
     .filter((node) => {
       for (let parent = node.parentNode; parent; parent = parent.parentNode) {
-        if (isChrome(parent)) return false;
+        if (isChrome(parent) || approvedLinks.has(parent)) return false;
       }
       return hasAttr(node, 'href');
     }).map((node) => attr(node, 'href'));
+}
+
+function checkReviewLinks(article, stem, htmlByPath, errors) {
+  const expected = new Map(Object.entries(reviewLinks).filter(([, link]) => link.from === stem));
+  const approved = new Set();
+  const reviewed = [];
+  let section;
+  for (const node of elements(article)) {
+    if (/^h[2-6]$/.test(node.tagName)) section = attr(node, 'id');
+    if (!hasAttr(node, 'data-review-link')) continue;
+    const id = attr(node, 'data-review-link');
+    const link = expected.get(id);
+    const destination = manifest.find(({ number }) => number === link?.module);
+    const path = destination && `${base}modules/${destination.stem}.html`;
+    const href = path && `${path}#${encodeURIComponent(link.section)}`;
+    const rendered = [...elements(node)];
+    if (!link || section !== link.fromSection || node.tagName !== 'p' || rendered.length !== 2
+        || rendered[1].tagName !== 'a' || attr(rendered[1], 'href') !== href
+        || normalize(textContent(node)) !== `Review: ${link.label}`
+        || !hasAttr(node, 'data-pagefind-ignore')
+        || !htmlByPath.get(path)?.some((target) => attr(target, 'id') === link.section)) {
+      errors.push(`Invalid or undeclared review link: ${id}`);
+      continue;
+    }
+    approved.add(node);
+    reviewed.push(`- ${section} → ${href}`);
+    expected.delete(id);
+  }
+  if (expected.size) errors.push(`Missing declared review links: ${[...expected.keys()].join(', ')}`);
+  return { approved, reviewed };
+}
+
+function checkSequence(nodes, stem, errors) {
+  const index = manifest.findIndex((module) => module.stem === stem);
+  const previous = manifest[index - 1];
+  const next = manifest[index + 1];
+  const nav = nodes.find((node) => node.tagName === 'nav' && attr(node, 'aria-label') === 'Module sequence');
+  const expected = [
+    ...(previous ? [[`${base}modules/${previous.stem}.html`, `Previous · ${previous.number} ${previous.title}`, 'prev']] : []),
+    next ? [`${base}modules/${next.stem}.html`, `Next · ${next.number} ${next.title}`, 'next']
+      : [`${base}index.html#modules`, 'Back to curriculum', null],
+  ];
+  const rendered = nav && [...elements(nav)].filter(({ tagName }) => tagName === 'a')
+    .map((node) => [attr(node, 'href'), normalize(textContent(node)), attr(node, 'rel') ?? null]);
+  if (!nav || !hasAttr(nav, 'data-pagefind-ignore') || JSON.stringify(rendered) !== JSON.stringify(expected)) {
+    errors.push('Module sequence links differ from the display order.');
+  }
 }
 
 const mediaNodes = (root) => [...elements(root)].filter(({ tagName }) => tagName === 'img');
@@ -149,6 +197,8 @@ async function reviewModuleBuild(dist, number, stem, { htmlByPath, creditIds, cr
   const publishedArticle = [...elements(published)].find((node) => attr(node, 'id') === 'quarto-document-content');
   if (!article || !publishedArticle) throw new Error(`Could not locate the ${stem} teaching article in both rendered pages.`);
   checkIds(nodes, anchors, errors);
+  checkSequence(nodes, stem, errors);
+  const { approved, reviewed } = checkReviewLinks(article, stem, htmlByPath, errors);
   if (JSON.stringify(anchors) !== JSON.stringify(await snapshotAnchors(stem, published))) {
     errors.push('The checked-in snapshot differs from the published lesson. Review and refresh the baseline.');
   }
@@ -157,15 +207,15 @@ async function reviewModuleBuild(dist, number, stem, { htmlByPath, creditIds, cr
   const parsedSource = await sourceHtml(body);
   const metadata = [fields.title, fields.subtitle].filter(Boolean);
   const expectedText = [...metadata, ...textBlocks(parsedSource)];
-  const mdxText = textBlocks(article);
+  const mdxText = textBlocks(article, undefined, approved);
   const oldText = textBlocks(publishedArticle);
   const textDiff = differences(expectedText, mdxText);
   if (textDiff.length) errors.push('QMD and rendered MDX text differ.');
-  const orderDiff = differences([...metadata, ...textBlocks(parsedSource, orderedMedia)], textBlocks(article, orderedMedia));
+  const orderDiff = differences([...metadata, ...textBlocks(parsedSource, orderedMedia)], textBlocks(article, orderedMedia, approved));
   if (orderDiff.length) errors.push('QMD and rendered MDX interleaving of text and media differs.');
 
   const expectedLinks = links(parsedSource).map(resolveLink);
-  const mdxLinks = links(article).map((href) => new URL(href, lessonUrl).href);
+  const mdxLinks = links(article, approved).map((href) => new URL(href, lessonUrl).href);
   const oldLinks = anchors.links.map(resolveLink);
   const linkDiff = differences(expectedLinks, mdxLinks);
   if (linkDiff.length) errors.push('QMD and rendered MDX authored links differ.');
@@ -223,9 +273,9 @@ async function reviewModuleBuild(dist, number, stem, { htmlByPath, creditIds, cr
         || url.origin !== origin || url.pathname !== `${base}credits.html` || !row || !creditIds.has(creditId)) {
       errors.push(`Missing specific credit or clip controls: ${attr(mediaNodes(figure)[0] ?? {}, 'src')}`);
     }
-    if (row?.contributor === 'Contributor pending') {
+    if (row?.pending) {
       pending.add(`${row.title} (${creditId})`);
-      if (!textContent(credit).includes('Credit pending')) errors.push(`Missing pending-credit label for ${creditId}.`);
+      if (!credit || !textContent(credit).includes('Contributor pending')) errors.push(`Missing pending-credit label for ${creditId}.`);
     }
   }
 
@@ -244,7 +294,10 @@ async function reviewModuleBuild(dist, number, stem, { htmlByPath, creditIds, cr
     for (const role of ['question', 'answer']) {
       const attrName = `data-quiz-${role}`;
       const parts = children.filter((node) => hasAttr(node, attrName));
-      if (parts.length !== 1 || !normalize(textContent(parts[0]))) errors.push(`Invalid quiz content: ${attr(item, 'id')} ${attrName}`);
+      if (parts.length !== 1 || !normalize(textContent(parts[0]))
+          || (role === 'answer' && !hasAttr(parts[0], 'data-pagefind-ignore'))) {
+        errors.push(`Invalid quiz content: ${attr(item, 'id')} ${attrName}`);
+      }
       const before = textBlocks(await sourceHtml(pair[role]));
       const after = parts[0] ? textBlocks(parts[0]) : [];
       const changes = differences(before, after);
@@ -272,6 +325,7 @@ async function reviewModuleBuild(dist, number, stem, { htmlByPath, creditIds, cr
     'The prose comparison omits generated playback controls, credit links, disclosure labels, navigation and callout labels. Management prompts retain their wording as disclosure summaries. Published text drift ignores curly and straight quote differences.', '',
     `${anchors.headings.length} lesson headings, ${anchors.quiz.length} quiz IDs, ${anchors.tocIds.length} TOC IDs and ${anchors.extraIds.length} other lesson IDs checked.`, '',
     `Pending credits on this page: ${pending.size ? [...pending].join('; ') : 'none'}.`, '',
+    '## Separately reviewed links', '', ...(reviewed.length ? reviewed : ['None.']), '',
     section('QMD → rendered MDX text', textDiff),
     section('QMD → rendered MDX links', linkDiff),
     section('QMD → rendered MDX media', mediaDiff),
@@ -296,7 +350,9 @@ export async function reviewModuleBuilds(dist, selected) {
   const generated = new URL('.astro/pilot/', site);
   await mkdir(generated, { recursive: true });
   const [creditIds, creditData, assets, counts, branding] = await Promise.all([
-    readText(new URL('credits.html', dist)).then((html) => new Set([...elements(parse(html))].map((node) => attr(node, 'id')).filter(Boolean))),
+    readText(new URL('credits.html', dist)).then((html) => new Set(
+      [...elements(parse(html))].filter(({ tagName }) => tagName === 'tr').map((node) => attr(node, 'id')).filter(Boolean),
+    )),
     moduleCredits(),
     readText(new URL('assets.json', generated)).then(JSON.parse),
     countModules(),

@@ -7,8 +7,11 @@ Run these commands from `site/` with the pinned toolchain in `.nvmrc` and `packa
 | `npm run count:content` | Per-module QMD media and quiz pairs, plus parity for converted MDX. The media column counts embeds from `modules/gifs/`, including stills. SVG figures have a separate media-sequence check. |
 | `npm run check:assets` | Manifest, authored module metadata, exact filenames and intrinsic dimensions for QMD, MDX and the M02 fixture. |
 | `npm run check` | Content counters and asset checks, followed by Astro type checking. |
-| `npm run build` | Static Pages artifact, referenced media, review of all converted lessons and the Pagefind index. |
+| `npm run build` | Static Pages artifact, referenced media, module and Credits parity checks, and the Pagefind index. |
 | `npm run diff:modules` | Review the current `dist/`. Add `-- 05-ivc` to review one module by stem. `npm run diff:m01` selects M01. |
+| `npm run check:credits` | Check every QMD credit row and the rendered prose, published IDs and TOC links, pending-contributor count and clip credit destinations. |
+| `npm run snapshot:credits` | Refresh `src/content/anchors/credits.json` from the read-only published Credits page. |
+| `npm run test:progress` | Exercise device progress parsing, completion and undo, resume with stale sections, clear and unavailable storage. |
 | `npm run measure` | Check the built routes against the CSS and initial JS budgets. |
 | `npm run snapshot:anchors` | Refresh `src/content/anchors/<stem>.json` for each converted module from the read-only published HTML. Add `-- 05-ivc` for one module. `npm run snapshot:m01` selects M01. |
 | `npm run convert:module -- 05-ivc` | Generate `.astro/pilot/05-ivc-draft.mdx` from QMD and the published anchors. Unsupported constructs report their source path and line. Review and edit the lesson MDX before building. |
@@ -19,7 +22,7 @@ Read `.astro/pilot/module-review-summary.md` and the nine linked `mNN-review.md`
 
 All nine modules use their authored titles and subtitles at the manifest routes. `count:content` should show parity in every row, with 101 media references and 49 quiz pairs in both QMD and MDX. Heading, case, quiz, article, title and TOC anchors come from the published lessons. The same TOC links serve desktop and mobile, including with JavaScript disabled. Quiz items carry stable IDs and expose the authored pairs through `data-quiz-question` and `data-quiz-answer`. The original leading `Qn.` and `Answer` labels retain their bold formatting.
 
-The temporary credits lookup reads `credits.qmd` for M01–M09. It matches reused media by exact filename and uses the current module's row where available. Pending contributors with a source link retain that link. Each review report lists the pending rows used by its lesson.
+`src/content/credits.mdx` is the maintained attribution source. The build compares it to the frozen `credits.qmd` and the published anchor snapshot. The QMD baseline has 92 table rows, including 53 media rows labeled **Contributor pending** in the new Credits page. Unlisted media already embedded in the pilot retain stable rows with blank attribution shown as an em dash. The two artwork references remain in prose and have linkable rows. The alternate PSAX keeps its own row. Both embeds of the septal dyskinesis clip link to its M09 row, which also carries the former M02 fragment. Each module review lists its pending credits.
 
 The switchover uses lazy-loaded original GIFs with per-clip Pause/Play and Pause all, including reduced motion. Safari verification covers warm-cache and throttled lazy loading, late-loading clips under Pause all, reduced motion and JavaScript disabled.
 
@@ -36,4 +39,26 @@ The switchover uses lazy-loaded original GIFs with per-clip Pause/Play and Pause
 - Convert the Quarto figure at `modules/08-lung.qmd:41` by hand to a centered `Figure` with the authored caption, 900 px maximum width and the original artwork credit. The SVG appears in the full media sequence. Keep the case and integration reminders outside the final disclosures when reviewing drafts from `modules/09-abdominal.qmd:314`, `modules/10-dvt.qmd:238` and `modules/06-integration.qmd:231`.
 - Keep the supplied findings, original callouts and decisions in the text-only M06 Case 4 and M09 Case 5. The post-surgical windows callout is prose inside Case 5. The three M06 case clips, all seven M07 clips, all four M08 clips and all five M09 clips carry pending credits.
 - The published Quarto pages flatten the non-traumatic free-fluid list in M07, the patient-positioning list in M08 and the numbered case findings in M09. The MDX lessons retain the authored lists, wording and order. The review reports show this formatting drift in the published comparison.
-- Batch 3 covers canonical Credits and About, previous/next links, new cross-links, and device-local Mark complete and Resume.
+## Batch 3 review notes
+
+Previous and next follow the manifest display order. M01 starts the sequence and M09 returns to the curriculum index. Home shows Start Module 01 before JavaScript runs. On browsers that can save progress, Home shows Resume and per-module completion as applicable. The only record is `nufsm-progress`, with completed module IDs and one last visited module and section. A stale section opens its module at the top. Mark complete can be undone, and Clear progress requires confirmation. If storage is blocked, the curriculum links remain available and progress controls hide when storage access fails. Check a direct section load, Back to Home, storage blocked, and an independent browser profile in the built preview.
+
+Pagefind includes Credits and About. The Credits index, lesson navigation, progress controls and collapsed quiz answers are excluded. Spot-check a Credits source name and a phrase from About in Search.
+
+### Cross-links for owner review
+
+The declarations in `src/content/review-links.json` identify the source heading, exact link label and destination. The module review checks that each declared link appears once under its source heading, resolves to the declared anchor, and is excluded from the original QMD text and link comparisons.
+
+| From | Target |
+| --- | --- |
+| [M04 Case 1](src/content/modules/04-pericardium.mdx#L203) | M01 `modules/01-windows.html#subcostal-four-chamber-view` |
+| [M04 Case 2](src/content/modules/04-pericardium.mdx#L230) | M01 `modules/01-windows.html#parasternal-long-axis` |
+| [M06 BLUE framework](src/content/modules/08-lung.mdx#L149) | M08 `modules/10-dvt.html#common-femoral-vein` |
+| [M07 Case 4](src/content/modules/09-abdominal.mdx#L355) | M07 `modules/09-abdominal.html#suprapubic-pelvis` |
+| [M08 common femoral vein compression](src/content/modules/10-dvt.mdx#L60) | M06 `modules/08-lung.html#the-blue-framework` |
+
+The five M09 exam prompts use the general four-question exam wording. The targeted case links start at the M04 and M07 prompts that name a window.
+
+### About owner inputs
+
+About retains “About this site” and uses existing curriculum wording for audience, purpose, quizzes and proctored scans. The owner supplies authorship, a review date or cadence, and a contact channel for corrections and attribution.

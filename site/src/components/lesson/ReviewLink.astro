@@ -1,0 +1,15 @@
+---
+import reviewLinks from '../../content/review-links.json';
+import ModuleLink from './ModuleLink.astro';
+
+interface Props {
+  link: keyof typeof reviewLinks;
+}
+
+const { link } = Astro.props;
+const { module, section, label } = reviewLinks[link];
+---
+
+<p data-review-link={link} data-pagefind-ignore>
+  <ModuleLink {module} {section}>Review: {label}</ModuleLink>
+</p>

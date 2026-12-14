@@ -3,7 +3,7 @@ import type { GetStaticPaths, InferGetStaticPropsType, MDXInstance } from 'astro
 import ModuleToc from '../../components/lesson/ModuleToc.astro';
 import Shell from '../../layouts/Shell.astro';
 import '../../layouts/lesson.css';
-import { moduleGroups } from '../../lib/modules';
+import { modules } from '../../lib/modules';
 import { siteUrl } from '../../lib/site-url';
 
 type LessonModule = MDXInstance<{ module: string; title: string; subtitle?: string }>;
@@ -15,8 +15,7 @@ const snapshots: Partial<Record<string, AnchorSnapshot>> = import.meta.glob<Anch
   '../../content/anchors/*.json', { eager: true, import: 'default' },
 );
 
-export const getStaticPaths = (() => moduleGroups
-  .flatMap((group) => group.modules)
+export const getStaticPaths = (() => modules
   .map(({ stem }) => ({ params: { stem }, props: { stem } }))) satisfies GetStaticPaths;
 
 type Props = InferGetStaticPropsType<typeof getStaticPaths>;
@@ -26,6 +25,10 @@ const anchors = snapshots[`../../content/anchors/${stem}.json`];
 if (!lesson) throw new Error(`Missing lesson for ${stem}.`);
 if (!anchors) throw new Error(`Missing legacy anchor inventory for ${stem}.`);
 const { default: Lesson, frontmatter: metadata } = lesson;
+const position = modules.findIndex((module) => module.stem === stem);
+const { number } = modules[position];
+const previous = modules[position - 1];
+const next = modules[position + 1];
 ---
 
 <Shell title={metadata.title}>
@@ -35,11 +38,11 @@ const { default: Lesson, frontmatter: metadata } = lesson;
     }
   </script>
   <nav class="lesson-breadcrumb" aria-label="Breadcrumb" data-pagefind-ignore>
-    <a href={siteUrl('index.html')}>Curriculum</a>
+    <a href={siteUrl('index.html#modules')}>Curriculum</a>
   </nav>
   <div class="lesson-layout">
     <ModuleToc headings={lesson.getHeadings()} legacy={anchors.tocTargets} />
-    <article class="lesson-body" id="quarto-document-content" data-pilot-text>
+    <article class="lesson-body" id="quarto-document-content" data-pilot-text data-progress-module={number}>
       <header id="title-block-header">
         <h1>{metadata.title}</h1>
         {metadata.subtitle && <p class="lesson-subtitle">{metadata.subtitle}</p>}
@@ -48,7 +51,40 @@ const { default: Lesson, frontmatter: metadata } = lesson;
       <Lesson />
     </article>
   </div>
+  <div class="module-progress" data-pagefind-ignore>
+    <button class="lesson-button" type="button" data-module-complete aria-pressed="false" hidden>Mark complete</button>
+  </div>
+  <nav class="lesson-navigation" aria-label="Module sequence" data-pagefind-ignore>
+    {previous && (
+      <a rel="prev" href={siteUrl(`modules/${previous.stem}.html`)}>
+        Previous · {previous.number} {previous.title}
+      </a>
+    )}
+    {next ? (
+      <a rel="next" href={siteUrl(`modules/${next.stem}.html`)}>
+        Next · {next.number} {next.title}
+      </a>
+    ) : (
+      <a href={siteUrl('index.html#modules')}>Back to curriculum</a>
+    )}
+  </nav>
   <script>
     import '../../scripts/clip-playback';
+    import '../../scripts/module-progress';
   </script>
 </Shell>
+
+<style>
+  .lesson-navigation {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--spacing-3);
+    border-block-start: 1px solid var(--color-border);
+    padding-block-start: var(--spacing-3);
+  }
+
+  .module-progress:has([hidden]) {
+    display: none;
+  }
+</style>

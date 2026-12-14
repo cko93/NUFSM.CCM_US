@@ -3,18 +3,17 @@ import { credits } from 'virtual:pocus-content';
 import { siteUrl } from '../../lib/site-url';
 
 interface Props {
-  credit?: string;
+  credit: string;
   alt: string;
 }
 
 const { credit, alt } = Astro.props;
-const creditId = credit && Object.hasOwn(credits, credit) ? credit : undefined;
-const pending = creditId && credits[creditId].contributor === 'Contributor pending';
-const href = siteUrl(`credits.html#${creditId ? encodeURIComponent(creditId) : 'curriculum-media'}`);
+if (!Object.hasOwn(credits, credit)) throw new Error(`Unknown credit row: ${credit}`);
+const { pending } = credits[credit];
+const href = siteUrl(`credits.html#${encodeURIComponent(credit)}`);
 ---
 
 <p class="media-credit" data-pilot-added="media attribution" data-pagefind-ignore>
-  {pending && <span>Credit pending · </span>}
-  {credit && !creditId && <span>{credit} · </span>}
+  {pending && <span>Contributor pending · </span>}
   <a {href} aria-label={`Credits for ${alt}`}>Credits</a>
 </p>

@@ -1,7 +1,7 @@
 import { createReadStream } from 'node:fs';
 import { copyFile, mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import { extname } from 'node:path';
-import { moduleCredits } from './pilot-credits.mjs';
+import { creditsMdx, moduleCredits } from './credits.mjs';
 import {
   anchorFile, assetPath, caseMdx, convertedModules, frontmatter, mdxMedia, moduleMdx, modules, qmdMedia,
   readText, repository, site,
@@ -129,7 +129,7 @@ export function moduleAssets({ fixture = false } = {}) {
           addWatchFile(moduleMdx(stem));
           addWatchFile(anchorFile(stem));
         }
-        addWatchFile(new URL('credits.qmd', repository));
+        addWatchFile(creditsMdx);
         const base = config.base.replace(/\/$/, '');
         const resolved = '\0' + contentId;
         updateConfig({ vite: { plugins: [{

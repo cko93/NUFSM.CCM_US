@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { parseFragment } from 'parse5';
-import { moduleGroups } from '../src/lib/modules.ts';
+import { modules } from '../src/lib/modules.ts';
 
 export const repository = new URL('../../', import.meta.url);
 export const site = new URL('../', import.meta.url);
@@ -11,7 +11,7 @@ export const anchorFile = (stem) => new URL(`src/content/anchors/${stem}.json`, 
 export const readText = (file) => readFile(file, 'utf8').then((text) => text.replace(/\r\n/g, '\n'));
 export const normalize = (text) => text.replace(/\s+/g, ' ').trim();
 export const normalizeQuotes = (text) => text.replace(/[‘’]/g, "'").replace(/[“”]/g, '"');
-export const modules = moduleGroups.flatMap(({ modules }) => modules);
+export { modules };
 
 export async function convertedModules() {
   const converted = [];
