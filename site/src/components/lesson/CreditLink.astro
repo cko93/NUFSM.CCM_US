@@ -9,10 +9,12 @@ interface Props {
 
 const { credit, alt } = Astro.props;
 const creditId = credit && Object.hasOwn(credits, credit) ? credit : undefined;
+const pending = creditId && credits[creditId].contributor === 'Contributor pending';
 const href = siteUrl(`credits.html#${creditId ? encodeURIComponent(creditId) : 'curriculum-media'}`);
 ---
 
 <p class="media-credit" data-pilot-added="media attribution" data-pagefind-ignore>
+  {pending && <span>Credit pending · </span>}
   {credit && !creditId && <span>{credit} · </span>}
   <a {href} aria-label={`Credits for ${alt}`}>Credits</a>
 </p>

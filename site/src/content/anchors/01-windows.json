@@ -74,6 +74,10 @@
     "callout-12",
     "callout-13"
   ],
+  "extraIds": [
+    "quarto-document-content",
+    "title-block-header"
+  ],
   "tocIds": [
     "TOC",
     "toc-title",

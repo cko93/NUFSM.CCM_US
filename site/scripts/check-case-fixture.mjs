@@ -18,7 +18,7 @@ await build({
   root: fileURLToPath(site),
   outDir: fileURLToPath(dist),
   integrations: [
-    ...config.integrations.filter(({ name }) => !['pocus-module-assets', 'pocus-pilot-review'].includes(name)),
+    ...config.integrations.filter(({ name }) => !['pocus-module-assets', 'pocus-module-review'].includes(name)),
     moduleAssets({ fixture: true }),
     {
       name: 'pocus-test-case-route',

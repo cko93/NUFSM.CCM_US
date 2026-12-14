@@ -16,8 +16,11 @@
     "measure": "node scripts/measure.mjs",
     "count:content": "node scripts/module-counts.mjs",
     "check:assets": "node scripts/module-assets.mjs",
-    "diff:m01": "node scripts/pilot-review.mjs",
-    "snapshot:m01": "node scripts/pilot-anchors.mjs",
+    "diff:modules": "node scripts/pilot-review.mjs",
+    "diff:m01": "node scripts/pilot-review.mjs 01-windows",
+    "snapshot:anchors": "node scripts/pilot-anchors.mjs",
+    "snapshot:m01": "node scripts/pilot-anchors.mjs 01-windows",
+    "convert:module": "node scripts/convert-module.mjs",
     "convert:case": "node scripts/convert-case.mjs",
     "check:case": "node scripts/check-case-fixture.mjs"
   },
