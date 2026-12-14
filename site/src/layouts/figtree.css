@@ -1,0 +1,24 @@
+/* Neutral supplies the Figtree stacks through --font-family-body and --font-family-heading. */
+@font-face {
+  font-family: Figtree;
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('@fontsource/figtree/files/figtree-latin-400-normal.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: Figtree;
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('@fontsource/figtree/files/figtree-latin-600-normal.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: Figtree;
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('@fontsource/figtree/files/figtree-latin-700-normal.woff2') format('woff2');
+}

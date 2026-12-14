@@ -1,11 +1,154 @@
 ---
+import { Button } from '@astryxdesign/core/Button';
 import Shell from '../layouts/Shell.astro';
-import { siteUrl } from '../lib/site-url';
+import { moduleGroups } from '../lib/modules';
+import { siteAssetUrl, siteUrl } from '../lib/site-url';
 ---
 
 <Shell>
-  <h1>Critical Care POCUS Curriculum</h1>
-  <p>The Astro curriculum preview starts with Module 01.</p>
-  <p><a href={siteUrl('modules/01-windows.html')}>Module 01 · Windows &amp; Image Acquisition</a></p>
-  <p><a href={siteUrl('risk-gate.html')}>Astryx risk gate</a></p>
+  <section class="introduction" aria-labelledby="curriculum-title">
+    <h1 id="curriculum-title">Critical Care POCUS Curriculum</h1>
+    <p>
+      A bedside ultrasound curriculum for critical care fellows and faculty.
+      Build skills in cardiac image acquisition and interpretation, extend them to lung,
+      abdominal, and vascular ultrasound, then apply them to shock and cardiac arrest.
+    </p>
+    <Button
+      className="site-action"
+      label="Start Module 01"
+      variant="primary"
+      size="lg"
+      href={siteUrl('modules/01-windows.html')}
+    />
+  </section>
+
+  <section class="module-index" aria-labelledby="modules">
+    <h2 id="modules">Modules</h2>
+    {moduleGroups.map((group) => (
+      <section class="module-group" aria-labelledby={group.id}>
+        <h3 id={group.id}>{group.title}</h3>
+        <ol start={Number(group.modules[0].number)} role="list">
+          {group.modules.map((module) => (
+            <li>
+              <a class="module-link" href={siteUrl(`modules/${module.stem}.html`)}>
+                <span class="module-number">{module.number}</span>
+                <span>
+                  <strong>{module.title}</strong>
+                  <span class="module-prompt">{module.prompt}</span>
+                </span>
+                <span class="module-arrow" aria-hidden="true">→</span>
+              </a>
+            </li>
+          ))}
+        </ol>
+      </section>
+    ))}
+  </section>
+
+  <section class="tools" aria-labelledby="clinical-tools">
+    <h2 id="clinical-tools">Clinical tools</h2>
+    <p>Fellows can record bedside scans in the <a href={siteAssetUrl('case-logbook.html')}>Case Logbook</a>.</p>
+    <p>Faculty can review learner assessments in the <a href={siteAssetUrl('competency-dashboard.html')}>Competency Registry</a>.</p>
+  </section>
 </Shell>
+
+<style>
+  .introduction {
+    padding: clamp(1.25rem, 4vw, 2.5rem);
+    background: var(--color-background-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-container);
+  }
+
+  .introduction h1 {
+    max-inline-size: 21ch;
+  }
+
+  .introduction p {
+    max-inline-size: 62ch;
+    margin-block: var(--spacing-4) var(--spacing-5);
+    color: var(--color-text-secondary);
+    font-size: 1.125rem;
+  }
+
+  .introduction :global(.site-action) {
+    min-block-size: 44px;
+  }
+
+  .module-index,
+  .tools {
+    margin-block-start: var(--spacing-8);
+  }
+
+  .module-group {
+    margin-block-start: var(--spacing-5);
+  }
+
+  .module-group h3 {
+    margin-block-end: var(--spacing-2);
+    font-size: 1.0625rem;
+    font-weight: 600;
+  }
+
+  .module-group ol {
+    background: var(--color-background-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-container);
+  }
+
+  .module-group li + li {
+    border-block-start: 1px solid var(--color-border);
+  }
+
+  .module-link {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: baseline;
+    gap: clamp(0.5rem, 2vw, 1rem);
+    padding: var(--spacing-3) var(--spacing-4);
+    color: var(--color-text-primary);
+    text-decoration: none;
+  }
+
+  .module-link:hover strong,
+  .module-link:focus-visible strong {
+    text-decoration: underline;
+    text-underline-offset: 0.16em;
+  }
+
+  .module-link:focus-visible {
+    outline-offset: -3px;
+  }
+
+  .module-number {
+    font-family: var(--font-family-code);
+    font-size: 0.875rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .module-number,
+  .module-prompt,
+  .module-arrow {
+    color: var(--color-text-secondary);
+  }
+
+  .module-prompt {
+    display: block;
+    font-size: 0.9375rem;
+  }
+
+  .tools p {
+    margin-block-start: var(--spacing-2);
+  }
+
+  @media print {
+    .introduction {
+      padding: 0;
+      border: 0;
+    }
+
+    .module-group li {
+      break-inside: avoid;
+    }
+  }
+</style>
