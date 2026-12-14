@@ -83,6 +83,38 @@ const mediaRows = {
     'vexus-portal.svg': ['vexus-waveforms', 'Hepatic, portal, and intrarenal VExUS waveform illustrations'],
     'vexus-intrarenal.svg': ['vexus-waveforms', 'Hepatic, portal, and intrarenal VExUS waveform illustrations'],
   },
+  '06': {
+    'A - Lines - Normal Lung.gif': ['a-lines', 'A-lines — normal lung'],
+    'Normal Lung Sliding.gif': ['lung-sliding', 'Normal lung sliding'],
+    'B-Lines - Pulmonary Edema.gif': ['b-lines', 'B-lines — pulmonary edema'],
+    'air bronchograms pneumonia.gif': ['air-bronchograms', 'Air bronchograms — pneumonia'],
+    'pleural effusion.gif': ['pleural-effusion', 'Pleural effusion'],
+    'M6 Case 1 Bilateral confluent B-lines — pulmonary edema.gif': ['case-1', 'Bilateral confluent B-lines — pulmonary edema — Case 1'],
+    'M6 Case 2 Absent lung sliding — barcode sign M-mode.gif': ['case-2', 'Absent lung sliding — barcode sign (M-mode) — Case 2'],
+    'M6 Case 3 Lung point — pneumothorax.gif': ['case-3', 'Lung point — pneumothorax — Case 3'],
+  },
+  '07': {
+    'M7 Case 1 Positive FAST — Morison pouch.gif': ['case-1-ruq', "Positive FAST — free fluid in Morison's pouch — Case 1"],
+    'M7 Case 1 Positive FAST — splenorenal.gif': ['case-1-luq', 'Positive FAST — splenorenal free fluid — Case 1'],
+    'M7 Case 1 Positive FAST — pelvis.gif': ['case-1-pelvis', 'Positive FAST — pelvic free fluid — Case 1'],
+    'M7 Case 2 Pyonephrosis — hydronephrosis with debris.gif': ['case-2', 'Pyonephrosis — hydronephrosis with debris — Case 2'],
+    'M7 Case 3 Distended bladder — urinary retention.gif': ['case-3', 'Distended bladder — urinary retention — Case 3'],
+    'M7 Case 4 Ruptured ectopic — pelvic free fluid.gif': ['case-4-pelvis', 'Ruptured ectopic — pelvic free fluid — Case 4'],
+    'M7 Case 4 Ruptured ectopic — RUQ free fluid.gif': ['case-4-ruq', 'Ruptured ectopic — RUQ free fluid — Case 4'],
+  },
+  '08': {
+    'M8 Case 1 Non-compressible CFV — echogenic thrombus.gif': ['case-1', 'Non-compressible CFV — echogenic thrombus — Case 1'],
+    'M8 Case 2 Non-compressible CFV — proximal DVT.gif': ['case-2-cfv', 'Non-compressible CFV — proximal DVT — Case 2'],
+    'M8 Case 2 Non-compressible popliteal — occlusive DVT.gif': ['case-2-popliteal', 'Non-compressible popliteal — occlusive DVT — Case 2'],
+    'M8 Case 3 Partially compressible CFV — catheter-associated DVT.gif': ['case-3', 'Partially compressible CFV — catheter-associated DVT — Case 3'],
+  },
+  '09': {
+    'Septal Dyskinesis (Subcostal View).gif': ['septal-dyskinesis', 'Septal dyskinesis (subcostal view)'],
+    'Ventricular Fibrillation.gif': ['case-2', 'Ventricular fibrillation'],
+    'M9 Case 1 Biventricular failure — plethoric IVC.gif': ['case-1', 'Biventricular failure — plethoric IVC — Case 1'],
+    'M9 Case 3 Decompensated HF — dilated LV and RV.gif': ['case-3', 'Decompensated HF — dilated LV & RV — Case 3'],
+    'M9 Case 4 Pericardial effusion with RV pressure overload.gif': ['case-4', 'Pericardial effusion with RV pressure overload — Case 4'],
+  },
 };
 
 export function mediaCredit(number, file) {
@@ -130,6 +162,14 @@ export async function moduleCredits() {
   };
   if (!credits['m01-plax-landmarks'].sourceUrl) throw new Error('credits.qmd: missing the PLAX schematic reference.');
   credits['m01-rv-inflow'] = { title: 'Normal PLAX RV inflow view', contributor: 'Contributor pending' };
+  const lungSection = creditSection(source, 6);
+  credits['m06-lung-survey'] = {
+    title: 'Lung survey map',
+    contributor: 'Original curriculum artwork created with Codex (2026-09-14)',
+    sourceLabel: 'Original BLUE-point paper (anatomical reference)',
+    sourceUrl: /\[original BLUE-point paper\]\((https:\/\/[^)]+)\)/.exec(lungSection)?.[1],
+  };
+  if (!credits['m06-lung-survey'].sourceUrl) throw new Error('credits.qmd: missing the lung survey map reference.');
   for (const [number, files] of Object.entries(mediaRows).slice(1)) {
     const section = creditSection(source, Number(number));
     for (const [slug, title, pendingTitle] of Object.values(files)) {

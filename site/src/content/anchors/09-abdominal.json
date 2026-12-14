@@ -1,0 +1,277 @@
+{
+  "headings": [
+    {
+      "id": "clinical-question",
+      "depth": 2,
+      "text": "1. Clinical question"
+    },
+    {
+      "id": "image-acquisition",
+      "depth": 2,
+      "text": "2. Image acquisition"
+    },
+    {
+      "id": "right-upper-quadrant-morrisons-pouch",
+      "depth": 3,
+      "text": "Right upper quadrant — Morrison’s pouch"
+    },
+    {
+      "id": "left-upper-quadrant-splenorenal-space",
+      "depth": 3,
+      "text": "Left upper quadrant — splenorenal space"
+    },
+    {
+      "id": "suprapubic-pelvis",
+      "depth": 3,
+      "text": "Suprapubic — pelvis"
+    },
+    {
+      "id": "subxiphoid-pericardium-and-cardiac",
+      "depth": 3,
+      "text": "Subxiphoid — pericardium and cardiac"
+    },
+    {
+      "id": "bladder-transverse-and-sagittal",
+      "depth": 3,
+      "text": "Bladder — transverse and sagittal"
+    },
+    {
+      "id": "kidneys-longitudinal",
+      "depth": 3,
+      "text": "Kidneys — longitudinal"
+    },
+    {
+      "id": "normal-normal-variants",
+      "depth": 2,
+      "text": "3. Normal & normal variants"
+    },
+    {
+      "id": "normal-fast-exam",
+      "depth": 3,
+      "text": "Normal FAST exam"
+    },
+    {
+      "id": "normal-kidney",
+      "depth": 3,
+      "text": "Normal kidney"
+    },
+    {
+      "id": "normal-bladder",
+      "depth": 3,
+      "text": "Normal bladder"
+    },
+    {
+      "id": "perihepatic-fat-and-ascites-mimics",
+      "depth": 3,
+      "text": "Perihepatic fat and ascites mimics"
+    },
+    {
+      "id": "pathology-library",
+      "depth": 2,
+      "text": "4. Pathology library"
+    },
+    {
+      "id": "free-fluid-traumatic-hemoperitoneum",
+      "depth": 3,
+      "text": "Free fluid — traumatic (hemoperitoneum)"
+    },
+    {
+      "id": "free-fluid-non-traumatic",
+      "depth": 3,
+      "text": "Free fluid — non-traumatic"
+    },
+    {
+      "id": "urinary-retention-and-bladder-assessment",
+      "depth": 3,
+      "text": "Urinary retention and bladder assessment"
+    },
+    {
+      "id": "hydronephrosis",
+      "depth": 3,
+      "text": "Hydronephrosis"
+    },
+    {
+      "id": "integration-cases",
+      "depth": 2,
+      "text": "5. Integration cases"
+    },
+    {
+      "id": "case-1-trauma-positive-fast-in-a-hypotensive-patient",
+      "depth": 3,
+      "text": "Case 1: Trauma — positive FAST in a hypotensive patient"
+    },
+    {
+      "id": "case-2-urosepsis-with-flank-pain-is-the-system-obstructed",
+      "depth": 3,
+      "text": "Case 2: Urosepsis with flank pain — is the system obstructed?"
+    },
+    {
+      "id": "case-3-altered-mental-status-and-agitation-is-this-retention",
+      "depth": 3,
+      "text": "Case 3: Altered mental status and agitation — is this retention?"
+    },
+    {
+      "id": "case-4-ruptured-ectopic-pregnancy",
+      "depth": 3,
+      "text": "Case 4: Ruptured ectopic pregnancy"
+    },
+    {
+      "id": "quiz",
+      "depth": 2,
+      "text": "Quiz"
+    },
+    {
+      "id": "video-lectures",
+      "depth": 2,
+      "text": "Video lectures"
+    }
+  ],
+  "quiz": [
+    "callout-17",
+    "callout-18",
+    "callout-19",
+    "callout-20",
+    "callout-21"
+  ],
+  "extraIds": [
+    "quarto-document-content",
+    "title-block-header"
+  ],
+  "tocIds": [
+    "TOC",
+    "toc-title",
+    "toc-clinical-question",
+    "toc-image-acquisition",
+    "toc-right-upper-quadrant-morrisons-pouch",
+    "toc-left-upper-quadrant-splenorenal-space",
+    "toc-suprapubic-pelvis",
+    "toc-subxiphoid-pericardium-and-cardiac",
+    "toc-bladder-transverse-and-sagittal",
+    "toc-kidneys-longitudinal",
+    "toc-normal-normal-variants",
+    "toc-normal-fast-exam",
+    "toc-normal-kidney",
+    "toc-normal-bladder",
+    "toc-perihepatic-fat-and-ascites-mimics",
+    "toc-pathology-library",
+    "toc-free-fluid-traumatic-hemoperitoneum",
+    "toc-free-fluid-non-traumatic",
+    "toc-urinary-retention-and-bladder-assessment",
+    "toc-hydronephrosis",
+    "toc-integration-cases",
+    "toc-case-1-trauma-positive-fast-in-a-hypotensive-patient",
+    "toc-case-2-urosepsis-with-flank-pain-is-the-system-obstructed",
+    "toc-case-3-altered-mental-status-and-agitation-is-this-retention",
+    "toc-case-4-ruptured-ectopic-pregnancy",
+    "toc-quiz",
+    "toc-video-lectures"
+  ],
+  "tocTargets": [
+    {
+      "id": "toc-clinical-question",
+      "target": "clinical-question"
+    },
+    {
+      "id": "toc-image-acquisition",
+      "target": "image-acquisition"
+    },
+    {
+      "id": "toc-right-upper-quadrant-morrisons-pouch",
+      "target": "right-upper-quadrant-morrisons-pouch"
+    },
+    {
+      "id": "toc-left-upper-quadrant-splenorenal-space",
+      "target": "left-upper-quadrant-splenorenal-space"
+    },
+    {
+      "id": "toc-suprapubic-pelvis",
+      "target": "suprapubic-pelvis"
+    },
+    {
+      "id": "toc-subxiphoid-pericardium-and-cardiac",
+      "target": "subxiphoid-pericardium-and-cardiac"
+    },
+    {
+      "id": "toc-bladder-transverse-and-sagittal",
+      "target": "bladder-transverse-and-sagittal"
+    },
+    {
+      "id": "toc-kidneys-longitudinal",
+      "target": "kidneys-longitudinal"
+    },
+    {
+      "id": "toc-normal-normal-variants",
+      "target": "normal-normal-variants"
+    },
+    {
+      "id": "toc-normal-fast-exam",
+      "target": "normal-fast-exam"
+    },
+    {
+      "id": "toc-normal-kidney",
+      "target": "normal-kidney"
+    },
+    {
+      "id": "toc-normal-bladder",
+      "target": "normal-bladder"
+    },
+    {
+      "id": "toc-perihepatic-fat-and-ascites-mimics",
+      "target": "perihepatic-fat-and-ascites-mimics"
+    },
+    {
+      "id": "toc-pathology-library",
+      "target": "pathology-library"
+    },
+    {
+      "id": "toc-free-fluid-traumatic-hemoperitoneum",
+      "target": "free-fluid-traumatic-hemoperitoneum"
+    },
+    {
+      "id": "toc-free-fluid-non-traumatic",
+      "target": "free-fluid-non-traumatic"
+    },
+    {
+      "id": "toc-urinary-retention-and-bladder-assessment",
+      "target": "urinary-retention-and-bladder-assessment"
+    },
+    {
+      "id": "toc-hydronephrosis",
+      "target": "hydronephrosis"
+    },
+    {
+      "id": "toc-integration-cases",
+      "target": "integration-cases"
+    },
+    {
+      "id": "toc-case-1-trauma-positive-fast-in-a-hypotensive-patient",
+      "target": "case-1-trauma-positive-fast-in-a-hypotensive-patient"
+    },
+    {
+      "id": "toc-case-2-urosepsis-with-flank-pain-is-the-system-obstructed",
+      "target": "case-2-urosepsis-with-flank-pain-is-the-system-obstructed"
+    },
+    {
+      "id": "toc-case-3-altered-mental-status-and-agitation-is-this-retention",
+      "target": "case-3-altered-mental-status-and-agitation-is-this-retention"
+    },
+    {
+      "id": "toc-case-4-ruptured-ectopic-pregnancy",
+      "target": "case-4-ruptured-ectopic-pregnancy"
+    },
+    {
+      "id": "toc-quiz",
+      "target": "quiz"
+    },
+    {
+      "id": "toc-video-lectures",
+      "target": "video-lectures"
+    }
+  ],
+  "links": [
+    "https://echo.anesthesia.med.utah.edu/tee/focus-content/",
+    "https://echo.anesthesia.med.utah.edu/abdominal-ultrasound-2/",
+    "https://echo.anesthesia.med.utah.edu/fast-for-anesthesiologists/",
+    "https://echo.anesthesia.med.utah.edu/gastric-ultrasound/"
+  ]
+}

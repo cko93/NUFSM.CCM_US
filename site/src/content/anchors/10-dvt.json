@@ -1,0 +1,227 @@
+{
+  "headings": [
+    {
+      "id": "clinical-question",
+      "depth": 2,
+      "text": "1. Clinical question"
+    },
+    {
+      "id": "image-acquisition",
+      "depth": 2,
+      "text": "2. Image acquisition"
+    },
+    {
+      "id": "common-femoral-vein",
+      "depth": 3,
+      "text": "Common femoral vein"
+    },
+    {
+      "id": "femoral-vein-thigh",
+      "depth": 3,
+      "text": "Femoral vein (thigh)"
+    },
+    {
+      "id": "popliteal-vein",
+      "depth": 3,
+      "text": "Popliteal vein"
+    },
+    {
+      "id": "normal-normal-variants",
+      "depth": 2,
+      "text": "3. Normal & normal variants"
+    },
+    {
+      "id": "normal-compressibility",
+      "depth": 3,
+      "text": "Normal compressibility"
+    },
+    {
+      "id": "normal-venous-doppler",
+      "depth": 3,
+      "text": "Normal venous Doppler"
+    },
+    {
+      "id": "differentiating-vein-from-artery",
+      "depth": 3,
+      "text": "Differentiating vein from artery"
+    },
+    {
+      "id": "pathology-library",
+      "depth": 2,
+      "text": "4. Pathology library"
+    },
+    {
+      "id": "non-compressible-vein-acute-dvt",
+      "depth": 3,
+      "text": "Non-compressible vein — acute DVT"
+    },
+    {
+      "id": "partial-compressibility",
+      "depth": 3,
+      "text": "Partial compressibility"
+    },
+    {
+      "id": "absent-augmentation",
+      "depth": 3,
+      "text": "Absent augmentation"
+    },
+    {
+      "id": "mimics-and-pitfalls",
+      "depth": 3,
+      "text": "Mimics and pitfalls"
+    },
+    {
+      "id": "integration-cases",
+      "depth": 2,
+      "text": "5. Integration cases"
+    },
+    {
+      "id": "case-1-submassive-pe-confirming-the-diagnosis",
+      "depth": 3,
+      "text": "Case 1: Submassive PE — confirming the diagnosis"
+    },
+    {
+      "id": "case-2-icu-patient-with-unilateral-leg-swelling",
+      "depth": 3,
+      "text": "Case 2: ICU patient with unilateral leg swelling"
+    },
+    {
+      "id": "case-3-dvt-evaluation-after-femoral-catheter-removal",
+      "depth": 3,
+      "text": "Case 3: DVT evaluation after femoral catheter removal"
+    },
+    {
+      "id": "quiz",
+      "depth": 2,
+      "text": "Quiz"
+    },
+    {
+      "id": "video-lectures",
+      "depth": 2,
+      "text": "Video lectures"
+    }
+  ],
+  "quiz": [
+    "callout-13",
+    "callout-14",
+    "callout-15",
+    "callout-16",
+    "callout-17"
+  ],
+  "extraIds": [
+    "quarto-document-content",
+    "title-block-header"
+  ],
+  "tocIds": [
+    "TOC",
+    "toc-title",
+    "toc-clinical-question",
+    "toc-image-acquisition",
+    "toc-common-femoral-vein",
+    "toc-femoral-vein-thigh",
+    "toc-popliteal-vein",
+    "toc-normal-normal-variants",
+    "toc-normal-compressibility",
+    "toc-normal-venous-doppler",
+    "toc-differentiating-vein-from-artery",
+    "toc-pathology-library",
+    "toc-non-compressible-vein-acute-dvt",
+    "toc-partial-compressibility",
+    "toc-absent-augmentation",
+    "toc-mimics-and-pitfalls",
+    "toc-integration-cases",
+    "toc-case-1-submassive-pe-confirming-the-diagnosis",
+    "toc-case-2-icu-patient-with-unilateral-leg-swelling",
+    "toc-case-3-dvt-evaluation-after-femoral-catheter-removal",
+    "toc-quiz",
+    "toc-video-lectures"
+  ],
+  "tocTargets": [
+    {
+      "id": "toc-clinical-question",
+      "target": "clinical-question"
+    },
+    {
+      "id": "toc-image-acquisition",
+      "target": "image-acquisition"
+    },
+    {
+      "id": "toc-common-femoral-vein",
+      "target": "common-femoral-vein"
+    },
+    {
+      "id": "toc-femoral-vein-thigh",
+      "target": "femoral-vein-thigh"
+    },
+    {
+      "id": "toc-popliteal-vein",
+      "target": "popliteal-vein"
+    },
+    {
+      "id": "toc-normal-normal-variants",
+      "target": "normal-normal-variants"
+    },
+    {
+      "id": "toc-normal-compressibility",
+      "target": "normal-compressibility"
+    },
+    {
+      "id": "toc-normal-venous-doppler",
+      "target": "normal-venous-doppler"
+    },
+    {
+      "id": "toc-differentiating-vein-from-artery",
+      "target": "differentiating-vein-from-artery"
+    },
+    {
+      "id": "toc-pathology-library",
+      "target": "pathology-library"
+    },
+    {
+      "id": "toc-non-compressible-vein-acute-dvt",
+      "target": "non-compressible-vein-acute-dvt"
+    },
+    {
+      "id": "toc-partial-compressibility",
+      "target": "partial-compressibility"
+    },
+    {
+      "id": "toc-absent-augmentation",
+      "target": "absent-augmentation"
+    },
+    {
+      "id": "toc-mimics-and-pitfalls",
+      "target": "mimics-and-pitfalls"
+    },
+    {
+      "id": "toc-integration-cases",
+      "target": "integration-cases"
+    },
+    {
+      "id": "toc-case-1-submassive-pe-confirming-the-diagnosis",
+      "target": "case-1-submassive-pe-confirming-the-diagnosis"
+    },
+    {
+      "id": "toc-case-2-icu-patient-with-unilateral-leg-swelling",
+      "target": "case-2-icu-patient-with-unilateral-leg-swelling"
+    },
+    {
+      "id": "toc-case-3-dvt-evaluation-after-femoral-catheter-removal",
+      "target": "case-3-dvt-evaluation-after-femoral-catheter-removal"
+    },
+    {
+      "id": "toc-quiz",
+      "target": "quiz"
+    },
+    {
+      "id": "toc-video-lectures",
+      "target": "video-lectures"
+    }
+  ],
+  "links": [
+    "../modules/08-lung.html#the-blue-framework",
+    "https://pubmed.ncbi.nlm.nih.gov/18403664/",
+    "https://echo.anesthesia.med.utah.edu/tee/focus-content/",
+    "https://echo.anesthesia.med.utah.edu/dvt-ultrasound/"
+  ]
+}

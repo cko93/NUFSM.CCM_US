@@ -1,6 +1,5 @@
 ---
 import type { GetStaticPaths, InferGetStaticPropsType, MDXInstance } from 'astro';
-import ModulePlaceholder from '../../components/ModulePlaceholder.astro';
 import ModuleToc from '../../components/lesson/ModuleToc.astro';
 import Shell from '../../layouts/Shell.astro';
 import '../../layouts/lesson.css';
@@ -18,40 +17,38 @@ const snapshots: Partial<Record<string, AnchorSnapshot>> = import.meta.glob<Anch
 
 export const getStaticPaths = (() => moduleGroups
   .flatMap((group) => group.modules)
-  .map(({ stem, number, title }) => ({ params: { stem }, props: { stem, number, title } }))) satisfies GetStaticPaths;
+  .map(({ stem }) => ({ params: { stem }, props: { stem } }))) satisfies GetStaticPaths;
 
 type Props = InferGetStaticPropsType<typeof getStaticPaths>;
-const { stem, number, title } = Astro.props;
+const { stem } = Astro.props;
 const lesson = lessons[`../../content/modules/${stem}.mdx`];
 const anchors = snapshots[`../../content/anchors/${stem}.json`];
-const Lesson = lesson?.default;
-const metadata = lesson?.frontmatter;
-if (lesson && !anchors) throw new Error(`Missing legacy anchor inventory for ${stem}.`);
+if (!lesson) throw new Error(`Missing lesson for ${stem}.`);
+if (!anchors) throw new Error(`Missing legacy anchor inventory for ${stem}.`);
+const { default: Lesson, frontmatter: metadata } = lesson;
 ---
 
-{lesson && Lesson && metadata && anchors ? (
-  <Shell title={metadata.title}>
-    <script is:inline>
-      if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        document.documentElement.setAttribute('data-reduced-clips', '');
-      }
-    </script>
-    <nav class="lesson-breadcrumb" aria-label="Breadcrumb" data-pagefind-ignore>
-      <a href={siteUrl('index.html')}>Curriculum</a>
-    </nav>
-    <div class="lesson-layout">
-      <ModuleToc headings={lesson.getHeadings()} legacy={anchors.tocTargets} />
-      <article class="lesson-body" id="quarto-document-content" data-pilot-text>
-        <header id="title-block-header">
-          <h1>{metadata.title}</h1>
-          {metadata.subtitle && <p class="lesson-subtitle">{metadata.subtitle}</p>}
-          <button class="lesson-button" type="button" data-pause-all data-pilot-added="playback control" data-pagefind-ignore hidden>Pause all clips</button>
-        </header>
-        <Lesson />
-      </article>
-    </div>
-    <script>
-      import '../../scripts/clip-playback';
-    </script>
-  </Shell>
-) : <ModulePlaceholder number={number} title={title} />}
+<Shell title={metadata.title}>
+  <script is:inline>
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      document.documentElement.setAttribute('data-reduced-clips', '');
+    }
+  </script>
+  <nav class="lesson-breadcrumb" aria-label="Breadcrumb" data-pagefind-ignore>
+    <a href={siteUrl('index.html')}>Curriculum</a>
+  </nav>
+  <div class="lesson-layout">
+    <ModuleToc headings={lesson.getHeadings()} legacy={anchors.tocTargets} />
+    <article class="lesson-body" id="quarto-document-content" data-pilot-text>
+      <header id="title-block-header">
+        <h1>{metadata.title}</h1>
+        {metadata.subtitle && <p class="lesson-subtitle">{metadata.subtitle}</p>}
+        <button class="lesson-button" type="button" data-pause-all data-pilot-added="playback control" data-pagefind-ignore hidden>Pause all clips</button>
+      </header>
+      <Lesson />
+    </article>
+  </div>
+  <script>
+    import '../../scripts/clip-playback';
+  </script>
+</Shell>

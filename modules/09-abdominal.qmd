@@ -1,5 +1,5 @@
 ---
-title: "Module 9 — Abdominal Ultrasound"
+title: "Module 7 — Abdominal Ultrasound"
 subtitle: "FAST exam, free fluid, bladder volume, and hydronephrosis"
 ---
 
