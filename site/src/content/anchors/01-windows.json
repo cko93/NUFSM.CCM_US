@@ -1,0 +1,145 @@
+{
+  "headings": [
+    {
+      "id": "overview",
+      "depth": 2,
+      "text": "Overview"
+    },
+    {
+      "id": "machine-setup",
+      "depth": 2,
+      "text": "1. Machine setup"
+    },
+    {
+      "id": "the-four-standard-windows",
+      "depth": 2,
+      "text": "2. The four standard windows"
+    },
+    {
+      "id": "subcostal-four-chamber-view",
+      "depth": 3,
+      "text": "Subcostal four-chamber view"
+    },
+    {
+      "id": "subcostal-ivc",
+      "depth": 4,
+      "text": "Subcostal IVC"
+    },
+    {
+      "id": "parasternal-long-axis",
+      "depth": 3,
+      "text": "Parasternal long axis"
+    },
+    {
+      "id": "plax-rv-inflow",
+      "depth": 4,
+      "text": "PLAX RV inflow"
+    },
+    {
+      "id": "parasternal-short-axis",
+      "depth": 3,
+      "text": "Parasternal short axis"
+    },
+    {
+      "id": "apical-four-chamber",
+      "depth": 3,
+      "text": "Apical four-chamber"
+    },
+    {
+      "id": "apical-five-chamber",
+      "depth": 4,
+      "text": "Apical five-chamber"
+    },
+    {
+      "id": "quiz",
+      "depth": 2,
+      "text": "Quiz"
+    },
+    {
+      "id": "video-lectures",
+      "depth": 2,
+      "text": "Video lectures"
+    },
+    {
+      "id": "references-and-further-reading",
+      "depth": 2,
+      "text": "References and further reading"
+    }
+  ],
+  "quiz": [
+    "callout-8",
+    "callout-9",
+    "callout-10",
+    "callout-11",
+    "callout-12",
+    "callout-13"
+  ],
+  "tocIds": [
+    "TOC",
+    "toc-title",
+    "toc-overview",
+    "toc-machine-setup",
+    "toc-the-four-standard-windows",
+    "toc-subcostal-four-chamber-view",
+    "toc-parasternal-long-axis",
+    "toc-parasternal-short-axis",
+    "toc-apical-four-chamber",
+    "toc-quiz",
+    "toc-video-lectures",
+    "toc-references-and-further-reading"
+  ],
+  "tocTargets": [
+    {
+      "id": "toc-overview",
+      "target": "overview"
+    },
+    {
+      "id": "toc-machine-setup",
+      "target": "machine-setup"
+    },
+    {
+      "id": "toc-the-four-standard-windows",
+      "target": "the-four-standard-windows"
+    },
+    {
+      "id": "toc-subcostal-four-chamber-view",
+      "target": "subcostal-four-chamber-view"
+    },
+    {
+      "id": "toc-parasternal-long-axis",
+      "target": "parasternal-long-axis"
+    },
+    {
+      "id": "toc-parasternal-short-axis",
+      "target": "parasternal-short-axis"
+    },
+    {
+      "id": "toc-apical-four-chamber",
+      "target": "apical-four-chamber"
+    },
+    {
+      "id": "toc-quiz",
+      "target": "quiz"
+    },
+    {
+      "id": "toc-video-lectures",
+      "target": "video-lectures"
+    },
+    {
+      "id": "toc-references-and-further-reading",
+      "target": "references-and-further-reading"
+    }
+  ],
+  "links": [
+    "../modules/05-ivc.html",
+    "../modules/04-pericardium.html",
+    "https://echo.anesthesia.med.utah.edu/tee/focus-content/",
+    "https://echo.anesthesia.med.utah.edu/what-is-focus/",
+    "https://echo.anesthesia.med.utah.edu/basic-anatomy/",
+    "https://echo.anesthesia.med.utah.edu/basic-ultrasound-concepts/",
+    "https://echo.anesthesia.med.utah.edu/focus-how-to/",
+    "https://www.asecho.org/wp-content/uploads/2019/01/2019_Comprehensive-TTE.pdf",
+    "https://www.asecho.org/wp-content/uploads/2025/03/PIIS0894731725000379.pdf",
+    "https://www.asecho.org/wp-content/uploads/2014/01/FCU.pdf"
+  ]
+}

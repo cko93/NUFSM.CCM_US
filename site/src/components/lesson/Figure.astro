@@ -1,0 +1,23 @@
+---
+import CreditLink from './CreditLink.astro';
+import { lessonMedia } from '../../lib/lesson-media';
+
+interface Props {
+  file: string;
+  alt: string;
+  credit?: string;
+  directory?: 'gifs' | 'images';
+  maxWidth?: number;
+  caption?: string;
+}
+
+const { file, alt, credit, directory = 'images', maxWidth, caption } = Astro.props;
+const { url, width, height } = lessonMedia(directory, file);
+---
+
+<figure class="lesson-media still" style={maxWidth ? `--figure-width: ${maxWidth}px` : undefined}>
+  <img src={url} {alt} {width} {height} loading="lazy" decoding="async" />
+  {(caption || Astro.slots.has('default')) && <figcaption>{caption}<slot /></figcaption>}
+  {Astro.slots.has('description') && <div><slot name="description" /></div>}
+  {credit && <CreditLink {credit} {alt} />}
+</figure>

@@ -1,0 +1,11 @@
+---
+interface Props {
+  id: string;
+}
+
+const { id } = Astro.props;
+---
+
+<div class="lesson-quiz-item" {id} data-quiz-item>
+  <slot />
+</div>

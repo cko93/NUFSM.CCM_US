@@ -1,0 +1,12 @@
+---
+interface Props {
+  legacyId?: string;
+}
+
+const { legacyId } = Astro.props;
+---
+
+<details class="lesson-answer" id={legacyId}>
+  <summary data-pilot-added="answer disclosure" data-pagefind-ignore>Reveal answer</summary>
+  <div data-quiz-answer data-pagefind-ignore><slot /></div>
+</details>

@@ -1,0 +1,14 @@
+---
+interface Props {
+  kind: 'tip' | 'note' | 'caution' | 'warning';
+  title?: string;
+}
+
+const { kind, title } = Astro.props;
+const labels = { tip: 'Tip', note: 'Note', caution: 'Caution', warning: 'Warning' };
+---
+
+<aside class={`lesson-callout lesson-callout-${kind}`} aria-label={title ?? labels[kind]}>
+  <p class="callout-title"><strong>{title ?? labels[kind]}</strong></p>
+  <slot />
+</aside>

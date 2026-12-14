@@ -1,0 +1,27 @@
+---
+import CreditLink from './CreditLink.astro';
+import { lessonMedia } from '../../lib/lesson-media';
+
+interface Props {
+  file: string;
+  alt: string;
+  credit: string;
+  caption?: string;
+}
+
+const { file, alt, credit, caption } = Astro.props;
+const { url, width, height } = lessonMedia('gifs', file);
+---
+
+<figure class="lesson-media clip" data-clip>
+  {(caption || Astro.slots.has('default')) && <figcaption>{caption}<slot /></figcaption>}
+  <div class="clip-frame">
+    <img src={url} {alt} {width} {height} loading="lazy" decoding="async" />
+    <canvas {width} {height} role="img" aria-label={alt} hidden></canvas>
+  </div>
+  <p class="clip-status" role="status" data-clip-status data-pilot-added="playback status" data-pagefind-ignore></p>
+  <div class="clip-controls">
+    <button class="lesson-button" type="button" data-clip-toggle data-pilot-added="playback control" data-pagefind-ignore hidden>Pause</button>
+    <CreditLink {credit} {alt} />
+  </div>
+</figure>
