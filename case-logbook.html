@@ -210,6 +210,7 @@
     <span class="spacer"></span>
     <span class="savenote" id="saveNote"></span>
   </div>
+  <p class="savenote pending" id="heldNote" role="status" hidden></p>
   <div class="phi"><strong>No PHI.</strong> Never enter patient names, MRNs, dates of birth, or other identifiers. Describe cases clinically only (e.g., "septic shock, hyperdynamic LV, small IVC").</div>
 </header>
 
@@ -284,6 +285,7 @@
     </div>
     <div id="logHost"></div>
   </section>
+  <section id="rejectedHost" hidden></section>
 </main>
 
 <dialog id="dlgSignin">
@@ -322,114 +324,252 @@ const DOMAINS = [
 function domainById(id) { return DOMAINS.find(d => d.id === id); }
 
 const CODE_KEY = "nufsm-access-code";
-const ME_KEY = "nufsm-lb-me-v2";         // cached identity for offline starts
-const CACHE_KEY = "nufsm-lb-cache-v2";   // last server copy of my cases
-const QUEUE_KEY = "nufsm-lb-queue-v2";   // ops waiting to reach the server
+const HELD_KEY = "nufsm-lb-held-v3";
+const SESSION_KEY = "nufsm-lb-session-v3";
+const CACHE_PREFIX = "nufsm-lb-cache-v3:";
 
 /* ================= state ================= */
-let accessCode = localStorage.getItem(CODE_KEY) || "";
-let me = loadJson(ME_KEY, null);  // { role: "fellow", fellow: {id,name,cohort} } or { role: "faculty" }
-let serverCases = loadJson(CACHE_KEY, []);
-let queue = loadJson(QUEUE_KEY, []);
+let session = null;
+let me = null;
+let serverCases = [];
+let held = loadJson(HELD_KEY, { pending: [], rejected: [], migrated: [] });
 let editingId = null;
 let offline = false;
+let flushInFlight = null;
 
 function loadJson(key, fallback) {
   try { const v = JSON.parse(localStorage.getItem(key)); return v == null ? fallback : v; } catch (e) { return fallback; }
 }
-function saveCache() { localStorage.setItem(CACHE_KEY, JSON.stringify(serverCases)); }
-function saveQueue() { localStorage.setItem(QUEUE_KEY, JSON.stringify(queue)); }
+function fellowOwner(identity) {
+  return identity?.role === "fellow" && identity.fellow?.id ? "fellow:" + identity.fellow.id : null;
+}
+function identityKey(identity) {
+  return identity?.role === "faculty" ? "faculty" : fellowOwner(identity);
+}
+function cacheKey(identity) { return CACHE_PREFIX + encodeURIComponent(identityKey(identity)); }
+function scopedCases(identity, cases) {
+  if (identity?.role === "faculty") return cases;
+  return fellowOwner(identity) ? cases.filter(c => c.fellowId === identity.fellow.id) : [];
+}
+function saveCases(cases) {
+  serverCases = scopedCases(me, cases);
+  localStorage.setItem(cacheKey(me), JSON.stringify(serverCases));
+}
+function saveHeld(next) {
+  localStorage.setItem(HELD_KEY, JSON.stringify(next));
+  held = next;
+}
+function ownOps(ops) {
+  const owner = fellowOwner(me);
+  return owner ? ops.filter(op => op.owner === owner) : [];
+}
+function enqueue(ops) {
+  const owner = fellowOwner(me);
+  const mutations = ops.map(op => ({
+    ...op, owner, mutationId: Array.from(crypto.getRandomValues(new Uint32Array(4))).join("-")
+  }));
+  try {
+    saveHeld({ ...held, pending: held.pending.concat(mutations) });
+    return true;
+  } catch (err) {
+    toast("Couldn't save changes on this device.");
+    return false;
+  }
+}
+
+async function digest(value) {
+  const hash = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
+  return Array.from(new Uint8Array(hash), n => n.toString(16).padStart(2, "0")).join("");
+}
+
+async function migrateLegacy() {
+  // Capture the old tab's values before signing in or awaiting anything.
+  const previous = loadJson("nufsm-lb-me-v2", null);
+  const legacyCases = loadJson("nufsm-lb-cache-v2", []);
+  const legacyQueue = loadJson("nufsm-lb-queue-v2", []);
+  const owner = fellowOwner(previous);
+  const consistentOwner = owner && legacyCases.every(c => c.fellowId == null || c.fellowId === previous.fellow.id);
+  const migrated = new Set(held.migrated);
+  const pending = [];
+  for (const op of legacyQueue) {
+    if (op?.type !== "upsert" && op?.type !== "delete") continue;
+    const id = op.type === "upsert" ? op.entry?.id : op.id;
+    const mutationId = "v2:" + await digest(JSON.stringify(op));
+    if (migrated.has(mutationId)) continue;
+    migrated.add(mutationId);
+    const entryOwner = op.entry?.fellowId;
+    const certain = id && consistentOwner && (entryOwner == null || entryOwner === previous.fellow.id);
+    pending.push({ ...op, mutationId, owner: certain ? owner : null });
+  }
+  if (pending.length) {
+    saveHeld({ ...held, pending: held.pending.concat(pending), migrated: Array.from(migrated) });
+  }
+  if (owner && localStorage.getItem(cacheKey(previous)) === null) {
+    const cases = scopedCases(previous, legacyCases);
+    if (cases.length) localStorage.setItem(cacheKey(previous), JSON.stringify(cases));
+  }
+}
 
 /* the cases the user sees = server copy + queued edits applied on top */
 function visibleCases() {
+  if (!me) return [];
   const byId = new Map(serverCases.map(c => [c.id, c]));
-  queue.forEach(op => {
-    if (op.type === "upsert") byId.set(op.entry.id, op.entry);
+  ownOps(held.pending).forEach(op => {
+    if (op.type === "upsert") byId.set(op.entry.id, { ...op.entry, fellowId: me.fellow.id });
     if (op.type === "delete") byId.delete(op.id);
   });
   return Array.from(byId.values());
 }
-function isQueued(id) { return queue.some(op => op.type === "upsert" && op.entry.id === id); }
 
 /* ================= api ================= */
-async function api(path, opts) {
-  opts = opts || {};
+async function api(current, path, opts = {}) {
   const res = await fetch(API_BASE + path, {
     method: opts.method || "GET",
-    headers: Object.assign({ "Authorization": "Bearer " + accessCode }, opts.body ? { "Content-Type": "application/json" } : {}),
+    headers: Object.assign({ "Authorization": "Bearer " + current.code }, opts.body ? { "Content-Type": "application/json" } : {}),
     body: opts.body ? JSON.stringify(opts.body) : undefined
   });
-  if (res.status === 401) { const e = new Error("auth"); e.auth = true; throw e; }
   if (!res.ok) {
     let msg = "HTTP " + res.status;
     try { msg = (await res.json()).error || msg; } catch (x) {}
-    const e = new Error(msg); e.status = res.status; throw e;
+    const e = new Error(msg);
+    e.status = res.status;
+    const retryAfter = res.headers.get("Retry-After");
+    if (retryAfter) {
+      e.retryAfter = /^\d+$/.test(retryAfter) ? Number(retryAfter) * 1000 : Date.parse(retryAfter) - Date.now();
+    }
+    throw e;
   }
   return res.json();
 }
 
-async function flushQueue() {
-  while (queue.length) {
-    const op = queue[0];
+const VALIDATION_REJECTIONS = new Set([400, 403, 409, 413, 422]);
+
+async function sendQueued(current) {
+  while (session === current) {
+    const [op] = ownOps(held.pending);
+    if (!op) return;
+    let result, rejection;
     try {
-      if (op.type === "upsert") await api("/cases", { method: "POST", body: op.entry });
-      else if (op.type === "delete") await api("/cases/" + encodeURIComponent(op.id), { method: "DELETE" });
-      queue.shift(); saveQueue();
+      result = op.type === "upsert"
+        ? await api(current, "/cases", { method: "POST", body: op.entry })
+        : await api(current, "/cases/" + encodeURIComponent(op.id), { method: "DELETE" });
     } catch (err) {
-      if (err.auth) throw err;
-      if (err.status && err.status >= 400 && err.status < 500) {
-        // server rejected this op — drop it rather than blocking everything behind it
-        queue.shift(); saveQueue();
-        toast("One queued case was rejected: " + err.message);
-      } else {
-        throw err; // network/server down — keep the queue, try again later
-      }
+      if (!VALIDATION_REJECTIONS.has(err.status)) throw err;
+      rejection = { ...op, status: err.status, reason: err.message };
     }
+    if (session !== current) return;
+    if (!rejection) {
+      const id = op.type === "upsert" ? op.entry.id : op.id;
+      const cases = serverCases.filter(c => c.id !== id);
+      if (result.case) cases.push(result.case);
+      saveCases(cases);
+    }
+    saveHeld({
+      ...held,
+      pending: held.pending.filter(item => item.mutationId !== op.mutationId),
+      rejected: rejection ? held.rejected.concat(rejection) : held.rejected
+    });
+    if (rejection) toast("A queued change was rejected. A copy is below the Case Log.");
+    render(); updateStatus();
   }
 }
 
-async function refreshFromServer() {
-  const data = await api("/cases");
-  serverCases = data.cases || [];
-  saveCache();
+async function flushQueue(current) {
+  while (flushInFlight) {
+    // A previous sign-in may still have a write on the wire.
+    try { await flushInFlight; } catch (err) {}
+  }
+  if (session !== current) return;
+  flushInFlight = sendQueued(current);
+  try { await flushInFlight; } finally { flushInFlight = null; }
 }
 
-/* try to sync everything; falls back to cached view if unreachable */
-async function sync(showToast) {
+function sync(showToast) {
+  const current = session;
+  if (!current || current.syncing || current.retryTimer) return;
+  current.syncing = true;
+  return runSync(current, showToast).finally(() => { current.syncing = false; });
+}
+
+async function runSync(current, showToast) {
   try {
-    await flushQueue();
-    await refreshFromServer();
+    if (!current.confirmed) {
+      const identity = await api(current, "/me");
+      if (session !== current) return;
+      if (!identityKey(identity)) throw new Error("Invalid account details");
+      setIdentity(identity);
+      current.confirmed = true;
+      if (!current.startup) localStorage.setItem(CODE_KEY, current.code);
+      if (current.fingerprint && localStorage.getItem(CODE_KEY) === current.code) {
+        localStorage.setItem(SESSION_KEY, JSON.stringify({ identity, fingerprint: current.fingerprint }));
+      }
+      dlgSignin.close();
+      if (!current.startup) toast(isFellow() ? "Welcome, " + me.fellow.name : "Signed in — faculty view");
+      render(); updateStatus();
+    }
+    do {
+      if (ownOps(held.pending).length) await flushQueue(current);
+      if (session !== current) return;
+      const data = await api(current, "/cases");
+      if (session !== current) return;
+      saveCases(data.cases || []);
+    } while (ownOps(held.pending).length);
+
+    current.failures = 0;
     offline = false;
     if (showToast) toast("Synced ✓");
   } catch (err) {
-    if (err.auth) { signOutLocal(); openSignin("That access code no longer works — ask your PD for a new one."); return; }
+    if (session !== current) return;
+    if (err.status === 401) {
+      endSession();
+      openSignin("That access code no longer works — ask your PD for a new one.");
+      return;
+    }
+    if (!current.confirmed && !current.startup) {
+      endSession(false);
+      openSignin("Can't reach the server: " + err.message);
+      return;
+    }
+    if (!current.confirmed && current.fingerprint) {
+      const cached = loadJson(SESSION_KEY, null);
+      if (cached?.fingerprint === current.fingerprint) setIdentity(cached.identity);
+    }
     offline = true;
+    const backoff = Math.min(60000, 2000 * 2 ** current.failures++);
+    const delay = Math.min(2147483647, Math.max(backoff, err.retryAfter || 0));
+    current.retryTimer = setTimeout(() => {
+      current.retryTimer = null;
+      if (session === current) sync(false);
+    }, delay);
     if (showToast) toast("Can't reach the server — working offline");
+  } finally {
+    if (session === current) { render(); updateStatus(); }
   }
-  render(); updateStatus();
 }
 
 /* ================= status line ================= */
 function updateStatus() {
   const n = document.getElementById("saveNote");
   const retry = document.getElementById("btnRetry");
-  if (!me) { n.textContent = ""; retry.style.display = "none"; return; }
-  if (queue.length) {
-    n.textContent = queue.length + " case" + (queue.length === 1 ? "" : "s") + " waiting to sync";
-    n.classList.add("pending");
-    retry.style.display = "";
-  } else {
-    n.textContent = (offline ? "offline — showing last synced copy" : "all changes saved to cloud " + new Date().toLocaleTimeString());
-    n.classList.toggle("pending", offline);
-    retry.style.display = offline ? "" : "none";
-  }
+  const count = ownOps(held.pending).length;
+  const heldNote = document.getElementById("heldNote");
+  heldNote.hidden = !held.pending.some(op => !op.owner || op.owner !== fellowOwner(me));
+  heldNote.textContent = heldNote.hidden ? "" : "Unsynced changes are held on this device. Only changes matched to the signed-in fellow can sync.";
+  n.textContent = "";
+  if (count) n.textContent = count + " change" + (count === 1 ? "" : "s") + " waiting to sync";
+  else if (offline) n.textContent = me ? "offline — showing last synced copy" : "waiting to verify access code";
+  else if (me) n.textContent = "all changes saved to cloud " + new Date().toLocaleTimeString();
+  if (session?.retryTimer) n.textContent += " · retry scheduled";
+  n.classList.toggle("pending", Boolean(count || offline));
+  retry.style.display = session && (count || offline) ? "" : "none";
+  retry.disabled = Boolean(session?.retryTimer);
 }
 document.getElementById("btnRetry").addEventListener("click", () => sync(true));
 
 /* ================= rendering ================= */
 function isFellow() { return me && me.role === "fellow"; }
 
-function render() { renderStats(); renderProgress(); renderLog(); renderChrome(); }
+function render() { renderStats(); renderProgress(); renderLog(); renderRejected(); renderChrome(); }
 
 function renderChrome() {
   document.getElementById("secProgress").style.display = isFellow() ? "" : "none";
@@ -466,7 +606,8 @@ function renderStats() {
 }
 
 function renderProgress() {
-  if (!isFellow()) return;
+  const host = document.getElementById("progressHost");
+  if (!isFellow()) { host.innerHTML = ""; return; }
   const mine = visibleCases();
   let html = "";
   DOMAINS.forEach(d => {
@@ -481,11 +622,13 @@ function renderProgress() {
       <span class="badge">${met ? "✓ target met" : pct + "% of target"}</span>
     </div>`;
   });
-  document.getElementById("progressHost").innerHTML = html;
+  host.innerHTML = html;
 }
 
 function renderLog() {
   const host = document.getElementById("logHost");
+  const fellowSelect = document.getElementById("fFellow");
+  if (me?.role !== "faculty") fellowSelect.innerHTML = '<option value="">All fellows</option>';
   if (!me) {
     host.innerHTML = `<div class="empty"><span class="big">Sign in to see your logbook.</span>Enter the access code from your program director.</div>`;
     document.getElementById("logCount").textContent = "";
@@ -503,12 +646,10 @@ function renderLog() {
   document.getElementById("logCount").textContent = rows.length + " case" + (rows.length === 1 ? "" : "s");
 
   if (me.role === "faculty") {
-    const sel = document.getElementById("fFellow");
     const seen = new Map();
     visibleCases().forEach(c => { if (c.fellowId && !seen.has(c.fellowId)) seen.set(c.fellowId, c.fellow || c.fellowId); });
-    const current = sel.value;
-    sel.innerHTML = `<option value="">All fellows</option>` + Array.from(seen.entries()).map(([id, nm]) => `<option value="${esc(id)}">${esc(nm)}</option>`).join("");
-    sel.value = current;
+    fellowSelect.innerHTML = `<option value="">All fellows</option>` + Array.from(seen.entries()).map(([id, nm]) => `<option value="${esc(id)}">${esc(nm)}</option>`).join("");
+    fellowSelect.value = seen.has(fellowFilter) ? fellowFilter : "";
   }
 
   if (!rows.length) {
@@ -516,6 +657,7 @@ function renderLog() {
     return;
   }
   const showFellowCol = me.role === "faculty";
+  const queuedIds = new Set(ownOps(held.pending).filter(op => op.type === "upsert").map(op => op.entry.id));
   let html = `<div class="log-wrap"><table class="log"><thead><tr>
     <th>Date</th>${showFellowCol ? "<th>Fellow</th>" : ""}<th>Domain</th><th>Views</th><th>Setting</th><th>Findings &amp; interpretation</th><th>Status</th><th class="actions-h"></th>
   </tr></thead><tbody>`;
@@ -528,8 +670,8 @@ function renderLog() {
       <td class="views-cell">${(e.views || []).map(esc).join(", ") || "—"}</td>
       <td class="views-cell">${esc(e.setting) || "—"}</td>
       <td>${esc(e.findings) || "—"}</td>
-      <td>${e.proctored ? `<span class="proc">✓ proctored${e.supervisor ? "<br>" + esc(e.supervisor) : ""}</span>` : `<span class="unproc">independent</span>`}${isQueued(e.id) ? `<span class="queued">⟳ not yet synced</span>` : ""}</td>
-      <td class="actions">${isFellow() ? `<button data-edit="${e.id}">edit</button> <button data-del="${e.id}">delete</button>` : ""}</td>
+      <td>${e.proctored ? `<span class="proc">✓ proctored${e.supervisor ? "<br>" + esc(e.supervisor) : ""}</span>` : `<span class="unproc">independent</span>`}${queuedIds.has(e.id) ? `<span class="queued">⟳ not yet synced</span>` : ""}</td>
+      <td class="actions">${isFellow() ? `<button data-edit="${esc(e.id)}">edit</button> <button data-del="${esc(e.id)}">delete</button>` : ""}</td>
     </tr>`;
   });
   html += `</tbody></table></div>`;
@@ -539,10 +681,7 @@ function renderLog() {
     b.addEventListener("click", () => {
       const e = visibleCases().find(x => x.id === b.dataset.del);
       if (e && confirm("Delete this case from " + e.date + "?")) {
-        queue = queue.filter(op => !(op.type === "upsert" && op.entry.id === e.id));
-        queue.push({ type: "delete", id: e.id });
-        serverCases = serverCases.filter(x => x.id !== e.id);
-        saveQueue(); saveCache();
+        if (!enqueue([{ type: "delete", id: e.id, entry: e }])) return;
         render(); updateStatus();
         sync(false);
         toast("Case deleted");
@@ -552,6 +691,18 @@ function renderLog() {
   host.querySelectorAll("button[data-edit]").forEach(b => {
     b.addEventListener("click", () => startEdit(b.dataset.edit));
   });
+}
+
+function renderRejected() {
+  const host = document.getElementById("rejectedHost");
+  const rejected = ownOps(held.rejected);
+  host.hidden = !rejected.length;
+  host.innerHTML = rejected.length ? "<h2>Rejected changes</h2>" + rejected.map(op => `
+    <details class="phi">
+      <summary>${op.type === "delete" ? "Delete" : "Save"} rejected
+        ${esc(op.entry?.date || op.id)} — ${esc(op.reason)} (HTTP ${esc(op.status)})</summary>
+      <pre style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(JSON.stringify(op.entry || { id: op.id }, null, 2))}</pre>
+    </details>`).join("") : "";
 }
 
 /* ================= entry form ================= */
@@ -630,9 +781,7 @@ document.getElementById("btnSaveEntry").addEventListener("click", () => {
     supervisor, proctored,
     ts: Date.now()
   };
-  queue = queue.filter(op => !(op.type === "upsert" && op.entry.id === entry.id));
-  queue.push({ type: "upsert", entry });
-  saveQueue();
+  if (!enqueue([{ type: "upsert", entry }])) return;
   toast(editingId ? "Case updated" : "Case logged ✓");
   resetForm(); render(); updateStatus();
   sync(false);
@@ -645,37 +794,61 @@ function openSignin(errMsg) {
   document.getElementById("signinErr").textContent = errMsg || "";
   if (!dlgSignin.open) dlgSignin.showModal();
 }
-document.getElementById("fmSignin").addEventListener("submit", async () => {
+document.getElementById("fmSignin").addEventListener("submit", event => {
+  event.preventDefault();
   const code = document.getElementById("inCode").value.trim();
   if (!code) return;
-  accessCode = code;
-  try {
-    me = await api("/me");
-    localStorage.setItem(CODE_KEY, accessCode);
-    localStorage.setItem(ME_KEY, JSON.stringify(me));
-    toast(me.role === "faculty" ? "Signed in — faculty view" : "Welcome, " + me.fellow.name);
-    await sync(false);
-  } catch (err) {
-    accessCode = ""; me = null;
-    openSignin(err.auth ? "Code not recognized — check it and try again." : "Can't reach the server: " + err.message);
-  }
-  render(); updateStatus();
+  document.getElementById("signinErr").textContent = "Checking access code…";
+  startSession(code, false);
 });
 
-function signOutLocal() {
-  accessCode = ""; me = null;
-  serverCases = []; queue = [];
-  localStorage.removeItem(CODE_KEY);
-  localStorage.removeItem(ME_KEY);
-  localStorage.removeItem(CACHE_KEY);
-  localStorage.removeItem(QUEUE_KEY);
+function setIdentity(identity) {
+  const changed = identityKey(me) !== identityKey(identity);
+  me = identity;
+  if (changed) {
+    resetForm();
+    serverCases = me ? scopedCases(me, loadJson(cacheKey(me), [])) : [];
+  }
+}
+
+function endSession(forgetCode = true) {
+  if (session) {
+    clearTimeout(session.retryTimer);
+    if (forgetCode && localStorage.getItem(CODE_KEY) === session.code) {
+      localStorage.removeItem(CODE_KEY);
+    }
+    if (forgetCode && session.fingerprint && loadJson(SESSION_KEY, null)?.fingerprint === session.fingerprint) {
+      localStorage.removeItem(SESSION_KEY);
+    }
+  }
+  session = null;
+  offline = false;
+  me = null;
+  serverCases = [];
+  resetForm();
+  clearTimeout(toastTimer);
+  const notice = document.getElementById("toast");
+  notice.textContent = "";
+  notice.classList.remove("show");
+  render(); updateStatus();
+}
+
+async function startSession(code, startup) {
+  endSession(false);
+  const current = { code, startup, confirmed: false, failures: 0 };
+  session = current;
+  await legacyReady;
+  if (crypto.subtle) current.fingerprint = await digest(JSON.stringify([API_BASE, code]));
+  if (session === current) sync(false);
 }
 
 document.getElementById("btnWho").addEventListener("click", () => {
   if (!me) { openSignin(); return; }
-  if (queue.length && !confirm(queue.length + " case(s) haven't synced yet and will be lost if you sign out. Sign out anyway?")) return;
-  if (!queue.length && !confirm("Sign out on this device?")) return;
-  signOutLocal(); render(); updateStatus(); toast("Signed out");
+  const prompt = ownOps(held.pending).length
+    ? "Unsynced changes will stay on this device until you sign in again. Sign out now?"
+    : "Sign out on this device?";
+  if (!confirm(prompt)) return;
+  endSession(); toast("Signed out");
 });
 
 /* ================= export / legacy import ================= */
@@ -695,39 +868,48 @@ document.getElementById("btnExportCsv").addEventListener("click", () => {
 });
 
 /* one-time migration from the old GitHub-synced logbook format */
+let importSession;
 document.getElementById("btnImportLegacy").addEventListener("click", () => {
   if (!isFellow()) { openSignin(); return; }
+  importSession = session;
   document.getElementById("fileLegacy").click();
 });
 document.getElementById("fileLegacy").addEventListener("change", e => {
-  const file = e.target.files[0]; if (!file) return;
+  const file = e.target.files[0];
+  e.target.value = "";
+  const current = importSession;
+  if (!file || session !== current || !isFellow()) return;
   const r = new FileReader();
   r.onload = () => {
+    if (session !== current || !isFellow()) return;
     try {
       const data = JSON.parse(r.result);
       if (!Array.isArray(data.entries)) throw new Error("bad shape");
       const norm = s => String(s || "").trim().toLowerCase();
       const mineName = norm(me.fellow.name);
       const existing = new Set(visibleCases().map(c => c.id));
-      let added = 0, skippedOther = 0;
+      const ops = [];
+      let skippedOther = 0;
       data.entries.forEach(en => {
         if (!en || !en.id || !en.date || !en.domain) return;
+        if (en.fellowId && en.fellowId !== me.fellow.id) { skippedOther++; return; }
         if (en.fellow && norm(en.fellow) !== mineName) { skippedOther++; return; }
         if (existing.has(en.id)) return;
-        queue.push({ type: "upsert", entry: {
+        ops.push({ type: "upsert", entry: {
           id: en.id, date: en.date, domain: en.domain, views: en.views || [],
           setting: en.setting || "", findings: en.findings || "",
           supervisor: en.supervisor || "", proctored: !!en.proctored, ts: en.ts || Date.now()
         }});
-        added++;
+        existing.add(en.id);
       });
-      saveQueue(); render(); updateStatus();
+      if (ops.length && !enqueue(ops)) return;
+      const added = ops.length;
+      render(); updateStatus();
       toast(`Imported ${added} case${added === 1 ? "" : "s"}` + (skippedOther ? ` (skipped ${skippedOther} belonging to other fellows)` : ""));
       sync(false);
     } catch (err) { toast("Import failed — not a valid logbook backup"); }
   };
   r.readAsText(file);
-  e.target.value = "";
 });
 
 /* ================= filters ================= */
@@ -750,18 +932,13 @@ function toast(msg) {
 
 /* ================= init ================= */
 resetForm();
-(async () => {
-  if (!accessCode) { render(); updateStatus(); openSignin(); return; }
-  try {
-    me = await api("/me");
-    localStorage.setItem(ME_KEY, JSON.stringify(me));
-    await sync(false);
-  } catch (err) {
-    if (err.auth) { signOutLocal(); openSignin("That access code no longer works — ask your PD for a new one."); }
-    else { offline = true; toast("Can't reach the server — showing last synced copy"); }
-  }
-  render(); updateStatus();
-})();
+render(); updateStatus();
+const legacyReady = migrateLegacy().then(updateStatus).catch(() => {
+  toast("Couldn't copy the old logbook data on this device.");
+});
+const savedCode = localStorage.getItem(CODE_KEY);
+if (savedCode) startSession(savedCode, true);
+else openSignin();
 </script>
 </body>
 </html>
