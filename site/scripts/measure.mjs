@@ -8,6 +8,8 @@ import config from '../astro.config.mjs';
 import { moduleGroups } from '../src/lib/modules.ts';
 
 const dist = fileURLToPath(new URL('../dist/', import.meta.url));
+const publicDir = fileURLToPath(new URL('../public/', import.meta.url));
+const legacyAppRoutes = new Set(['case-logbook.html', 'competency-dashboard.html']);
 const origin = 'https://static.invalid';
 const base = `${config.base.replace(/\/$/, '')}/`;
 const cssCap = 60 * 1024;
@@ -122,7 +124,26 @@ async function measureRoute(path) {
   const file = relative(dist, path).split(sep).join('/');
   const route = `${base}${file}`;
   const url = new URL(route, origin);
-  const html = parseHtml(await readFile(path, 'utf8'));
+  const rawBuffer = await readFile(path);
+  const html = parseHtml(rawBuffer.toString('utf8'));
+
+  if (legacyAppRoutes.has(file)) {
+    const sourceBuffer = await readFile(join(publicDir, file));
+    if (!rawBuffer.equals(sourceBuffer)) {
+      throw new Error(`dist/${file} differs from public/${file}; legacy apps must be copied byte-for-byte.`);
+    }
+    let inlineCss = 0;
+    let inlineJs = 0;
+    for (const node of elements(html)) {
+      if (node.tagName === 'style') inlineCss += gzipBytes(text(node));
+      if (node.tagName === 'script' && !node.attrs.some(({ name }) => name === 'src')) {
+        inlineJs += gzipBytes(text(node));
+      }
+    }
+    console.log(`${route}: ${kib(inlineCss)} KiB inline CSS, ${kib(inlineJs)} KiB inline JS (unchanged phase-1 app baseline; ${kib(gzipBytes(rawBuffer))} KiB total gzip)`);
+    return;
+  }
+
   const css = new Set();
   const initial = new Set();
   const inlineModules = [];
@@ -205,6 +226,7 @@ const routes = entries
 
 const requiredRoutes = [
   'index.html', 'about.html', 'credits.html', 'search.html', 'risk-gate.html',
+  'case-logbook.html', 'competency-dashboard.html',
   ...moduleGroups.flatMap(({ modules }) => modules.map(({ stem }) => `modules/${stem}.html`)),
 ];
 for (const route of requiredRoutes) {
@@ -216,4 +238,14 @@ for (const path of routes) await measureRoute(path);
 
 const search = new Set();
 await addAsset(searchEntry, origin, 'module', search);
-console.log(`Pagefind: ${kib(assetBytes(search))} KiB search JS on intent (excluding WASM and index data)`);
+const searchJsBytes = assetBytes(search);
+const pagefindDir = join(dist, 'pagefind');
+const pagefindFiles = (await readdir(pagefindDir, { recursive: true, withFileTypes: true }))
+  .filter((entry) => entry.isFile());
+let pagefindDataBytes = 0;
+for (const entry of pagefindFiles) {
+  if (entry.name.endsWith('.js')) continue;
+  pagefindDataBytes += gzipBytes(await readFile(join(entry.parentPath, entry.name)));
+}
+console.log(`Pagefind: ${kib(searchJsBytes)} KiB search JS on intent (${kib(pagefindDataBytes)} KiB gzip WASM/index data)`);
+assertBudget('Pagefind search activation JS', searchJsBytes, activationCap);
