@@ -55,27 +55,34 @@ function* dynamicImports(node) {
   }
 }
 
-async function measureQuiz(route, initial, inlineModules) {
+async function measureDeferredEntry(route, initial, inlineModules, label, pattern) {
   const entries = new Set();
   const sources = [...inlineModules, ...[...initial].map((url) => [url, assets.get(url).source])];
   for (const [from, source] of sources) {
     const ast = parseJavaScript(source, { ecmaVersion: 'latest', sourceType: 'module' });
     for (const reference of dynamicImports(ast)) {
-      if (/(?:^|\/)QuizFeedback[.-][^/]+\.js$/.test(reference)) entries.add(localUrl(reference, from));
+      if (pattern.test(reference)) entries.add(localUrl(reference, from));
     }
   }
-  if (entries.size !== 1) throw new Error(`${route} must have one dynamic QuizFeedback entry.`);
+  if (entries.size !== 1) throw new Error(`${route} must have one dynamic ${label} entry.`);
 
   const chunks = new Set();
   await addAsset([...entries][0], origin, 'module', chunks);
-  // Vite shares its loader with the launcher. React and the feedback code must stay deferred.
-  if ([...chunks].some((chunk) => initial.has(chunk) && !/\/preload-helper[.-][^/]+\.js$/.test(chunk))) {
-    throw new Error(`${route} loads quiz feedback or one of its dependencies before activation.`);
+  // Vite shares its loader and the curriculum manifest with small initial scripts.
+  // React, Astryx, and feature code must stay deferred.
+  if ([...chunks].some((chunk) => initial.has(chunk) && !/\/(?:preload-helper|modules)[.-][^/]+\.js$/.test(chunk))) {
+    throw new Error(`${route} loads ${label} or one of its dependencies before activation.`);
   }
   const bytes = assetBytes([...chunks].filter((chunk) => !initial.has(chunk)));
-  console.log(`  Quiz feedback: ${kib(bytes)} KiB first-activation JS`);
-  assertBudget(`${route} quiz feedback first-activation JS`, bytes, activationCap);
+  console.log(`  ${label}: ${kib(bytes)} KiB first-activation JS`);
+  assertBudget(`${route} ${label} first-activation JS`, bytes, activationCap);
 }
+
+const measureQuiz = (route, initial, inlineModules) =>
+  measureDeferredEntry(route, initial, inlineModules, 'Quiz feedback', /(?:^|\/)QuizFeedback[.-][^/]+\.js$/);
+
+const measureChat = (route, initial, inlineModules) =>
+  measureDeferredEntry(route, initial, inlineModules, 'Chat assistant', /(?:^|\/)ChatAssistant[.-][^/]+\.js$/);
 
 function importedStylesheets(source) {
   const css = source.replace(/\/\*[\s\S]*?\*\//g, '');
@@ -159,11 +166,14 @@ async function measureRoute(path) {
   const initialBytes = assetBytes(initial) + inlineJs;
   console.log(`${route}: ${kib(cssBytes)} KiB CSS, ${kib(initialBytes)} KiB initial JS`);
   assertBudget(`${route} CSS`, cssBytes, cssCap);
-  if (file === 'index.html') assertBudget(`${route} initial JS`, initialBytes, 10 * 1024);
+  if (['index.html', 'about.html', 'credits.html'].includes(file)) {
+    assertBudget(`${route} initial JS`, initialBytes, 10 * 1024);
+  }
   if (file.startsWith('modules/')) {
     assertBudget(`${route} initial JS`, initialBytes, 20 * 1024);
     await measureQuiz(route, initial, inlineModules);
   }
+  await measureChat(route, initial, inlineModules);
   if (initial.has(new URL(searchEntry, origin).href)) {
     throw new Error(`${route} loads Pagefind before search intent.`);
   }

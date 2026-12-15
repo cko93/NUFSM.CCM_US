@@ -1,3 +1,4 @@
+import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'astro/config';
 import mdx from '@astrojs/mdx';
 import react from '@astrojs/react';
@@ -17,6 +18,13 @@ export default defineConfig({
   output: 'static',
   outDir: './dist',
   build: { format: 'file' },
+  vite: {
+    resolve: {
+      alias: {
+        'intl-messageformat': fileURLToPath(new URL('./src/lib/intl-messageformat-lite.ts', import.meta.url)),
+      },
+    },
+  },
   markdown: {
     processor: satteri({
       features: { smartPunctuation: false },
