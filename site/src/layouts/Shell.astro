@@ -5,6 +5,7 @@ import '@astryxdesign/theme-neutral/theme.css';
 import './figtree.css';
 import './shell.css';
 import NavLinks from '../components/NavLinks.astro';
+import ChatLauncher from '../components/ChatLauncher.astro';
 import { siteAssetUrl, siteUrl } from '../lib/site-url';
 
 interface Props {
@@ -97,6 +98,7 @@ const secondaryLinks = [
             <nav aria-label="Primary"><NavLinks links={primaryLinks} /></nav>
           </details>
           <a class="search-link" href={search} aria-current={path === search ? 'page' : undefined}>Search</a>
+          <ChatLauncher />
           <label class="theme-picker">
             Theme
             <select data-theme-picker disabled>
@@ -120,9 +122,11 @@ const secondaryLinks = [
     <footer class="site-footer">
       <nav aria-label="Site information"><NavLinks links={secondaryLinks} /></nav>
     </footer>
+    <div class="chat-launch-error" data-chat-launch-error role="status" aria-live="polite" data-pagefind-ignore></div>
+    <div data-chat-host data-pagefind-ignore></div>
     <script is:inline>
       document.addEventListener('keydown', (event) => {
-        if (event.key !== 'Escape') return;
+        if (event.key !== 'Escape' || document.querySelector('dialog[open]')) return;
         const menu = document.querySelector('details.mobile-menu[open]');
         if (!menu) return;
         menu.removeAttribute('open');

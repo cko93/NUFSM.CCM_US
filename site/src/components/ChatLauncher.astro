@@ -1,0 +1,73 @@
+---
+import { chatEndpoint } from '../lib/worker';
+import { siteUrl } from '../lib/site-url';
+
+const modulesHref = siteUrl('index.html#modules');
+---
+
+<button
+  type="button"
+  class="chat-launch"
+  data-chat-launch
+  data-chat-endpoint={chatEndpoint}
+  data-chat-modules-href={modulesHref}
+  data-chat-base-url={import.meta.env.BASE_URL}
+  data-chat-dev={import.meta.env.DEV ? 'true' : undefined}
+  aria-haspopup="dialog"
+  aria-expanded="false"
+  hidden
+>
+  POCUS assistant
+</button>
+
+<script>
+  const button = document.querySelector<HTMLButtonElement>('[data-chat-launch]');
+  const host = document.querySelector<HTMLElement>('[data-chat-host]');
+  const fallback = document.querySelector<HTMLElement>('[data-chat-launch-error]');
+  if (button && host) {
+    const endpoint = button.dataset.chatEndpoint;
+    const modulesHref = button.dataset.chatModulesHref;
+    const baseUrl = button.dataset.chatBaseUrl ?? '/NUFSM.CCM_US/';
+    const dev = button.dataset.chatDev === 'true';
+
+    if (endpoint && modulesHref) {
+      button.hidden = false;
+      let controller: { open: () => void } | undefined;
+
+      button.addEventListener('click', async () => {
+        if (controller) {
+          controller.open();
+          return;
+        }
+        if (button.hasAttribute('aria-busy')) return;
+        button.setAttribute('aria-busy', 'true');
+        button.setAttribute('aria-disabled', 'true');
+        button.textContent = 'Loading assistant…';
+        if (fallback) fallback.textContent = '';
+        try {
+          const { mountChatAssistant } = await import('./ChatAssistant');
+          controller = mountChatAssistant(host, {
+            endpoint,
+            modulesHref,
+            baseUrl,
+            dev,
+            trigger: button,
+          });
+          button.textContent = 'POCUS assistant';
+        } catch {
+          button.textContent = 'Retry POCUS assistant';
+          if (fallback) {
+            const link = document.createElement('a');
+            link.href = modulesHref;
+            link.className = 'chat-link';
+            link.textContent = 'Browse module directory';
+            fallback.append('POCUS assistant could not load. ', link);
+          }
+        } finally {
+          button.removeAttribute('aria-busy');
+          button.removeAttribute('aria-disabled');
+        }
+      });
+    }
+  }
+</script>

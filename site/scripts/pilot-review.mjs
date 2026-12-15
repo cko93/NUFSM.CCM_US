@@ -1,4 +1,5 @@
 import { mkdir, readdir, stat, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
 import { parse, parseFragment } from 'parse5';
 import { markdownToHtml } from 'satteri';
 import { countModules } from './module-counts.mjs';
@@ -12,7 +13,7 @@ import {
 
 const base = '/NUFSM.CCM_US/';
 const origin = 'https://static.invalid';
-const ignoredChrome = new Set(['media attribution', 'playback status', 'playback control', 'answer disclosure', 'callout label']);
+const ignoredChrome = new Set(['media attribution', 'playback status', 'playback control', 'answer disclosure', 'callout label', 'quiz feedback']);
 const block = new Set(['article', 'section', 'div', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6',
   'p', 'li', 'td', 'th', 'figcaption', 'summary', 'br', 'hr']);
 
@@ -384,6 +385,41 @@ export async function reviewModuleBuilds(dist, selected) {
   await writeFile(summaryFile, summary.join('\n') + '\n');
   if (failures.length) throw new Error(`${failures.join('\n')}\nSee ${summaryFile.pathname}`);
   console.log(`Text, links, media, reading order, quiz pairs and legacy anchors match for ${targets.length} module(s). See ${summaryFile.pathname}`);
+}
+
+export async function checkQuizFeedbackMounts(dist) {
+  const files = await readdir(dist, { recursive: true, withFileTypes: true });
+  let total = 0;
+  for (const file of files) {
+    if (!file.isFile() || !file.name.endsWith('.html')) continue;
+    const path = join(file.parentPath, file.name);
+    const nodes = [...elements(parse(await readText(path)))];
+    const items = nodes.filter((node) => hasAttr(node, 'data-quiz-item'));
+    const mounts = nodes.filter((node) => hasAttr(node, 'data-quiz-feedback'));
+    const hosts = nodes.filter((node) => hasAttr(node, 'data-quiz-feedback-host'));
+    if (hosts.some((host) => !hasAttr(host.parentNode, 'data-quiz-feedback'))) {
+      throw new Error(`${path}: feedback host exists outside a feedback mount.`);
+    }
+    for (const mount of mounts) {
+      const item = mount.parentNode;
+      const id = attr(item, 'id');
+      if (!hasAttr(item, 'data-quiz-item') || !id || attr(mount, 'data-quiz-feedback') !== id
+          || !hasAttr(mount, 'data-pagefind-ignore') || !hasAttr(mount, 'hidden')) {
+        throw new Error(`${path}: feedback mounts must be hidden, excluded from Pagefind and bound to their own QuizItem ID.`);
+      }
+      if (mount.childNodes.filter((node) => hasAttr(node, 'data-quiz-feedback-host')).length !== 1) {
+        throw new Error(`${path}: expected one feedback host for ${id}.`);
+      }
+    }
+    for (const item of items) {
+      if (item.childNodes.filter((node) => hasAttr(node, 'data-quiz-feedback')).length !== 1) {
+        throw new Error(`${path}: expected one feedback mount for ${attr(item, 'id')}.`);
+      }
+    }
+    total += items.length;
+  }
+  if (total !== 49) throw new Error(`Expected 49 quiz items with feedback mounts, found ${total}.`);
+  console.log(`${total} quiz feedback mounts match their QuizItem IDs.`);
 }
 
 if (import.meta.main) await reviewModuleBuilds(new URL('dist/', site), process.argv[2]);

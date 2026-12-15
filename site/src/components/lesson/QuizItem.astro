@@ -1,4 +1,6 @@
 ---
+import { quizEndpoint } from '../../lib/worker.ts';
+
 interface Props {
   id: string;
 }
@@ -8,4 +10,39 @@ const { id } = Astro.props;
 
 <div class="lesson-quiz-item" {id} data-quiz-item>
   <slot />
+  <div data-quiz-feedback={id} data-quiz-endpoint={quizEndpoint} data-pilot-added="quiz feedback" data-pagefind-ignore hidden>
+    <button class="lesson-button" type="button" data-quiz-launch>Get feedback</button>
+    <div data-quiz-feedback-host></div>
+  </div>
 </div>
+
+<script>
+  for (const mount of document.querySelectorAll<HTMLElement>('[data-quiz-feedback]')) {
+    const item = mount.closest('[data-quiz-item]');
+    const question = item?.querySelector('[data-quiz-question]');
+    const answer = item?.querySelector('[data-quiz-answer]');
+    const button = mount.querySelector<HTMLButtonElement>('[data-quiz-launch]');
+    const host = mount.querySelector<HTMLElement>('[data-quiz-feedback-host]');
+    const endpoint = mount.dataset.quizEndpoint;
+    if (!item || item.id !== mount.dataset.quizFeedback || !question || !answer || !button || !host || !endpoint) continue;
+
+    mount.hidden = false;
+    button.addEventListener('click', async () => {
+      if (button.hasAttribute('aria-busy')) return;
+      button.setAttribute('aria-busy', 'true');
+      button.setAttribute('aria-disabled', 'true');
+      button.textContent = 'Loading feedback…';
+      try {
+        const { mountQuizFeedback } = await import('./QuizFeedback');
+        mountQuizFeedback(host, endpoint, question.textContent ?? '', answer.textContent ?? '');
+        if (document.activeElement === button) host.querySelector('textarea')?.focus();
+        button.hidden = true;
+      } catch {
+        button.textContent = 'Retry loading feedback';
+      } finally {
+        button.removeAttribute('aria-busy');
+        button.removeAttribute('aria-disabled');
+      }
+    });
+  }
+</script>

@@ -12,7 +12,8 @@ Run these commands from `site/` with the pinned toolchain in `.nvmrc` and `packa
 | `npm run check:credits` | Check every QMD credit row and the rendered prose, published IDs and TOC links, pending-contributor count and clip credit destinations. |
 | `npm run snapshot:credits` | Refresh `src/content/anchors/credits.json` from the read-only published Credits page. |
 | `npm run test:progress` | Exercise device progress parsing, completion and undo, resume with stale sections, clear and unavailable storage. |
-| `npm run measure` | Check the built routes against the CSS and initial JS budgets. |
+| `npm run test:quiz` | Mock quiz requests, response and retry states, and the 32 KiB request limit. |
+| `npm run measure` | Check the built routes against the CSS, initial JS and first quiz activation budgets. |
 | `npm run snapshot:anchors` | Refresh `src/content/anchors/<stem>.json` for each converted module from the read-only published HTML. Add `-- 05-ivc` for one module. `npm run snapshot:m01` selects M01. |
 | `npm run convert:module -- 05-ivc` | Generate `.astro/pilot/05-ivc-draft.mdx` from QMD and the published anchors. Unsupported constructs report their source path and line. Review and edit the lesson MDX before building. |
 | `npm run convert:case` | Check reproducibility of the M02 Case 1 fixture. Add `-- --write` to regenerate it. |
@@ -62,3 +63,11 @@ The five M09 exam prompts use the general four-question exam wording. The target
 ### About owner inputs
 
 About retains “About this site” and uses existing curriculum wording for audience, purpose, quizzes and proctored scans. The owner supplies authorship, a review date or cadence, and a contact channel for corrections and attribution.
+
+## Quiz feedback
+
+The build checks that the 49 quiz items each own one feedback mount. The native **Reveal answer** disclosure works with scripting disabled. **Get feedback** becomes available when the module script runs and loads its React and Astryx form on activation. Pagefind excludes the form and its status messages. The draft stays in memory, including when a request fails.
+
+`PUBLIC_WORKER_ORIGIN` defaults to `https://ultrasoundguru.codykoress.workers.dev`. For a local fixture build, set it to an HTTP origin on `localhost` or `127.0.0.1`. Each submission sends `question`, `correctAnswer` and `userAnswer` to `/quiz`. The first two come from that item's rendered text, including the question number and with the leading **Answer** label stripped. As in the legacy widget, all three values are trimmed.
+
+The launcher follows the native disclosure. Like the legacy widget, feedback keeps the Worker's line breaks and shows `**bold**` runs as bold; everything else is plain text. The form adds distinct rate-limit, connection and unavailable messages with manual retry and checks the serialized UTF-8 request against 32 KiB before sending. Answers are capped at 4,000 characters (the textarea's native UTF-16 limit), with the byte check as a backstop.
