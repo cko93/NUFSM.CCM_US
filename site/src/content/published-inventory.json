@@ -1,11 +1,26 @@
 {
-  "description": "Explicit disposition for every file present in the legacy Quarto docs/ output that is intentionally not copied into the Astro site/dist/ output.",
+  "description": "Explicit owner-approved dispositions for legacy Quarto docs/ files not referenced by module MDX, plus phase-1 switchover exceptions.",
+  "phase1Exceptions": {
+    "legacyAppsNoReturnLink": {
+      "confirmed": true,
+      "confirmedDate": "2026-12-15",
+      "files": [
+        "case-logbook.html",
+        "competency-dashboard.html"
+      ],
+      "notes": "Owner confirmed phase-1 exception: both legacy apps remain strictly byte-for-byte unchanged with no back-to-curriculum link until phase-2 rebuilds (PRs 9-10)."
+    },
+    "riskGateRoute": {
+      "disposition": "drop-approved",
+      "confirmedDate": "2026-12-15",
+      "notes": "Owner approved dropping risk-gate.html from the production Pages artifact before cutover; historical PR 1 measurements remain in site/RISK-GATE.md."
+    }
+  },
   "replacedByAstro": {
     "exact": [
       "search.json",
       "styles.css",
       "site_libs/bootstrap/bootstrap-172ba59bd5e0b52282274ba0c0cc16fc.min.css",
-      "site_libs/bootstrap/bootstrap-a0f9fd0d421825b736dc1bbcbcba2219.min.css",
       "site_libs/bootstrap/bootstrap-icons.css",
       "site_libs/bootstrap/bootstrap-icons.woff",
       "site_libs/bootstrap/bootstrap.min.js",
@@ -13,7 +28,6 @@
       "site_libs/quarto-html/anchor.min.js",
       "site_libs/quarto-html/popper.min.js",
       "site_libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css",
-      "site_libs/quarto-html/quarto-syntax-highlighting-7f8f88aac4f3542376d5c11b86a4c14d.css",
       "site_libs/quarto-html/quarto.js",
       "site_libs/quarto-html/tabsets/tabsets.js",
       "site_libs/quarto-html/tippy.css",
@@ -32,56 +46,56 @@
       "bytes": 865724,
       "inSource": true,
       "inCredits": false,
-      "disposition": "drop-pending-owner-signoff",
-      "notes": "Present in source modules/gifs/ and copied by Quarto, but not embedded in any module QMD/MDX or listed in credits."
+      "disposition": "keep",
+      "notes": "Owner approved keeping published URL (2026-12-15). Staged from source modules/gifs/ into site/dist/; unembedded and uncredited pending future review."
     },
     {
       "path": "modules/gifs/Biventricular Failure (apical 4 chamber).gif",
       "bytes": 1587432,
       "inSource": true,
       "inCredits": false,
-      "disposition": "drop-pending-owner-signoff",
-      "notes": "Present in source modules/gifs/ and copied by Quarto, but not embedded in any module QMD/MDX or listed in credits."
+      "disposition": "keep",
+      "notes": "Owner approved keeping published URL (2026-12-15). Staged from source modules/gifs/ into site/dist/; unembedded and uncredited pending future review."
     },
     {
       "path": "modules/gifs/M6 Case 4 Consolidation with air bronchograms — PLAPS.gif",
       "bytes": 4519531,
       "inSource": true,
       "inCredits": false,
-      "disposition": "drop-pending-owner-signoff",
-      "notes": "Unembedded candidate clip; M6 Case 4 remains a verified text-only case until faculty confirms clip match and attribution."
+      "disposition": "keep",
+      "notes": "Owner approved keeping published URL (2026-12-15). Staged from source modules/gifs/ into site/dist/; M6 Case 4 remains a verified text-only case until faculty confirms clip match and attribution."
     },
     {
       "path": "modules/gifs/New Onset Cardiomyopathy with Reduced Ejection Fraction (PLAX).gif",
       "bytes": 2051170,
       "inSource": true,
       "inCredits": false,
-      "disposition": "drop-pending-owner-signoff",
-      "notes": "Present in source modules/gifs/ and copied by Quarto, but not embedded in any module QMD/MDX or listed in credits."
+      "disposition": "keep",
+      "notes": "Owner approved keeping published URL (2026-12-15). Staged from source modules/gifs/ into site/dist/; unembedded and uncredited pending future review."
     },
     {
       "path": "modules/gifs/PSX - M3 Case 1 Massive PE — D-sign right heart strain.gif",
       "bytes": 11280155,
       "inSource": true,
       "inCredits": false,
-      "disposition": "drop-pending-owner-signoff",
-      "notes": "10.76 MiB unembedded GIF copied by Quarto; not referenced in any module QMD/MDX or listed in credits."
+      "disposition": "keep",
+      "notes": "Owner approved keeping published URL (2026-12-15). Staged from source modules/gifs/ into site/dist/; 10.76 MiB unembedded GIF not referenced in module QMD/MDX or listed in credits."
     },
     {
       "path": "modules/gifs/TAPSE M-mode measurement.jpg",
       "bytes": 884119,
-      "inSource": false,
+      "inSource": true,
       "inCredits": false,
-      "disposition": "drop-pending-owner-signoff",
-      "notes": "Published-only file in docs/modules/gifs/ absent from source modules/gifs/, modules/*.qmd, and credits. Owner sign-off tracked in redesign-plan.md."
+      "disposition": "keep",
+      "notes": "Owner approved keeping published URL (2026-12-15). Promoted from docs/modules/gifs/ to canonical source modules/gifs/ so it survives Quarto cleanup and stages cleanly into site/dist/."
     },
     {
       "path": "modules/gifs/sepsis-mediated cardiomyopathy.gif",
       "bytes": 902267,
       "inSource": true,
       "inCredits": false,
-      "disposition": "drop-pending-owner-signoff",
-      "notes": "Present in source modules/gifs/ and copied by Quarto, but not embedded in any module QMD/MDX or listed in credits."
+      "disposition": "keep",
+      "notes": "Owner approved keeping published URL (2026-12-15). Staged from source modules/gifs/ into site/dist/; unembedded and uncredited pending future review."
     }
   ]
 }

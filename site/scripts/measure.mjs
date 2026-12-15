@@ -225,7 +225,7 @@ const routes = entries
   .sort();
 
 const requiredRoutes = [
-  'index.html', 'about.html', 'credits.html', 'search.html', 'risk-gate.html',
+  'index.html', 'about.html', 'credits.html', 'search.html',
   'case-logbook.html', 'competency-dashboard.html',
   ...moduleGroups.flatMap(({ modules }) => modules.map(({ stem }) => `modules/${stem}.html`)),
 ];

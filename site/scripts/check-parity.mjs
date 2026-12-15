@@ -14,7 +14,10 @@ const repoDir = fileURLToPath(repository);
 const base = `${config.base.replace(/\/$/, '')}/`;
 const origin = 'https://static.invalid';
 const expectedPagefindPages = 12;
-const pr0LogbookLfSha256 = 'ec6ea7db50da7d59787328d4eceabcb44ee0dba429d92b1593963084d5b328f2';
+const pinnedLegacyAppLfSha256 = {
+  'case-logbook.html': 'ec6ea7db50da7d59787328d4eceabcb44ee0dba429d92b1593963084d5b328f2',
+  'competency-dashboard.html': '06fc40c903abc31f98a7d95964694028644582dbde738cf8c2405271ba5d2741',
+};
 const allowedDispositions = new Set(['drop-pending-owner-signoff', 'drop-approved', 'keep']);
 
 const normalizeLf = (buf) => Buffer.from(buf.toString('utf8').replace(/\r\n/g, '\n'), 'utf8');
@@ -65,8 +68,23 @@ export async function checkParity({ release = false, baselineDir = docsDir } = {
   for (const route of requiredRoutes) {
     if (!distSet.has(route)) errors.push(`Missing required built route: dist/${route}`);
   }
+  if (distSet.has('risk-gate.html')) {
+    errors.push('dist/risk-gate.html must not be emitted in the production Pages artifact (dropped per owner sign-off).');
+  }
+  if (release) {
+    const exceptions = inventory.phase1Exceptions;
+    const noReturn = exceptions?.legacyAppsNoReturnLink;
+    const expectedFiles = ['case-logbook.html', 'competency-dashboard.html'];
+    const listedFiles = Array.isArray(noReturn?.files) ? [...noReturn.files].sort() : [];
+    if (noReturn?.confirmed !== true || JSON.stringify(listedFiles) !== JSON.stringify(expectedFiles)) {
+      errors.push('Release gate: published-inventory.json must confirm phase1Exceptions.legacyAppsNoReturnLink for ["case-logbook.html", "competency-dashboard.html"].');
+    }
+    if (exceptions?.riskGateRoute?.disposition !== 'drop-approved') {
+      errors.push('Release gate: published-inventory.json must record phase1Exceptions.riskGateRoute.disposition as "drop-approved".');
+    }
+  }
 
-  // 2. Verify unchanged legacy app copies (byte-for-byte + pinned PR 0 LF SHA-256 + excluded from Pagefind).
+  // 2. Verify unchanged legacy app copies (byte-for-byte + unconditional pinned LF SHA-256 + excluded from Pagefind).
   const appHashes = {};
   for (const app of ['case-logbook.html', 'competency-dashboard.html']) {
     const publicBuf = await readFile(join(publicDir, app));
@@ -83,6 +101,10 @@ export async function checkParity({ release = false, baselineDir = docsDir } = {
       sha256: sha256Buffer(distBuf),
       lfSha256: sha256Buffer(normalizeLf(distBuf)),
     };
+    const pinnedHash = pinnedLegacyAppLfSha256[app];
+    if (appHashes[app].lfSha256 !== pinnedHash) {
+      errors.push(`dist/${app} LF SHA-256 (${appHashes[app].lfSha256}) does not match pinned phase-1 blob (${pinnedHash}).`);
+    }
 
     const rootBuf = await readFile(join(repoDir, app));
     if (app === 'competency-dashboard.html') {
@@ -100,13 +122,8 @@ export async function checkParity({ release = false, baselineDir = docsDir } = {
         if (!normalizeLf(publicBuf).equals(normalizeLf(rootBuf))) {
           errors.push(`site/public/${app} differs from PR-0-updated root ${app}.`);
         }
-      } else {
-        if (release) {
-          errors.push('Release gate: root case-logbook.html does not yet include PR 0 (nufsm-lb-held-v3). Merge PR 0 first.');
-        }
-        if (appHashes[app].lfSha256 !== pr0LogbookLfSha256) {
-          errors.push(`site/public/${app} LF SHA-256 (${appHashes[app].lfSha256}) does not match pinned PR 0 blob (${pr0LogbookLfSha256}).`);
-        }
+      } else if (release) {
+        errors.push('Release gate: root case-logbook.html does not yet include PR 0 (nufsm-lb-held-v3). Merge PR 0 first.');
       }
     }
   }
@@ -185,8 +202,20 @@ export async function checkParity({ release = false, baselineDir = docsDir } = {
       errors.push(`Stale disposition: ${item.path} is not present in docs/.`);
       continue;
     }
-    if (distSet.has(item.path)) {
-      errors.push(`Stale disposition: ${item.path} is now present in dist/ (remove from unembeddedPublishedMedia).`);
+    if (item.disposition === 'keep') {
+      if (!distSet.has(item.path)) {
+        errors.push(`Kept unembedded media missing from dist/: ${item.path}`);
+        continue;
+      }
+      const [distBuf, docsBuf] = await Promise.all([
+        readFile(join(distDir, item.path)),
+        readFile(join(baselineDir, item.path)),
+      ]);
+      if (!distBuf.equals(docsBuf)) {
+        errors.push(`Kept unembedded media differs from docs/ baseline: ${item.path}`);
+      }
+    } else if (distSet.has(item.path)) {
+      errors.push(`Stale disposition: ${item.path} is present in dist/ despite disposition ${JSON.stringify(item.disposition)}.`);
       continue;
     }
     const docsStat = await stat(join(baselineDir, item.path));
@@ -292,8 +321,9 @@ export async function checkParity({ release = false, baselineDir = docsDir } = {
     `- **Built artifact (\`site/dist/\`):** ${distDigest.fileCount} files, ${distDigest.totalBytes.toLocaleString()} bytes, SHA-256 \`${distDigest.sha256}\``,
     `- **Legacy baseline (\`docs/\` working tree):** ${docsWorkingDigest.fileCount} files, ${docsWorkingDigest.totalBytes.toLocaleString()} bytes, SHA-256 \`${docsWorkingDigest.sha256}\``,
     ...(docsBlobDigest ? [`- **Legacy baseline (\`HEAD:docs\` Git blobs / Linux checkout):** ${docsBlobDigest.fileCount} files, ${docsBlobDigest.totalBytes.toLocaleString()} bytes, SHA-256 \`${docsBlobDigest.sha256}\``] : []),
-    `- **Pagefind index:** ${expectedPagefindPages} curriculum pages indexed (legacy apps, search, and risk-gate excluded)`,
-    `- **Published \`docs/\` inventory:** ${retainedCount} retained at identical paths, ${replacedCount} replaced by Astro/Pagefind runtime, ${inventory.unembeddedPublishedMedia.length} unembedded media files with recorded dispositions`,
+    `- **Pagefind index:** ${expectedPagefindPages} curriculum pages indexed (legacy apps and search excluded; risk-gate.html dropped before cutover)`,
+    `- **Published \`docs/\` inventory:** ${retainedCount} retained at identical paths (including ${inventory.unembeddedPublishedMedia.filter((item) => item.disposition === 'keep').length} owner-kept unembedded media files), ${replacedCount} replaced by Astro/Pagefind runtime, ${inventory.unembeddedPublishedMedia.filter((item) => item.disposition !== 'keep').length} unembedded media files dropped`,
+    `- **Phase-1 legacy app exception:** ${inventory.phase1Exceptions?.legacyAppsNoReturnLink?.confirmed ? 'owner-confirmed (no back-to-curriculum links in byte-for-byte legacy apps until phase 2)' : 'unconfirmed'}`,
     '',
     '## Unchanged legacy apps (phase 1)',
     '',
