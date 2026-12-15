@@ -1,0 +1,36 @@
+---
+import type { MarkdownHeading } from 'astro';
+
+interface Props {
+  headings: MarkdownHeading[];
+  legacy: { id: string; target: string }[];
+}
+
+const { headings, legacy } = Astro.props;
+const legacyIds = new Map(legacy.map(({ id, target }) => [target, id]));
+---
+
+<nav id="TOC" class="module-toc" aria-labelledby="toc-title" data-pagefind-ignore>
+  <p class="toc-label" aria-hidden="true">On this page</p>
+  <details open>
+    <summary id="toc-title">On this page</summary>
+    <ol>
+      {headings.map(({ slug, depth, text }) => (
+        <li data-depth={depth}>
+          <a id={legacyIds.get(slug)} href={`#${encodeURIComponent(slug)}`}>{text}</a>
+        </li>
+      ))}
+    </ol>
+  </details>
+</nav>
+<script is:inline>
+  (() => {
+    const toc = document.querySelector('.module-toc details');
+    const wide = matchMedia('(min-width: 58rem)');
+    const sync = () => {
+      toc.open = wide.matches || location.hash.startsWith('#toc-');
+    };
+    sync();
+    wide.addEventListener('change', sync);
+  })();
+</script>

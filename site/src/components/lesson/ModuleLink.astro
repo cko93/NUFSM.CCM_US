@@ -1,0 +1,16 @@
+---
+import { moduleGroups } from '../../lib/modules';
+import { siteUrl } from '../../lib/site-url';
+
+interface Props {
+  module: string;
+  section?: string;
+}
+
+const { module, section } = Astro.props;
+const target = moduleGroups.flatMap(({ modules }) => modules).find(({ number }) => number === module);
+if (!target) throw new Error(`Unknown lesson module: ${module}`);
+const href = siteUrl(`modules/${target.stem}.html${section ? `#${encodeURIComponent(section)}` : ''}`);
+---
+
+<a href={href}>{Astro.slots.has('default') ? <slot /> : `Module ${module}`}</a>

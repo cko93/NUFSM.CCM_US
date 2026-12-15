@@ -12,10 +12,17 @@
     "dev": "astro dev",
     "build": "astro build && pagefind --site dist --keep-index-url",
     "preview": "astro preview",
-    "check": "astro check",
-    "measure": "node scripts/measure.mjs"
+    "check": "node scripts/module-counts.mjs && node scripts/module-assets.mjs && astro check",
+    "measure": "node scripts/measure.mjs",
+    "count:content": "node scripts/module-counts.mjs",
+    "check:assets": "node scripts/module-assets.mjs",
+    "diff:m01": "node scripts/pilot-review.mjs",
+    "snapshot:m01": "node scripts/pilot-anchors.mjs",
+    "convert:case": "node scripts/convert-case.mjs",
+    "check:case": "node scripts/check-case-fixture.mjs"
   },
   "dependencies": {
+    "@astrojs/markdown-satteri": "0.5.0",
     "@astrojs/mdx": "8.2.0",
     "@astrojs/react": "7.1.9",
     "@astryxdesign/core": "0.7.16",
@@ -23,7 +30,8 @@
     "@stylexjs/stylex": "0.19.2",
     "astro": "7.5.1",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "satteri": "0.11.7"
   },
   "devDependencies": {
     "@astrojs/check": "0.9.12",

@@ -1,0 +1,168 @@
+import { createReadStream } from 'node:fs';
+import { copyFile, mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
+import { extname } from 'node:path';
+import { moduleGroups } from '../src/lib/modules.ts';
+import { moduleCredits } from './pilot-credits.mjs';
+import {
+  assetPath, caseMdx, frontmatter, mdxMedia, pilotMdx, pilotStem, qmdMedia, readText, repository, site,
+} from './pilot-source.mjs';
+
+const contentId = 'virtual:pocus-content';
+const mimeTypes = {
+  '.gif': 'image/gif', '.png': 'image/png', '.avif': 'image/avif',
+  '.svg': 'image/svg+xml', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg',
+};
+
+function jpegDimensions(bytes) {
+  const frameMarkers = [0xc0, 0xc1, 0xc2, 0xc3, 0xc5, 0xc6, 0xc7, 0xc9, 0xca, 0xcb, 0xcd, 0xce, 0xcf];
+  for (let position = 2; position + 8 < bytes.length;) {
+    if (bytes[position++] !== 0xff) break;
+    while (bytes[position] === 0xff) position++;
+    const marker = bytes[position++];
+    if (marker === 0xda || marker === 0xd9) break;
+    const length = bytes.readUInt16BE(position);
+    if (frameMarkers.includes(marker) && length >= 7) {
+      return [bytes.readUInt16BE(position + 5), bytes.readUInt16BE(position + 3)];
+    }
+    if (length < 2) break;
+    position += length;
+  }
+}
+
+function dimensions(bytes, extension) {
+  if (extension === '.gif' && /^GIF8[79]a$/.test(bytes.toString('ascii', 0, 6))) {
+    return [bytes.readUInt16LE(6), bytes.readUInt16LE(8)];
+  }
+  if (extension === '.png' && bytes.toString('hex', 0, 8) === '89504e470d0a1a0a'
+      && bytes.toString('ascii', 12, 16) === 'IHDR') {
+    return [bytes.readUInt32BE(16), bytes.readUInt32BE(20)];
+  }
+  if (extension === '.svg') {
+    const tag = /<svg\b[^>]*>/.exec(bytes.toString('utf8'))?.[0] ?? '';
+    const width = /\swidth="([\d.]+)(?:px)?"/.exec(tag)?.[1];
+    const height = /\sheight="([\d.]+)(?:px)?"/.exec(tag)?.[1];
+    if (width && height) return [Math.round(Number(width)), Math.round(Number(height))];
+    const viewBox = /\sviewBox="([^"]+)"/.exec(tag)?.[1].trim().split(/[\s,]+/);
+    return viewBox?.slice(2).map((value) => Math.round(Number(value)));
+  }
+  if (extension === '.avif' && bytes.toString('ascii', 4, 8) === 'ftyp') {
+    // Require unambiguous spatial extents. Multi-image AVIFs need primary-item resolution.
+    const extents = new Map();
+    for (let at = bytes.indexOf('ispe', 8); at !== -1; at = bytes.indexOf('ispe', at + 4)) {
+      if (at + 16 <= bytes.length && bytes.readUInt32BE(at - 4) === 20 && bytes.readUInt32BE(at + 4) === 0) {
+        const size = [bytes.readUInt32BE(at + 8), bytes.readUInt32BE(at + 12)];
+        extents.set(size.join('x'), size);
+      }
+    }
+    if (extents.size === 1) return extents.values().next().value;
+  }
+  if (['.jpg', '.jpeg'].includes(extension) && bytes.readUInt16BE(0) === 0xffd8) return jpegDimensions(bytes);
+}
+
+async function inventory(references) {
+  const directories = Object.fromEntries(await Promise.all(['gifs', 'images'].map(async (directory) => [
+    directory, new Set(await readdir(new URL(`modules/${directory}/`, repository))),
+  ])));
+  const entries = new Map();
+  for (const { file, directory, component } of references) {
+    const path = assetPath(directory, file);
+    if (!directories[directory]?.has(file) || /[/\\]/.test(file)) {
+      throw new Error(`Missing exact source filename: modules/${directory}/${file}`);
+    }
+    const extension = extname(file).toLowerCase();
+    if (component === 'Clip' && extension !== '.gif') throw new Error(`Use Figure for the still ${file}.`);
+    if (component === 'Figure' && extension === '.gif') throw new Error(`Use Clip for the animated image ${file}.`);
+    if (entries.has(path)) continue;
+    const bytes = await readFile(new URL(path, repository));
+    const [width, height] = dimensions(bytes, extension) ?? [];
+    if (!Number.isSafeInteger(width) || !Number.isSafeInteger(height) || width <= 0 || height <= 0) {
+      throw new Error(`Cannot determine intrinsic dimensions: ${path}`);
+    }
+    entries.set(path, { width, height, type: mimeTypes[extension] });
+  }
+  return Object.fromEntries(entries);
+}
+
+export async function validateManifest() {
+  const modules = moduleGroups.flatMap((group) => group.modules);
+  const allReferences = [];
+  const stems = new Set();
+  for (const [index, { stem, number, title }] of modules.entries()) {
+    if (number !== String(index + 1).padStart(2, '0') || !/^\d{2}-[a-z]+$/.test(stem) || stems.has(stem) || !title.trim()) {
+      throw new Error(`Invalid or duplicate module manifest entry: ${number} ${stem}`);
+    }
+    stems.add(stem);
+    const source = await readText(new URL(`modules/${stem}.qmd`, repository));
+    allReferences.push(...qmdMedia(source));
+  }
+  const pilot = modules.find(({ stem }) => stem === pilotStem);
+  const { fields } = frontmatter(await readText(pilotMdx));
+  if (!pilot || fields.module !== pilot.number || !fields.title?.trim() || !fields.subtitle?.trim()) {
+    throw new Error(`${pilotStem}.mdx: expected a matching module ID, title and subtitle.`);
+  }
+  return allReferences;
+}
+
+async function compiledInventory(includeFixture) {
+  const files = (await readdir(new URL('src/content/modules/', site)))
+    .filter((name) => name.endsWith('.mdx')).map((name) => new URL(`src/content/modules/${name}`, site));
+  if (includeFixture) files.push(caseMdx);
+  const refs = await Promise.all(files.map(async (file) => mdxMedia(await readText(file), file.pathname)));
+  return inventory(refs.flat());
+}
+
+export function moduleAssets({ fixture = false } = {}) {
+  let assets;
+  let credits;
+  return {
+    name: 'pocus-module-assets',
+    hooks: {
+      async 'astro:config:setup'({ addWatchFile, command, config, updateConfig }) {
+        if (command === 'preview') return;
+        await validateManifest();
+        [assets, credits] = await Promise.all([compiledInventory(fixture), moduleCredits()]);
+        const generated = new URL('.astro/pilot/', site);
+        await mkdir(generated, { recursive: true });
+        await writeFile(new URL(fixture ? 'fixture-assets.json' : 'assets.json', generated), `${JSON.stringify(assets, null, 2)}\n`);
+        addWatchFile(pilotMdx);
+        const base = config.base.replace(/\/$/, '');
+        const resolved = '\0' + contentId;
+        updateConfig({ vite: { plugins: [{
+          name: 'pocus-content-data',
+          resolveId: (id) => id === contentId ? resolved : undefined,
+          load: (id) => id === resolved
+            ? `export const assets = ${JSON.stringify(assets)}; export const credits = ${JSON.stringify(credits)};`
+            : undefined,
+          configureServer(server) {
+            server.middlewares.use((request, response, next) => {
+              const pathname = request.url?.split('?')[0];
+              if (!pathname?.startsWith(`${base}/modules/`)) return next();
+              const path = pathname.slice(base.length + 1);
+              const asset = Object.hasOwn(assets, path) && assets[path];
+              if (!asset || !['GET', 'HEAD'].includes(request.method)) return next();
+              response.setHeader('Content-Type', asset.type);
+              if (request.method === 'HEAD') return response.end();
+              const stream = createReadStream(new URL(path, repository));
+              stream.on('error', next);
+              stream.pipe(response);
+            });
+          },
+        }] } });
+      },
+      async 'astro:build:done'({ dir }) {
+        await Promise.all(Object.keys(assets).map(async (path) => {
+          const output = new URL(path, dir);
+          await mkdir(new URL('.', output), { recursive: true });
+          await copyFile(new URL(path, repository), output);
+        }));
+      },
+    },
+  };
+}
+
+if (import.meta.main) {
+  const sourceAssets = await inventory(await validateManifest());
+  const mdxAssets = await compiledInventory(true);
+  await moduleCredits();
+  console.log(`Verified dimensions and exact filenames for ${Object.keys(sourceAssets).length} source assets and ${Object.keys(mdxAssets).length} MDX/fixture assets.`);
+}

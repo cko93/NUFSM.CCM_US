@@ -1,0 +1,13 @@
+---
+interface Props {
+  href: string;
+  title: string;
+  source: string;
+}
+
+const { href, title, source } = Astro.props;
+---
+
+<p class="lesson-resource">
+  <a {href} target="_blank" rel="noopener"><strong>{title}</strong> <span>{source}</span></a>
+</p>

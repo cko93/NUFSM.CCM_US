@@ -1,0 +1,16 @@
+---
+import Shell from '../src/layouts/Shell.astro';
+import '../src/layouts/lesson.css';
+import Case from './02-lv-case-1.mdx';
+---
+
+<Shell title="M02 case fixture" indexable={false}>
+  <h1>M02 case fixture</h1>
+  <article class="lesson-body">
+    <Case />
+  </article>
+</Shell>
+
+<script>
+  import '../src/scripts/clip-playback';
+</script>

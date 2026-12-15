@@ -1,0 +1,18 @@
+---
+import { credits } from 'virtual:pocus-content';
+import { siteUrl } from '../../lib/site-url';
+
+interface Props {
+  credit?: string;
+  alt: string;
+}
+
+const { credit, alt } = Astro.props;
+const creditId = credit && Object.hasOwn(credits, credit) ? credit : undefined;
+const href = siteUrl(`credits.html#${creditId ? encodeURIComponent(creditId) : 'curriculum-media'}`);
+---
+
+<p class="media-credit" data-pilot-added="media attribution" data-pagefind-ignore>
+  {credit && !creditId && <span>{credit} · </span>}
+  <a {href} aria-label={`Credits for ${alt}`}>Credits</a>
+</p>

@@ -1,8 +1,34 @@
 ---
-import ModulePlaceholder from '../../components/ModulePlaceholder.astro';
-import { moduleGroups } from '../../lib/modules';
-
-const { number, title } = moduleGroups[0].modules[0];
+import Shell from '../../layouts/Shell.astro';
+import '../../layouts/lesson.css';
+import ModuleToc from '../../components/lesson/ModuleToc.astro';
+import Lesson, { frontmatter, getHeadings } from '../../content/modules/01-windows.mdx';
+import anchors from '../../content/anchors/01-windows.json';
+import { siteUrl } from '../../lib/site-url';
 ---
 
-<ModulePlaceholder number={number} title={title} />
+<Shell title={frontmatter.title}>
+  <script is:inline>
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      document.documentElement.setAttribute('data-reduced-clips', '');
+    }
+  </script>
+  <nav class="lesson-breadcrumb" aria-label="Breadcrumb" data-pagefind-ignore>
+    <a href={siteUrl('index.html')}>Curriculum</a>
+  </nav>
+  <div class="lesson-layout">
+    <ModuleToc headings={getHeadings()} legacy={anchors.tocTargets} />
+    <article class="lesson-body" data-pilot-text>
+      <header>
+        <h1>{frontmatter.title}</h1>
+        <p class="lesson-subtitle">{frontmatter.subtitle}</p>
+        <button class="lesson-button" type="button" data-pause-all data-pilot-added="playback control" data-pagefind-ignore hidden>Pause all clips</button>
+      </header>
+      <Lesson />
+    </article>
+  </div>
+</Shell>
+
+<script>
+  import '../../scripts/clip-playback';
+</script>

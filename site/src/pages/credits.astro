@@ -1,8 +1,24 @@
 ---
 import Shell from '../layouts/Shell.astro';
+import '../layouts/lesson.css';
+import { credits } from 'virtual:pocus-content';
 ---
 
 <Shell title="Credits">
   <h1 id="credits">Credits</h1>
-  <p>Contributor and media attributions will be added here.</p>
+  <section class="pilot-credits" id="curriculum-media" aria-labelledby="m01-credits">
+    <h2 id="m01-credits">Module 1 — Windows &amp; Acquisition</h2>
+    <table aria-labelledby="m01-credits">
+      <thead><tr><th scope="col">Media</th><th scope="col">Contributor</th><th scope="col">Source</th></tr></thead>
+      <tbody>
+        {Object.entries(credits).map(([id, row]) => (
+          <tr {id}>
+            <th scope="row">{row.title}</th>
+            <td>{row.contributor}</td>
+            <td>{row.sourceUrl ? <a href={row.sourceUrl}>{row.sourceLabel}</a> : 'Pending'}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </section>
 </Shell>
