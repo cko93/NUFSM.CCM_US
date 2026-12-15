@@ -1,0 +1,36 @@
+{
+  "name": "critical-care-pocus-curriculum",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "npm@11.21.3",
+  "engines": {
+    "node": "24.24.0",
+    "npm": "11.21.3"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "measure": "node scripts/measure.mjs"
+  },
+  "dependencies": {
+    "@astrojs/mdx": "8.2.0",
+    "@astrojs/react": "7.1.9",
+    "@astryxdesign/core": "0.7.16",
+    "@astryxdesign/theme-neutral": "0.7.16",
+    "@stylexjs/stylex": "0.19.2",
+    "astro": "7.5.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.12",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "acorn": "8.19.0",
+    "parse5": "8.0.0",
+    "typescript": "5.9.3"
+  }
+}
