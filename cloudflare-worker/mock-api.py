@@ -8,19 +8,63 @@ Point the pages at it from the browser console:
   localStorage.setItem("nufsm-api-url", "http://localhost:8743/api"); location.reload();
 Remove the override when done:
   localStorage.removeItem("nufsm-api-url"); location.reload();
+
+Opt-in faults (repeat --fault for multiple rules):
+  python mock-api.py --fault POST /api/cases 429 1 --fault POST /api/cases delay=2 1
+Each rule matches an exact method and path. The last argument is the number of
+matches to inject (0 means every match). A delay is in seconds.
 """
+import argparse
 import json
+import math
 import random
 import re
 import string
 import time
-from http.server import BaseHTTPRequestHandler, HTTPServer
+from http.server import BaseHTTPRequestHandler, HTTPServer, ThreadingHTTPServer
+from threading import Lock
 
 FACULTY_CODE = "TEST-FACULTY-CODE"
 VALID_DOMAINS = {"echo", "lung", "abd", "vasc", "proc"}
 
 FELLOWS = {}   # id -> {id, name, cohort, code, assessment}
 CASES = {}     # id -> {id, fellow_id, date, domain, views, setting, findings, supervisor, proctored, ts}
+FAULTS = []
+FAULT_LOCK = Lock()
+
+
+def fault_rules():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--fault", action="append", nargs=4, default=[],
+                        metavar=("METHOD", "PATH", "STATUS_OR_DELAY", "COUNT"))
+    args = parser.parse_args()
+    rules = []
+    for method, path, action, count in args.fault:
+        try:
+            count = int(count)
+            delay = float(action[6:]) if action.startswith("delay=") else None
+            status = int(action) if delay is None else None
+        except ValueError:
+            parser.error("fault action must be an HTTP status or delay=SECONDS, and count must be an integer")
+        if method not in ("GET", "POST", "PUT", "DELETE") or not path.startswith("/api/"):
+            parser.error("faults require an uppercase API method and an exact /api/ path")
+        if count < 0 or (delay is not None and (not math.isfinite(delay) or delay < 0)):
+            parser.error("fault count and delay must be non-negative and finite")
+        if status is not None and status not in (401, 429) and not 500 <= status <= 599:
+            parser.error("fault status must be 401, 429, or 5xx")
+        rules.append({"method": method, "path": path.rstrip("/"), "status": status,
+                      "delay": delay, "remaining": count or None})
+    return rules
+
+
+def take_fault(method, path):
+    with FAULT_LOCK:
+        for rule in FAULTS:
+            if rule["method"] == method and rule["path"] == path and rule["remaining"] != 0:
+                if rule["remaining"] is not None:
+                    rule["remaining"] -= 1
+                return rule
+    return None
 
 
 def gen_code():
@@ -86,6 +130,13 @@ class Handler(BaseHTTPRequestHandler):
         parts = [p for p in path.split("/") if p]
         if not parts or parts[0] != "api":
             return self._send({"error": "not found"}, 404)
+        if FAULTS:
+            fault = take_fault(self.command, path)
+            if fault:
+                if fault["delay"] is not None:
+                    time.sleep(fault["delay"])
+                else:
+                    return self._send({"error": "injected mock fault"}, fault["status"])
         who = self._auth()
         if not who:
             return self._send({"error": "invalid or missing access code"}, 401)
@@ -189,5 +240,7 @@ class Handler(BaseHTTPRequestHandler):
 
 
 if __name__ == "__main__":
+    FAULTS = fault_rules()
     print("mock API on http://localhost:8743  (faculty code: %s)" % FACULTY_CODE)
-    HTTPServer(("127.0.0.1", 8743), Handler).serve_forever()
+    server = ThreadingHTTPServer if FAULTS else HTTPServer
+    server(("127.0.0.1", 8743), Handler).serve_forever()
