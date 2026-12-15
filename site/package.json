@@ -19,6 +19,7 @@
     "check:credits": "node scripts/credits.mjs",
     "snapshot:credits": "node scripts/credits.mjs --snapshot",
     "test:progress": "node --test scripts/progress.test.mjs",
+    "test:quiz": "node --test scripts/quiz.test.mjs",
     "diff:modules": "node scripts/pilot-review.mjs",
     "diff:m01": "node scripts/pilot-review.mjs 01-windows",
     "snapshot:anchors": "node scripts/pilot-anchors.mjs",

@@ -178,6 +178,14 @@ html[data-reduced-clips] .clip:not([data-clip-state]) img,
 .lesson-button[hidden] { display: none; }
 .lesson-quiz-item { margin-block: var(--spacing-3); }
 .lesson-answer { padding-block: 0; }
+[data-quiz-feedback] { margin-block-start: var(--spacing-3); }
+.quiz-feedback-form {
+  display: grid;
+  gap: var(--spacing-2);
+  justify-items: start;
+}
+.quiz-feedback-form > [aria-live] { inline-size: 100%; }
+.quiz-feedback-message { overflow-wrap: anywhere; }
 .lesson-case > h3:first-child { margin-block-start: 0; }
 
 .lesson-callout {
@@ -210,6 +218,6 @@ html[data-reduced-clips] .clip:not([data-clip-state]) img,
 
 @media print {
   .lesson-layout { display: block; }
-  .lesson-button, .module-toc { display: none; }
+  .lesson-button, .module-toc, [data-quiz-feedback] { display: none; }
   .lesson-media { break-inside: avoid; }
 }

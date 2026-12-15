@@ -5,7 +5,7 @@ import { satteri } from '@astrojs/markdown-satteri';
 import { moduleAssets } from './scripts/module-assets.mjs';
 import { legacyHeadings } from './scripts/pilot-anchors.mjs';
 import { anchorFile, convertedModules, readText } from './scripts/pilot-source.mjs';
-import { reviewModuleBuilds } from './scripts/pilot-review.mjs';
+import { checkQuizFeedbackMounts, reviewModuleBuilds } from './scripts/pilot-review.mjs';
 import { checkCredits } from './scripts/credits.mjs';
 
 const anchors = Object.fromEntries(await Promise.all((await convertedModules()).map(async ({ stem }) => [
@@ -30,6 +30,7 @@ export default defineConfig({
       hooks: {
         async 'astro:build:done'({ dir }) {
           await reviewModuleBuilds(dir);
+          await checkQuizFeedbackMounts(dir);
           await checkCredits(dir);
         },
       },
