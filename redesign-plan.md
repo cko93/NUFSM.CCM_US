@@ -22,6 +22,97 @@ This is a plan. Source and line references describe the current checkout. The au
 | Identifiers | Keep the `/NUFSM.CCM_US/` URL path and `nufsm-*` storage keys to protect bookmarks and signed-in or queued data. Switch the export filename prefixes to a generic prefix in the phase 2 app rebuilds. The unchanged apps may stay purple until then. |
 | Delivery and roles | Claude/Codex build each PR; the site owner reviews and approves. The owner also covers clinical diagram review, Credits and About content, release and rollback, and Node/dependency upkeep. |
 
+## Implementation status and handoff (updated 2026-12-14)
+
+Read this first when picking the work up in a new session. The rest of the plan is unchanged; section 9 remains the PR sequence.
+
+### Where each PR stands
+
+The PRs are stacked: each targets the previous PR's branch, so merge them in order 1 → 2 → 3 → 4 → 5. PR 0 targets `main` on its own. All GitHub PRs are drafts in `cko93/NUFSM.CCM_US` (the `codykoress/NUFSM.CCM_US` remote redirects there).
+
+| Plan PR | Branch | Head | Targets | GitHub | State |
+| --- | --- | --- | --- | --- | --- |
+| 0. Logbook queue fix | `worktree-agent-a1544a0acd22d380e` | `d52fb98` | `main` | #1 | Code done. No CI on this branch. **Owner step:** render `docs/` through Quarto, publish, then tag the rollback snapshot. |
+| 1. Scaffold and risk gate | `worktree-agent-a53fe113214a33be4` | `80601c7` | `main` | #2 | Done, CI passing. |
+| 2. Theme, shell, search | `worktree-agent-ab041fa186135121d` | `0ae868e` | PR 1 | #3 | Done, CI passing. |
+| 3. M01 MDX pilot | `worktree-agent-a3c2db2dbbf3ba11c` | `d8faf06` | PR 2 | #4 | Done, CI passing. **On merge:** tag the frozen QMD revision and start the content freeze (section 6). |
+| 4. Remaining modules | `worktree-agent-a099a2d83eee3b710` | `53aa1b1` | PR 3 | #5 | Done, CI passing. Includes the code-review fixes (clip-to-credit-row check, unrecorded rows, single clip announcer, Mark complete semantics). |
+| 5. Quiz and chatbot | `pr5-quiz-chat` | `f229374` | PR 4 | none | **Batch 1 (quiz feedback) done and committed locally; not pushed, no PR.** Batch 2 (chat) not started. |
+| This plan | `claude/astryx-redesign-plan-76791b` | — | `main` | none | Local only. The plan is not inside the PR chain (PR 1 branched from `main`). |
+
+PRs 3 and 4 had a full code review on 2026-12-14. The automated content checks caught all 17 deliberate breakages (clinical wording, numbers, quiz and case text, clip order and alt text, links, headings, list items, credits rows and contributors, cross-links).
+
+### Next: PR 5 batch 2 (chat assistant)
+
+Build on `pr5-quiz-chat`. Requirements come from section 5 ("Chatbot" row), section 2 (Worker endpoints) and section 8 (budgets):
+
+- A labelled **POCUS assistant** trigger in the shell, closed by default. Keep the trigger a tiny vanilla script so Home/About/Credits stay ≤10 KiB and modules ≤20 KiB initial JS. Load the React chat island only on activation, ≤160 KiB extra on a cold load. Reuse the quiz pattern in `site/src/components/lesson/QuizItem.astro` (vanilla launcher plus dynamic import).
+- An Astryx `Dialog`: side panel on desktop, viewport-aware on phones. Move focus in, close on Escape, keep closed controls out of the tab order, return focus to the trigger. Use a labelled `ChatComposer` and `ChatMessage` in a `ChatMessageList`, with educational context, a no-patient-identifiers reminder and a generic greeting (no Northwestern).
+- Endpoint: `chatEndpoint` from `site/src/lib/worker.ts`, already in place. Request shape `{ messages: [...] }` as in `chatbot-widget.html:291–326`.
+- Bounding: keep the full transcript on screen, but send at most the last ten message entries. Measure the UTF-8 body against 32 KiB and drop the oldest entries until it fits. Cap a single message with a visible validation message. Retry a failed turn without adding it twice.
+- States: empty, ready, sending, response, offline, rate-limit (`429`), unavailable and retry, each announced once. Remember the Astryx Button's built-in "Loading" status and don't announce pending twice (the quiz batch hit this).
+- Responses: render returned text as data, never HTML; `**bold**` and line breaks may reuse `parseFeedback` in `site/src/lib/quiz-feedback.ts`. Map `MODULE:XX` through the manifest (`site/src/lib/modules.ts`), including 06–09 and the retired topics in `chatbot-widget.html:207–244`. Generate only validated module links. When chat is unavailable, link to the module directory.
+- Tests: add `npm run test:chat` with mocked fetch, covering long transcripts, an oversized single message, multibyte input near 32 KiB, `429`, network failure, retry without duplication and `MODULE:XX` mapping. Extend `npm run measure` for the chat activation budget. Then push `pr5-quiz-chat` and open a draft PR targeting PR 4's branch.
+
+After PR 5 come PR 6 (release candidate and parity), PR 7 (cutover) and phase 2 (PRs 8–12), as in section 9.
+
+### What is built in `site/`
+
+- **Content:**
+  - Nine lessons in `src/content/modules/<legacy stem>.mdx`.
+  - `credits.mdx`, where each media row's `data-files` lists the files it credits.
+  - `about.mdx`.
+  - Published-anchor snapshots in `src/content/anchors/`.
+  - Five reviewed cross-links in `src/content/review-links.json`.
+- **Components:**
+  - Lesson components in `src/components/lesson/`: Clip, Figure, Callout, CaseCard, QuizItem/Question/Answer, CreditLink, ReviewLink, ModuleLink.
+  - QuizFeedback (React island).
+  - The `src/pages/modules/[stem].astro` route.
+- **Device progress:** `src/lib/progress.ts`, `src/scripts/home-progress.ts` and `src/scripts/module-progress.ts`, under storage key `nufsm-progress`.
+- **Build gate:** the `astro:build:done` hook fails the build on any of the following.
+  - QMD-to-MDX drift in text, links, media order, alt text, quiz pairs or legacy anchors.
+  - Quiz feedback mount errors.
+  - Credits drift, or a clip or figure crediting the wrong row.
+- **Commands** (run in `site/`):
+
+  | Command | Checks |
+  | --- | --- |
+  | `npm run check` | Counts, assets and `astro check` |
+  | `npm run build` | Astro build plus Pagefind |
+  | `npm run measure` | Size budgets |
+  | `npm run diff:modules` | QMD-to-MDX comparison |
+  | `npm run check:credits` | Credits |
+  | `npm run test:progress` | Device progress |
+  | `npm run test:quiz` | Quiz feedback |
+  | `npm run check:case` | Case conversion |
+  | `npm run count:content` | Media and quiz counts |
+
+- **Baselines at `f229374`:**
+  - 101 media references and 49 quiz pairs.
+  - 92 credit rows from `credits.qmd`, 53 of them "Contributor pending", plus 3 rows marked unrecorded.
+  - Render-blocking CSS of about 50 KiB.
+  - Initial JS of about 5 KiB on modules, 2.3 KiB on Home and 0.8 KiB on About/Credits.
+  - First quiz activation of about 140 KiB.
+
+### Machine and workflow notes
+
+- **Only one worktree can build.** Windows Application Control on this machine blocks newly copied native `.node` binaries (the Astro compiler binding) with `ERR_DLOPEN_FAILED`, in fresh worktrees and in Temp copies. The only `node_modules` that loads is `.claude/worktrees/agent-a099a2d83eee3b710/site`, now on branch `pr5-quiz-chat`. Build there, switching branches in that worktree as needed. Do not try to bypass the policy. GitHub CI builds normally.
+- **Build failures look like crashes.** On Windows, a failing build-hook check exits `3221226505` (0xC0000409). The real error message is printed above it.
+- **Codex can't run npm** in its sandbox; run the checks after each Codex pass. A gitignored copy of this plan sits at `site/.astro/redesign-plan.md` in that worktree for Codex to read. Refresh it from this file if the plan changes.
+- **Asset URLs:** keep `+` literal in asset URLs (`assetPath`). `%2B` returns 404 in `astro preview`.
+- **Local preview:** serve `site/dist` under `/NUFSM.CCM_US/`, using `astro preview` or a static server that strips that prefix.
+- **Never test against the production Worker.** Quiz and chat point at the production Worker by default. Locally, intercept `fetch` or build with `PUBLIC_WORKER_ORIGIN=http://localhost:<port>` and a fixture.
+
+### Open owner items
+
+- PR 0: render and publish `docs/`, then tag the rollback snapshot.
+- PR 3 merge: tag the frozen QMD revision.
+- About page: authorship, review cadence and contact.
+- Credits: the "Curriculum development" text (currently "Content coming soon." from `credits.qmd`), the 53 pending contributors and the 3 unrecorded rows (M01 RV inflow, M02 normal PSAX, M02 coronary territories).
+- Review the five cross-links in `review-links.json`.
+- Testing: iPhone Safari, reduced motion and a screen reader on the clip and quiz announcements.
+- PR 6 inventory: keep or drop the published-only `docs/modules/gifs/TAPSE M-mode measurement.jpg`.
+
 ## 1. Current UI audit
 
 | Surface | Verified finding and migration requirement |
