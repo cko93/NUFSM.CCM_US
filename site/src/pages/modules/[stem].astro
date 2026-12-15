@@ -1,15 +1,91 @@
 ---
-import type { GetStaticPaths, InferGetStaticPropsType } from 'astro';
-import ModulePlaceholder from '../../components/ModulePlaceholder.astro';
-import { moduleGroups } from '../../lib/modules';
+import type { GetStaticPaths, InferGetStaticPropsType, MDXInstance } from 'astro';
+import ModuleToc from '../../components/lesson/ModuleToc.astro';
+import Shell from '../../layouts/Shell.astro';
+import '../../layouts/lesson.css';
+import { modules } from '../../lib/modules';
+import { siteUrl } from '../../lib/site-url';
 
-export const getStaticPaths = (() => moduleGroups
-  .flatMap((group) => group.modules)
-  .filter(({ stem }) => stem !== '01-windows')
-  .map(({ stem, number, title }) => ({ params: { stem }, props: { number, title } }))) satisfies GetStaticPaths;
+type LessonModule = MDXInstance<{ module: string; title: string; subtitle?: string }>;
+type AnchorSnapshot = { tocTargets: { id: string; target: string }[] };
+const lessons: Partial<Record<string, LessonModule>> = import.meta.glob<LessonModule>(
+  '../../content/modules/*.mdx', { eager: true },
+);
+const snapshots: Partial<Record<string, AnchorSnapshot>> = import.meta.glob<AnchorSnapshot>(
+  '../../content/anchors/*.json', { eager: true, import: 'default' },
+);
+
+export const getStaticPaths = (() => modules
+  .map(({ stem }) => ({ params: { stem }, props: { stem } }))) satisfies GetStaticPaths;
 
 type Props = InferGetStaticPropsType<typeof getStaticPaths>;
-const { number, title } = Astro.props;
+const { stem } = Astro.props;
+const lesson = lessons[`../../content/modules/${stem}.mdx`];
+const anchors = snapshots[`../../content/anchors/${stem}.json`];
+if (!lesson) throw new Error(`Missing lesson for ${stem}.`);
+if (!anchors) throw new Error(`Missing legacy anchor inventory for ${stem}.`);
+const { default: Lesson, frontmatter: metadata } = lesson;
+const position = modules.findIndex((module) => module.stem === stem);
+const { number } = modules[position];
+const previous = modules[position - 1];
+const next = modules[position + 1];
 ---
 
-<ModulePlaceholder number={number} title={title} />
+<Shell title={metadata.title}>
+  <script is:inline>
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      document.documentElement.setAttribute('data-reduced-clips', '');
+    }
+  </script>
+  <nav class="lesson-breadcrumb" aria-label="Breadcrumb" data-pagefind-ignore>
+    <a href={siteUrl('index.html#modules')}>Curriculum</a>
+  </nav>
+  <div class="lesson-layout">
+    <ModuleToc headings={lesson.getHeadings()} legacy={anchors.tocTargets} />
+    <article class="lesson-body" id="quarto-document-content" data-pilot-text data-progress-module={number}>
+      <header id="title-block-header">
+        <h1>{metadata.title}</h1>
+        {metadata.subtitle && <p class="lesson-subtitle">{metadata.subtitle}</p>}
+        <button class="lesson-button" type="button" data-pause-all data-pilot-added="playback control" data-pagefind-ignore hidden>Pause all clips</button>
+        <p class="visually-hidden" role="status" data-clip-announcer data-pilot-added="playback status" data-pagefind-ignore></p>
+      </header>
+      <Lesson />
+    </article>
+  </div>
+  <div class="module-progress" data-pagefind-ignore>
+    <button class="lesson-button" type="button" data-module-complete hidden>Mark complete</button>
+  </div>
+  <nav class="lesson-navigation" aria-label="Module sequence" data-pagefind-ignore>
+    {previous && (
+      <a rel="prev" href={siteUrl(`modules/${previous.stem}.html`)}>
+        Previous · {previous.number} {previous.title}
+      </a>
+    )}
+    {next ? (
+      <a rel="next" href={siteUrl(`modules/${next.stem}.html`)}>
+        Next · {next.number} {next.title}
+      </a>
+    ) : (
+      <a href={siteUrl('index.html#modules')}>Back to curriculum</a>
+    )}
+  </nav>
+  <script>
+    import '../../scripts/clip-playback';
+    import '../../scripts/module-progress';
+  </script>
+</Shell>
+
+<style>
+  .lesson-navigation {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--spacing-3);
+    border-block-start: 1px solid var(--color-border);
+    padding-block-start: var(--spacing-3);
+  }
+
+  .module-progress:has([hidden]) {
+    display: none;
+  }
+</style>

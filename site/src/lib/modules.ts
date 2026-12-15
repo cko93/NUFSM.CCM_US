@@ -27,3 +27,5 @@ export const moduleGroups = [
     ],
   },
 ];
+
+export const modules = moduleGroups.flatMap((group) => group.modules);

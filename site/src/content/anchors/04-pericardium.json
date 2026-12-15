@@ -1,0 +1,288 @@
+{
+  "headings": [
+    {
+      "id": "clinical-question",
+      "depth": 2,
+      "text": "1. Clinical question"
+    },
+    {
+      "id": "image-acquisition",
+      "depth": 2,
+      "text": "2. Image acquisition"
+    },
+    {
+      "id": "subcostal-four-chamber",
+      "depth": 3,
+      "text": "Subcostal four-chamber"
+    },
+    {
+      "id": "parasternal-long-axis",
+      "depth": 3,
+      "text": "Parasternal long axis"
+    },
+    {
+      "id": "apical-four-chamber",
+      "depth": 3,
+      "text": "Apical four-chamber"
+    },
+    {
+      "id": "recognizing-effusion-and-common-mimics",
+      "depth": 2,
+      "text": "3. Recognizing effusion and common mimics"
+    },
+    {
+      "id": "normal-pericardium",
+      "depth": 3,
+      "text": "Normal pericardium"
+    },
+    {
+      "id": "pericardial-and-epicardial-fat",
+      "depth": 3,
+      "text": "Pericardial and epicardial fat"
+    },
+    {
+      "id": "small-effusion",
+      "depth": 3,
+      "text": "Small effusion"
+    },
+    {
+      "id": "moderate-to-large-effusion",
+      "depth": 3,
+      "text": "Moderate to large effusion"
+    },
+    {
+      "id": "loculated-effusion",
+      "depth": 3,
+      "text": "Loculated effusion"
+    },
+    {
+      "id": "post-operative-appearance",
+      "depth": 3,
+      "text": "Post-operative appearance"
+    },
+    {
+      "id": "mimics-and-pitfalls",
+      "depth": 3,
+      "text": "Mimics and pitfalls"
+    },
+    {
+      "id": "tamponade-physiology",
+      "depth": 2,
+      "text": "4. Tamponade physiology"
+    },
+    {
+      "id": "tamponade-physiology-1",
+      "depth": 3,
+      "text": "Tamponade physiology"
+    },
+    {
+      "id": "doppler-respiratory-variation",
+      "depth": 4,
+      "text": "Doppler respiratory variation"
+    },
+    {
+      "id": "integration-cases",
+      "depth": 2,
+      "text": "5. Integration cases"
+    },
+    {
+      "id": "case-1-post-procedure-hypotension",
+      "depth": 3,
+      "text": "Case 1: Post-procedure hypotension"
+    },
+    {
+      "id": "case-2-dyspnea-in-a-cancer-patient",
+      "depth": 3,
+      "text": "Case 2: Dyspnea in a cancer patient"
+    },
+    {
+      "id": "case-3-undifferentiated-shock-in-the-ed",
+      "depth": 3,
+      "text": "Case 3: Undifferentiated shock in the ED"
+    },
+    {
+      "id": "case-4-dialysis-patient-with-chest-pain",
+      "depth": 3,
+      "text": "Case 4: Dialysis patient with chest pain"
+    },
+    {
+      "id": "case-5-thoracic-trauma",
+      "depth": 3,
+      "text": "Case 5: Thoracic trauma"
+    },
+    {
+      "id": "case-6-recurrent-chest-pain-after-pericarditis",
+      "depth": 3,
+      "text": "Case 6: Recurrent chest pain after pericarditis"
+    },
+    {
+      "id": "quiz",
+      "depth": 2,
+      "text": "Quiz"
+    },
+    {
+      "id": "video-resources",
+      "depth": 2,
+      "text": "Video resources"
+    },
+    {
+      "id": "references-further-reading",
+      "depth": 2,
+      "text": "References & further reading"
+    }
+  ],
+  "quiz": [
+    "callout-20",
+    "callout-21",
+    "callout-22",
+    "callout-23",
+    "callout-24",
+    "callout-25"
+  ],
+  "extraIds": [
+    "quarto-document-content",
+    "title-block-header"
+  ],
+  "tocIds": [
+    "TOC",
+    "toc-title",
+    "toc-clinical-question",
+    "toc-image-acquisition",
+    "toc-subcostal-four-chamber",
+    "toc-parasternal-long-axis",
+    "toc-apical-four-chamber",
+    "toc-recognizing-effusion-and-common-mimics",
+    "toc-normal-pericardium",
+    "toc-pericardial-and-epicardial-fat",
+    "toc-small-effusion",
+    "toc-moderate-to-large-effusion",
+    "toc-loculated-effusion",
+    "toc-post-operative-appearance",
+    "toc-mimics-and-pitfalls",
+    "toc-tamponade-physiology",
+    "toc-tamponade-physiology-1",
+    "toc-integration-cases",
+    "toc-case-1-post-procedure-hypotension",
+    "toc-case-2-dyspnea-in-a-cancer-patient",
+    "toc-case-3-undifferentiated-shock-in-the-ed",
+    "toc-case-4-dialysis-patient-with-chest-pain",
+    "toc-case-5-thoracic-trauma",
+    "toc-case-6-recurrent-chest-pain-after-pericarditis",
+    "toc-quiz",
+    "toc-video-resources",
+    "toc-references-further-reading"
+  ],
+  "tocTargets": [
+    {
+      "id": "toc-clinical-question",
+      "target": "clinical-question"
+    },
+    {
+      "id": "toc-image-acquisition",
+      "target": "image-acquisition"
+    },
+    {
+      "id": "toc-subcostal-four-chamber",
+      "target": "subcostal-four-chamber"
+    },
+    {
+      "id": "toc-parasternal-long-axis",
+      "target": "parasternal-long-axis"
+    },
+    {
+      "id": "toc-apical-four-chamber",
+      "target": "apical-four-chamber"
+    },
+    {
+      "id": "toc-recognizing-effusion-and-common-mimics",
+      "target": "recognizing-effusion-and-common-mimics"
+    },
+    {
+      "id": "toc-normal-pericardium",
+      "target": "normal-pericardium"
+    },
+    {
+      "id": "toc-pericardial-and-epicardial-fat",
+      "target": "pericardial-and-epicardial-fat"
+    },
+    {
+      "id": "toc-small-effusion",
+      "target": "small-effusion"
+    },
+    {
+      "id": "toc-moderate-to-large-effusion",
+      "target": "moderate-to-large-effusion"
+    },
+    {
+      "id": "toc-loculated-effusion",
+      "target": "loculated-effusion"
+    },
+    {
+      "id": "toc-post-operative-appearance",
+      "target": "post-operative-appearance"
+    },
+    {
+      "id": "toc-mimics-and-pitfalls",
+      "target": "mimics-and-pitfalls"
+    },
+    {
+      "id": "toc-tamponade-physiology",
+      "target": "tamponade-physiology"
+    },
+    {
+      "id": "toc-tamponade-physiology-1",
+      "target": "tamponade-physiology-1"
+    },
+    {
+      "id": "toc-integration-cases",
+      "target": "integration-cases"
+    },
+    {
+      "id": "toc-case-1-post-procedure-hypotension",
+      "target": "case-1-post-procedure-hypotension"
+    },
+    {
+      "id": "toc-case-2-dyspnea-in-a-cancer-patient",
+      "target": "case-2-dyspnea-in-a-cancer-patient"
+    },
+    {
+      "id": "toc-case-3-undifferentiated-shock-in-the-ed",
+      "target": "case-3-undifferentiated-shock-in-the-ed"
+    },
+    {
+      "id": "toc-case-4-dialysis-patient-with-chest-pain",
+      "target": "case-4-dialysis-patient-with-chest-pain"
+    },
+    {
+      "id": "toc-case-5-thoracic-trauma",
+      "target": "case-5-thoracic-trauma"
+    },
+    {
+      "id": "toc-case-6-recurrent-chest-pain-after-pericarditis",
+      "target": "case-6-recurrent-chest-pain-after-pericarditis"
+    },
+    {
+      "id": "toc-quiz",
+      "target": "quiz"
+    },
+    {
+      "id": "toc-video-resources",
+      "target": "video-resources"
+    },
+    {
+      "id": "toc-references-further-reading",
+      "target": "references-further-reading"
+    }
+  ],
+  "links": [
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC11049036/#diagnostics-14-00818-f002",
+    "https://creativecommons.org/licenses/by/4.0/",
+    "https://medicine.yale.edu/media-player/focus/",
+    "https://www.acep.org/emultrasound/newsroom/may-2024/cardiac-tamponade",
+    "https://doi.org/10.1093/eurheartj/ehaf192",
+    "https://doi.org/10.1016/j.jacc.2025.05.023",
+    "https://www.asecho.org/guideline/pericardial-disease/",
+    "https://cpr.heart.org/en/resuscitation-science/cpr-and-ecc-guidelines/adult-and-pediatric-special-circumstances-of-resuscitation",
+    "https://www.east.org/education-resources/practice-management-guidelines/details/emergency-department-thoracotomy"
+  ]
+}

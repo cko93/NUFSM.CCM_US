@@ -1,0 +1,307 @@
+{
+  "headings": [
+    {
+      "id": "clinical-question",
+      "depth": 2,
+      "text": "1. Clinical question"
+    },
+    {
+      "id": "image-acquisition",
+      "depth": 2,
+      "text": "2. Image acquisition"
+    },
+    {
+      "id": "parasternal-long-axis",
+      "depth": 3,
+      "text": "Parasternal long axis"
+    },
+    {
+      "id": "parasternal-short-axis-papillary-muscle-level",
+      "depth": 3,
+      "text": "Parasternal short axis — papillary muscle level"
+    },
+    {
+      "id": "apical-four-chamber",
+      "depth": 3,
+      "text": "Apical four-chamber"
+    },
+    {
+      "id": "subcostal",
+      "depth": 3,
+      "text": "Subcostal"
+    },
+    {
+      "id": "visual-global-assessment",
+      "depth": 2,
+      "text": "3. Visual global assessment"
+    },
+    {
+      "id": "normal-lv-function-ef-5570",
+      "depth": 3,
+      "text": "Normal LV function (EF 55–70%)"
+    },
+    {
+      "id": "hyperdynamic-lv-ef-70",
+      "depth": 3,
+      "text": "Hyperdynamic LV (EF >70%)"
+    },
+    {
+      "id": "mildly-to-moderately-reduced-lv-ef-3054",
+      "depth": 3,
+      "text": "Mildly to moderately reduced LV (EF 30–54%)"
+    },
+    {
+      "id": "severely-reduced-lv-ef-30",
+      "depth": 3,
+      "text": "Severely reduced LV (EF <30%)"
+    },
+    {
+      "id": "regional-wall-motion-abnormalities",
+      "depth": 2,
+      "text": "4. Regional wall motion abnormalities"
+    },
+    {
+      "id": "coronary-perfusion-territories",
+      "depth": 3,
+      "text": "Coronary perfusion territories"
+    },
+    {
+      "id": "wall-motion-scoring",
+      "depth": 3,
+      "text": "Wall motion scoring"
+    },
+    {
+      "id": "anterior-wall-lad-territory",
+      "depth": 3,
+      "text": "Anterior wall (LAD territory)"
+    },
+    {
+      "id": "inferior-wall-rca-territory",
+      "depth": 3,
+      "text": "Inferior wall (RCA territory)"
+    },
+    {
+      "id": "lateral-wall-lcx-territory",
+      "depth": 3,
+      "text": "Lateral wall (LCx territory)"
+    },
+    {
+      "id": "septal-dyskinesis",
+      "depth": 3,
+      "text": "Septal dyskinesis"
+    },
+    {
+      "id": "takotsubo-stress-cardiomyopathy",
+      "depth": 3,
+      "text": "Takotsubo (stress) cardiomyopathy"
+    },
+    {
+      "id": "integration-cases",
+      "depth": 2,
+      "text": "5. Integration cases"
+    },
+    {
+      "id": "case-1-hypotension-after-stemi",
+      "depth": 3,
+      "text": "Case 1: Hypotension after STEMI"
+    },
+    {
+      "id": "case-2-undifferentiated-hypotension-in-the-icu",
+      "depth": 3,
+      "text": "Case 2: Undifferentiated hypotension in the ICU"
+    },
+    {
+      "id": "case-3-chest-pain-and-new-ecg-changes",
+      "depth": 3,
+      "text": "Case 3: Chest pain and new ECG changes"
+    },
+    {
+      "id": "case-4-young-patient-with-viral-prodrome-and-shock",
+      "depth": 3,
+      "text": "Case 4: Young patient with viral prodrome and shock"
+    },
+    {
+      "id": "quiz",
+      "depth": 2,
+      "text": "Quiz"
+    },
+    {
+      "id": "video-lectures",
+      "depth": 2,
+      "text": "Video lectures"
+    },
+    {
+      "id": "references-and-further-reading",
+      "depth": 2,
+      "text": "References and further reading"
+    }
+  ],
+  "quiz": [
+    "callout-21",
+    "callout-22",
+    "callout-23",
+    "callout-24",
+    "callout-25"
+  ],
+  "extraIds": [
+    "quarto-document-content",
+    "title-block-header"
+  ],
+  "tocIds": [
+    "TOC",
+    "toc-title",
+    "toc-clinical-question",
+    "toc-image-acquisition",
+    "toc-parasternal-long-axis",
+    "toc-parasternal-short-axis-papillary-muscle-level",
+    "toc-apical-four-chamber",
+    "toc-subcostal",
+    "toc-visual-global-assessment",
+    "toc-normal-lv-function-ef-5570",
+    "toc-hyperdynamic-lv-ef-70",
+    "toc-mildly-to-moderately-reduced-lv-ef-3054",
+    "toc-severely-reduced-lv-ef-30",
+    "toc-regional-wall-motion-abnormalities",
+    "toc-coronary-perfusion-territories",
+    "toc-wall-motion-scoring",
+    "toc-anterior-wall-lad-territory",
+    "toc-inferior-wall-rca-territory",
+    "toc-lateral-wall-lcx-territory",
+    "toc-septal-dyskinesis",
+    "toc-takotsubo-stress-cardiomyopathy",
+    "toc-integration-cases",
+    "toc-case-1-hypotension-after-stemi",
+    "toc-case-2-undifferentiated-hypotension-in-the-icu",
+    "toc-case-3-chest-pain-and-new-ecg-changes",
+    "toc-case-4-young-patient-with-viral-prodrome-and-shock",
+    "toc-quiz",
+    "toc-video-lectures",
+    "toc-references-and-further-reading"
+  ],
+  "tocTargets": [
+    {
+      "id": "toc-clinical-question",
+      "target": "clinical-question"
+    },
+    {
+      "id": "toc-image-acquisition",
+      "target": "image-acquisition"
+    },
+    {
+      "id": "toc-parasternal-long-axis",
+      "target": "parasternal-long-axis"
+    },
+    {
+      "id": "toc-parasternal-short-axis-papillary-muscle-level",
+      "target": "parasternal-short-axis-papillary-muscle-level"
+    },
+    {
+      "id": "toc-apical-four-chamber",
+      "target": "apical-four-chamber"
+    },
+    {
+      "id": "toc-subcostal",
+      "target": "subcostal"
+    },
+    {
+      "id": "toc-visual-global-assessment",
+      "target": "visual-global-assessment"
+    },
+    {
+      "id": "toc-normal-lv-function-ef-5570",
+      "target": "normal-lv-function-ef-5570"
+    },
+    {
+      "id": "toc-hyperdynamic-lv-ef-70",
+      "target": "hyperdynamic-lv-ef-70"
+    },
+    {
+      "id": "toc-mildly-to-moderately-reduced-lv-ef-3054",
+      "target": "mildly-to-moderately-reduced-lv-ef-3054"
+    },
+    {
+      "id": "toc-severely-reduced-lv-ef-30",
+      "target": "severely-reduced-lv-ef-30"
+    },
+    {
+      "id": "toc-regional-wall-motion-abnormalities",
+      "target": "regional-wall-motion-abnormalities"
+    },
+    {
+      "id": "toc-coronary-perfusion-territories",
+      "target": "coronary-perfusion-territories"
+    },
+    {
+      "id": "toc-wall-motion-scoring",
+      "target": "wall-motion-scoring"
+    },
+    {
+      "id": "toc-anterior-wall-lad-territory",
+      "target": "anterior-wall-lad-territory"
+    },
+    {
+      "id": "toc-inferior-wall-rca-territory",
+      "target": "inferior-wall-rca-territory"
+    },
+    {
+      "id": "toc-lateral-wall-lcx-territory",
+      "target": "lateral-wall-lcx-territory"
+    },
+    {
+      "id": "toc-septal-dyskinesis",
+      "target": "septal-dyskinesis"
+    },
+    {
+      "id": "toc-takotsubo-stress-cardiomyopathy",
+      "target": "takotsubo-stress-cardiomyopathy"
+    },
+    {
+      "id": "toc-integration-cases",
+      "target": "integration-cases"
+    },
+    {
+      "id": "toc-case-1-hypotension-after-stemi",
+      "target": "case-1-hypotension-after-stemi"
+    },
+    {
+      "id": "toc-case-2-undifferentiated-hypotension-in-the-icu",
+      "target": "case-2-undifferentiated-hypotension-in-the-icu"
+    },
+    {
+      "id": "toc-case-3-chest-pain-and-new-ecg-changes",
+      "target": "case-3-chest-pain-and-new-ecg-changes"
+    },
+    {
+      "id": "toc-case-4-young-patient-with-viral-prodrome-and-shock",
+      "target": "case-4-young-patient-with-viral-prodrome-and-shock"
+    },
+    {
+      "id": "toc-quiz",
+      "target": "quiz"
+    },
+    {
+      "id": "toc-video-lectures",
+      "target": "video-lectures"
+    },
+    {
+      "id": "toc-references-and-further-reading",
+      "target": "references-and-further-reading"
+    }
+  ],
+  "links": [
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC5991205/",
+    "https://www.sccm.org/survivingsepsiscampaign/guidelines-and-resources/surviving-sepsis-campaign-adult-guidelines",
+    "https://doi.org/10.1093/eurheartj/ehad191",
+    "https://academic.oup.com/eurheartj/article/46/40/3952/8234483",
+    "https://echo.anesthesia.med.utah.edu/tee/focus-content/",
+    "https://echo.anesthesia.med.utah.edu/focus-on-the-left/",
+    "https://echo.anesthesia.med.utah.edu/focus-for-lv-ischemia/",
+    "https://www.asecho.org/wp-content/uploads/2014/01/FCU.pdf",
+    "https://www.sccm.org/survivingsepsiscampaign/guidelines-and-resources/surviving-sepsis-campaign-adult-guidelines",
+    "https://pubmed.ncbi.nlm.nih.gov/6703540/",
+    "https://www.sciencedirect.com/science/article/pii/0002914994903980",
+    "https://doi.org/10.1093/eurheartj/ehad191",
+    "https://academic.oup.com/eurheartj/article/46/40/3952/8234483",
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC5991205/"
+  ]
+}

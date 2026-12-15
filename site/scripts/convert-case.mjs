@@ -30,7 +30,7 @@ export async function convertCase() {
       const media = /^<img src="gifs\/([^"]+\.gif)" style="width:100%; border-radius:4px;" alt="([^"]+)"\/>$/.exec(lines[index + 1]);
       if (media && lines[index + 2] === ':::') {
         const [, file, alt] = media;
-        output.push(`<Clip file="${prop(decodeHtml(file))}" alt="${prop(decodeHtml(alt))}" credit="Contributor pending" />`);
+        output.push(`<Clip file="${prop(decodeHtml(file))}" alt="${prop(decodeHtml(alt))}" credit="m02-anterior-wall" />`);
         clips++;
         index += 2;
         continue;

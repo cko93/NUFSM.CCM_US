@@ -1,0 +1,176 @@
+{
+  "headings": [
+    {
+      "id": "clinical-question",
+      "depth": 2,
+      "text": "1. Clinical question"
+    },
+    {
+      "id": "the-four-question-bedside-echo-in-shock",
+      "depth": 2,
+      "text": "2. The four-question bedside echo in shock"
+    },
+    {
+      "id": "hemodynamic-phenotypes",
+      "depth": 2,
+      "text": "3. Hemodynamic phenotypes"
+    },
+    {
+      "id": "when-findings-conflict",
+      "depth": 2,
+      "text": "4. When findings conflict"
+    },
+    {
+      "id": "serial-exams-and-trending",
+      "depth": 2,
+      "text": "5. Serial exams and trending"
+    },
+    {
+      "id": "integration-cases",
+      "depth": 2,
+      "text": "6. Integration cases"
+    },
+    {
+      "id": "case-1-the-patient-in-undifferentiated-shock",
+      "depth": 3,
+      "text": "Case 1: The patient in undifferentiated shock"
+    },
+    {
+      "id": "case-2-post-arrest-resuscitation-what-caused-the-arrest",
+      "depth": 3,
+      "text": "Case 2: Post-arrest resuscitation — what caused the arrest?"
+    },
+    {
+      "id": "case-3-hypoxic-respiratory-failure-cardiac-or-pulmonary",
+      "depth": 3,
+      "text": "Case 3: Hypoxic respiratory failure — cardiac or pulmonary?"
+    },
+    {
+      "id": "case-4-the-patient-who-isnt-responding-to-treatment",
+      "depth": 3,
+      "text": "Case 4: The patient who “isn’t responding” to treatment"
+    },
+    {
+      "id": "case-5-the-post-operative-patient-who-wont-come-off-the-ventilator",
+      "depth": 3,
+      "text": "Case 5: The post-operative patient who won’t come off the ventilator"
+    },
+    {
+      "id": "quiz",
+      "depth": 2,
+      "text": "Quiz"
+    },
+    {
+      "id": "video-lectures",
+      "depth": 2,
+      "text": "Video lectures"
+    },
+    {
+      "id": "references-and-related-modules",
+      "depth": 2,
+      "text": "References and related modules"
+    }
+  ],
+  "quiz": [
+    "callout-11",
+    "callout-12",
+    "callout-13",
+    "callout-14",
+    "callout-15"
+  ],
+  "extraIds": [
+    "quarto-document-content",
+    "title-block-header"
+  ],
+  "tocIds": [
+    "TOC",
+    "toc-title",
+    "toc-clinical-question",
+    "toc-the-four-question-bedside-echo-in-shock",
+    "toc-hemodynamic-phenotypes",
+    "toc-when-findings-conflict",
+    "toc-serial-exams-and-trending",
+    "toc-integration-cases",
+    "toc-case-1-the-patient-in-undifferentiated-shock",
+    "toc-case-2-post-arrest-resuscitation-what-caused-the-arrest",
+    "toc-case-3-hypoxic-respiratory-failure-cardiac-or-pulmonary",
+    "toc-case-4-the-patient-who-isnt-responding-to-treatment",
+    "toc-case-5-the-post-operative-patient-who-wont-come-off-the-ventilator",
+    "toc-quiz",
+    "toc-video-lectures",
+    "toc-references-and-related-modules"
+  ],
+  "tocTargets": [
+    {
+      "id": "toc-clinical-question",
+      "target": "clinical-question"
+    },
+    {
+      "id": "toc-the-four-question-bedside-echo-in-shock",
+      "target": "the-four-question-bedside-echo-in-shock"
+    },
+    {
+      "id": "toc-hemodynamic-phenotypes",
+      "target": "hemodynamic-phenotypes"
+    },
+    {
+      "id": "toc-when-findings-conflict",
+      "target": "when-findings-conflict"
+    },
+    {
+      "id": "toc-serial-exams-and-trending",
+      "target": "serial-exams-and-trending"
+    },
+    {
+      "id": "toc-integration-cases",
+      "target": "integration-cases"
+    },
+    {
+      "id": "toc-case-1-the-patient-in-undifferentiated-shock",
+      "target": "case-1-the-patient-in-undifferentiated-shock"
+    },
+    {
+      "id": "toc-case-2-post-arrest-resuscitation-what-caused-the-arrest",
+      "target": "case-2-post-arrest-resuscitation-what-caused-the-arrest"
+    },
+    {
+      "id": "toc-case-3-hypoxic-respiratory-failure-cardiac-or-pulmonary",
+      "target": "case-3-hypoxic-respiratory-failure-cardiac-or-pulmonary"
+    },
+    {
+      "id": "toc-case-4-the-patient-who-isnt-responding-to-treatment",
+      "target": "case-4-the-patient-who-isnt-responding-to-treatment"
+    },
+    {
+      "id": "toc-case-5-the-post-operative-patient-who-wont-come-off-the-ventilator",
+      "target": "case-5-the-post-operative-patient-who-wont-come-off-the-ventilator"
+    },
+    {
+      "id": "toc-quiz",
+      "target": "quiz"
+    },
+    {
+      "id": "toc-video-lectures",
+      "target": "video-lectures"
+    },
+    {
+      "id": "toc-references-and-related-modules",
+      "target": "references-and-related-modules"
+    }
+  ],
+  "links": [
+    "../modules/04-pericardium.html",
+    "../modules/02-lv.html",
+    "../modules/03-rv.html",
+    "../modules/05-ivc.html",
+    "https://echo.anesthesia.med.utah.edu/tee/focus-content/",
+    "https://echo.anesthesia.med.utah.edu/focus-to-the-rescue/",
+    "https://echo.anesthesia.med.utah.edu/cognitive-bias-and-errors-in-imaging/",
+    "../modules/02-lv.html",
+    "../modules/03-rv.html",
+    "../modules/04-pericardium.html",
+    "../modules/05-ivc.html",
+    "https://www.sccm.org/survivingsepsiscampaign/guidelines-and-resources/surviving-sepsis-campaign-adult-guidelines",
+    "https://www.jacc.org/doi/10.1016/j.jacc.2025.11.005"
+  ]
+}

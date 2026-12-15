@@ -9,6 +9,6 @@ const labels = { tip: 'Tip', note: 'Note', caution: 'Caution', warning: 'Warning
 ---
 
 <aside class={`lesson-callout lesson-callout-${kind}`} aria-label={title ?? labels[kind]}>
-  <p class="callout-title"><strong>{title ?? labels[kind]}</strong></p>
+  <p class="callout-title" data-pilot-added={title ? undefined : 'callout label'}><strong>{title ?? labels[kind]}</strong></p>
   <slot />
 </aside>

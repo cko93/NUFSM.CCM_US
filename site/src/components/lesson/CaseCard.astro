@@ -1,13 +1,13 @@
 ---
 interface Props {
   id: string;
-  title: string;
+  title?: string;
 }
 
 const { id, title } = Astro.props;
 ---
 
 <section class="lesson-case" aria-labelledby={id} data-case>
-  <h3 {id}>{title}</h3>
+  {title && <h3 {id}>{title}</h3>}
   <slot />
 </section>

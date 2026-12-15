@@ -1,0 +1,37 @@
+{
+  "blue-compression": {
+    "from": "08-lung",
+    "fromSection": "the-blue-framework",
+    "module": "08",
+    "section": "common-femoral-vein",
+    "label": "Common femoral vein compression"
+  },
+  "compression-blue": {
+    "from": "10-dvt",
+    "fromSection": "common-femoral-vein",
+    "module": "06",
+    "section": "the-blue-framework",
+    "label": "The BLUE framework"
+  },
+  "post-procedure-subcostal": {
+    "from": "04-pericardium",
+    "fromSection": "case-1-post-procedure-hypotension",
+    "module": "01",
+    "section": "subcostal-four-chamber-view",
+    "label": "Subcostal four-chamber view"
+  },
+  "cancer-dyspnea-plax": {
+    "from": "04-pericardium",
+    "fromSection": "case-2-dyspnea-in-a-cancer-patient",
+    "module": "01",
+    "section": "parasternal-long-axis",
+    "label": "Parasternal long axis (PLAX)"
+  },
+  "ectopic-pelvic": {
+    "from": "09-abdominal",
+    "fromSection": "case-4-ruptured-ectopic-pregnancy",
+    "module": "07",
+    "section": "suprapubic-pelvis",
+    "label": "Suprapubic pelvis view"
+  }
+}

@@ -1,10 +1,10 @@
 import { createReadStream } from 'node:fs';
 import { copyFile, mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import { extname } from 'node:path';
-import { moduleGroups } from '../src/lib/modules.ts';
-import { moduleCredits } from './pilot-credits.mjs';
+import { creditsMdx, moduleCredits } from './credits.mjs';
 import {
-  assetPath, caseMdx, frontmatter, mdxMedia, pilotMdx, pilotStem, qmdMedia, readText, repository, site,
+  anchorFile, assetPath, caseMdx, convertedModules, frontmatter, mdxMedia, moduleMdx, modules, qmdMedia,
+  readText, repository, site,
 } from './pilot-source.mjs';
 
 const contentId = 'virtual:pocus-content';
@@ -84,7 +84,6 @@ async function inventory(references) {
 }
 
 export async function validateManifest() {
-  const modules = moduleGroups.flatMap((group) => group.modules);
   const allReferences = [];
   const stems = new Set();
   for (const [index, { stem, number, title }] of modules.entries()) {
@@ -95,10 +94,12 @@ export async function validateManifest() {
     const source = await readText(new URL(`modules/${stem}.qmd`, repository));
     allReferences.push(...qmdMedia(source));
   }
-  const pilot = modules.find(({ stem }) => stem === pilotStem);
-  const { fields } = frontmatter(await readText(pilotMdx));
-  if (!pilot || fields.module !== pilot.number || !fields.title?.trim() || !fields.subtitle?.trim()) {
-    throw new Error(`${pilotStem}.mdx: expected a matching module ID, title and subtitle.`);
+  for (const { stem, number, mdx } of await convertedModules()) {
+    const { fields } = frontmatter(mdx);
+    const source = frontmatter(await readText(new URL(`modules/${stem}.qmd`, repository))).fields;
+    if (fields.module !== number || !fields.title?.trim() || fields.title !== source.title || fields.subtitle !== source.subtitle) {
+      throw new Error(`${stem}.mdx: expected module ID ${number} and the authored title and subtitle.`);
+    }
   }
   return allReferences;
 }
@@ -124,7 +125,11 @@ export function moduleAssets({ fixture = false } = {}) {
         const generated = new URL('.astro/pilot/', site);
         await mkdir(generated, { recursive: true });
         await writeFile(new URL(fixture ? 'fixture-assets.json' : 'assets.json', generated), `${JSON.stringify(assets, null, 2)}\n`);
-        addWatchFile(pilotMdx);
+        for (const { stem } of await convertedModules()) {
+          addWatchFile(moduleMdx(stem));
+          addWatchFile(anchorFile(stem));
+        }
+        addWatchFile(creditsMdx);
         const base = config.base.replace(/\/$/, '');
         const resolved = '\0' + contentId;
         updateConfig({ vite: { plugins: [{

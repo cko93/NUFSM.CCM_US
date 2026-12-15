@@ -1,37 +1,111 @@
-import { decodeHtml, readText, repository } from './pilot-source.mjs';
-
-const rowIds = {
-  'Normal apical four-chamber': 'm01-apical-four-chamber',
-  'Normal apical five-chamber': 'm01-apical-five-chamber',
-  'Normal aortic valve (PSAX)': 'm01-psax-aortic-valve',
-  'Normal mitral valve (PSAX)': 'm01-psax-mitral-valve',
-  'Normal PLAX': 'm01-plax',
-  'Normal PSAX (papillary muscle level)': 'm01-psax-papillary-muscle',
-  'Normal subcostal view': 'm01-subcostal',
-  'IVC emptying into the right atrium (subcostal)': 'm01-subcostal-ivc',
+// Filename mapping used only when regenerating conversion drafts.
+// Attribution and row IDs are maintained in src/content/credits.mdx.
+const mediaRows = {
+  '01': {
+    'Normal Parasternal Long Axis (PLAX) View.gif': 'plax',
+    'apical+4+normal.gif': 'apical-four-chamber',
+    'normal subcostal view.gif': 'subcostal',
+  },
+  '02': {
+    'Abnormal EPSS M-mode.png': 'epss',
+    'Normal Parasternal Short Axis View.gif': 'normal-psax',
+    'hyperdynamic short axis.gif': 'hyperdynamic',
+    'moderately reduced EF short axis.gif': 'moderate-psax',
+    'moderately reduced EF apical 4 chamber.gif': 'moderate-a4c',
+    'Reduced Ejection Fraction (Parasternal Long Axis View).gif': 'reduced-plax',
+    'Decreased EF (Parasternal Short).gif': 'decreased-psax',
+    'Severe Depressed LV A4c.gif': 'severe-a4c',
+    'coronary perfusion territories PSAX.png': 'coronary-territories',
+    'anterior wall hypokinesia short axis.gif': 'anterior-wall',
+    'Inferior and Lateral wall kypokinesis Psx - Case 1 Hypotension after STEMI.gif': 'inferior-lateral',
+    'Lateral wall dyskinesia Psx - Case 3 Chest pain and new ECG changes.gif': 'case-3',
+    'Takotsubo Cardiomyopathy on Apical Two Chamber View.gif': 'takotsubo',
+    'Severe Depressed LV A4c - Case 2 Undifferentiated hypotension in the ICU.gif': 'case-2-a4c',
+    'Severe Depressed LV Psx - Case 2 Undifferentiated hypotension in the ICU.gif': 'case-2-psax',
+    'plethoric IVC - Case 2 Undifferentiated hypotension in the ICU.gif': 'case-2-ivc',
+    'Case 4 Young patient with viral prodrome and shock.gif': 'case-4',
+    'Biventricular Failure (apical 4 chamber).gif': 'biventricular',
+    'New Onset Cardiomyopathy with Reduced Ejection Fraction (PLAX).gif': 'new-cardiomyopathy',
+    'sepsis-mediated cardiomyopathy.gif': 'sepsis',
+  },
+  '03': {
+    'RV-focused A4C normal.gif': 'rv-focused-a4c',
+    'RV Failure.gif': 'rv-failure',
+    'A4C - Case 2 Submassive PE — how sick is this RV.gif': 'case-2-a4c',
+    'Septal Flattening in Saddle Pulmonary Embolism.gif': 'saddle-pe',
+    'PSX - M3 Case 3 ARDS acute cor pulmonale — D-sign.gif': 'case-3-psax',
+    'McConnell Sign with RV Enlargement.gif': 'mcconnell',
+    'A4C - M3 Case 1 Massive PE — McConnell sign and clot in transit.gif': 'case-1-a4c',
+    'TAPSE cursor alignment A4C.gif': 'tapse',
+    'RV volume overload PSX.gif': 'volume-overload',
+    'PSX D sign - Case 2 Submassive PE — how sick is this RV.gif': 'case-2-psax',
+    'A4C McConnell sign RV infarct.gif': 'case-4',
+  },
+  '04': {
+    'Subcostal - M4 Case 1 Tamponade — RV diastolic and RA systolic collapse.gif': 'case-1',
+    'PSLX pericardial effusion.gif': 'effusion-plax',
+    'Cardiac Tamponade Apical Four.gif': 'tamponade-a4c',
+    'epicardial-fat-pad-plax.jpg': 'fat-pad',
+    'M4 Case 6 Small posterior effusion — normal LV.gif': 'case-6',
+    'Chronic+Pericardial+Effusion.gif': 'chronic',
+    'loculated pericardial effusion.gif': 'loculated',
+    'Cardiac Tamponade (Parasternal Short-Axis View).gif': 'tamponade-psax',
+    'Mitral inflow — pulsed wave Doppler.avif': 'mitral-inflow',
+    'M4 Case 2 Large effusion without tamponade.gif': 'case-2',
+    'Subcostal - M4 Case 3 Moderate effusion — right chamber collapse.gif': 'case-3',
+    'Subcostal - M4 Case 4 Small-moderate posterior effusion — no tamponade.gif': 'case-4',
+    'Subcostal - M4 Case 5 Traumatic hemopericardium — RV collapse.gif': 'case-5',
+  },
+  '05': {
+    'Inferior Vena Cava Emptyting into Right Atrium.gif': 'normal-ivc',
+    'Inferior Vena Cava in Hypovolemia (Transverse).gif': 'collapsed-ivc',
+    'Plethoric Inferior Vena Cava.gif': 'plethoric-ivc',
+    'M5 Case 1 Small collapsible IVC — hypovolemia.gif': 'case-1',
+    'M5 Case 2 Plethoric IVC — venous congestion.gif': 'case-2',
+    'M5 Case 3 Enlarged IVC — low distensibility ventilated.gif': 'case-3',
+    'M5 Case 4 Plethoric IVC — cardiogenic shock.gif': 'case-4-ivc',
+    'Case 4 Young patient with viral prodrome and shock.gif': 'case-4-lv',
+    'vexus-hepatic.svg': 'vexus-waveforms',
+    'vexus-portal.svg': 'vexus-waveforms',
+    'vexus-intrarenal.svg': 'vexus-waveforms',
+  },
+  '06': {
+    'A - Lines - Normal Lung.gif': 'a-lines',
+    'Normal Lung Sliding.gif': 'lung-sliding',
+    'B-Lines - Pulmonary Edema.gif': 'b-lines',
+    'air bronchograms pneumonia.gif': 'air-bronchograms',
+    'pleural effusion.gif': 'pleural-effusion',
+    'M6 Case 1 Bilateral confluent B-lines — pulmonary edema.gif': 'case-1',
+    'M6 Case 2 Absent lung sliding — barcode sign M-mode.gif': 'case-2',
+    'M6 Case 3 Lung point — pneumothorax.gif': 'case-3',
+  },
+  '07': {
+    'M7 Case 1 Positive FAST — Morison pouch.gif': 'case-1-ruq',
+    'M7 Case 1 Positive FAST — splenorenal.gif': 'case-1-luq',
+    'M7 Case 1 Positive FAST — pelvis.gif': 'case-1-pelvis',
+    'M7 Case 2 Pyonephrosis — hydronephrosis with debris.gif': 'case-2',
+    'M7 Case 3 Distended bladder — urinary retention.gif': 'case-3',
+    'M7 Case 4 Ruptured ectopic — pelvic free fluid.gif': 'case-4-pelvis',
+    'M7 Case 4 Ruptured ectopic — RUQ free fluid.gif': 'case-4-ruq',
+  },
+  '08': {
+    'M8 Case 1 Non-compressible CFV — echogenic thrombus.gif': 'case-1',
+    'M8 Case 2 Non-compressible CFV — proximal DVT.gif': 'case-2-cfv',
+    'M8 Case 2 Non-compressible popliteal — occlusive DVT.gif': 'case-2-popliteal',
+    'M8 Case 3 Partially compressible CFV — catheter-associated DVT.gif': 'case-3',
+  },
+  '09': {
+    'Septal Dyskinesis (Subcostal View).gif': 'septal-dyskinesis',
+    'Ventricular Fibrillation.gif': 'case-2',
+    'M9 Case 1 Biventricular failure — plethoric IVC.gif': 'case-1',
+    'M9 Case 3 Decompensated HF — dilated LV and RV.gif': 'case-3',
+    'M9 Case 4 Pericardial effusion with RV pressure overload.gif': 'case-4',
+  },
 };
 
-export async function moduleCredits() {
-  const source = await readText(new URL('credits.qmd', repository));
-  const section = /^### Module 1 —[^\n]*\n([\s\S]+?)(?=^### Module 2 —)/m.exec(source)?.[1];
-  if (!section) throw new Error('credits.qmd: cannot find the M01 section.');
-
-  const credits = {};
-  for (const [title, id] of Object.entries(rowIds)) {
-    const rows = section.split('\n').filter((line) => line.startsWith(`| ${title} |`));
-    const [, , contributor, sourceLink] = rows[0]?.split('|').map((cell) => cell.trim()) ?? [];
-    const link = /^\[([^\]]+)\]\((https:\/\/[^)]+)\)$/.exec(sourceLink ?? '');
-    if (rows.length !== 1 || !contributor || !link) throw new Error(`credits.qmd: invalid M01 credit row for ${title}.`);
-    credits[id] = { title, contributor: decodeHtml(contributor), sourceLabel: link[1], sourceUrl: link[2] };
+export function mediaCredit(number, file) {
+  for (const section of new Set([number, ...Object.keys(mediaRows)])) {
+    const row = mediaRows[section]?.[file];
+    if (row) return `m${section}-${row}`;
   }
-
-  credits['m01-plax-landmarks'] = {
-    title: 'PLAX landmark schematic',
-    contributor: 'Original curriculum artwork created with Codex (2026-09-14)',
-    sourceLabel: 'ASE comprehensive TTE guideline (anatomical reference)',
-    sourceUrl: /\[ASE comprehensive TTE guideline\]\((https:\/\/[^)]+)\)/.exec(section)?.[1],
-  };
-  if (!credits['m01-plax-landmarks'].sourceUrl) throw new Error('credits.qmd: missing the PLAX schematic reference.');
-  credits['m01-rv-inflow'] = { title: 'Normal PLAX RV inflow view', contributor: 'Contributor pending' };
-  return credits;
 }

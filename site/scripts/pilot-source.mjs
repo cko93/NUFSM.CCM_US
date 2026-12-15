@@ -1,14 +1,45 @@
 import { readFile } from 'node:fs/promises';
 import { parseFragment } from 'parse5';
+import { modules } from '../src/lib/modules.ts';
 
 export const repository = new URL('../../', import.meta.url);
 export const site = new URL('../', import.meta.url);
 export const pilotStem = '01-windows';
-export const pilotMdx = new URL(`src/content/modules/${pilotStem}.mdx`, site);
 export const caseMdx = new URL('fixtures/02-lv-case-1.mdx', site);
-export const anchorFile = new URL(`src/content/anchors/${pilotStem}.json`, site);
+export const moduleMdx = (stem) => new URL(`src/content/modules/${stem}.mdx`, site);
+export const anchorFile = (stem) => new URL(`src/content/anchors/${stem}.json`, site);
 export const readText = (file) => readFile(file, 'utf8').then((text) => text.replace(/\r\n/g, '\n'));
 export const normalize = (text) => text.replace(/\s+/g, ' ').trim();
+export const normalizeQuotes = (text) => text.replace(/[‘’]/g, "'").replace(/[“”]/g, '"');
+export { modules };
+
+export async function convertedModules() {
+  const converted = [];
+  for (const module of modules) {
+    const mdx = await readText(moduleMdx(module.stem)).catch((error) => {
+      if (error.code !== 'ENOENT' || module.stem === pilotStem) throw error;
+    });
+    if (mdx !== undefined) converted.push({ ...module, mdx });
+  }
+  return converted;
+}
+
+export function qmdQuiz(source, label) {
+  const questions = [...source.matchAll(/^\*\*Q(\d+)\.\*\*/gm)];
+  const answers = [...source.matchAll(/^:{3,}[ \t]+\{\.callout-caution[ \t]+collapse="true"\}[ \t]*$/gm)];
+  const pairs = [...source.matchAll(/^(\*\*Q(\d+)\.\*\*[^\n]*(?:\n(?!\n|:::)[^\n]*)*)\n[ \t]*\n:{3,}[ \t]+\{\.callout-caution[ \t]+collapse="true"\}[ \t]*\n([\s\S]+?)^:{3,}[ \t]*$/gm)];
+  const invalid = questions.find((question, index) => question.index !== pairs[index]?.index
+    || Number(question[1]) !== index + 1 || !/^\*\*Answer\*\*\s+\S/m.test(pairs[index][3]));
+  if (invalid || answers.length !== pairs.length) {
+    const line = source.slice(0, invalid?.index ?? answers.find(({ index }) =>
+      !pairs.some((pair) => index > pair.index && index < pair.index + pair[0].length))?.index ?? 0).split('\n').length;
+    throw new Error(`${label}:${line}: a numbered question or collapsed answer could not be paired.`);
+  }
+  return pairs.map((match) => ({
+    question: match[1], number: Number(match[2]), answer: match[3].trim(),
+    start: match.index, end: match.index + match[0].length,
+  }));
+}
 
 export function* elements(node) {
   if (node.tagName) yield node;

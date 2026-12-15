@@ -1,24 +1,60 @@
 ---
+import Credits, { frontmatter } from '../content/credits.mdx';
+import anchors from '../content/anchors/credits.json';
 import Shell from '../layouts/Shell.astro';
 import '../layouts/lesson.css';
-import { credits } from 'virtual:pocus-content';
+
+const renderedIds = new Set([
+  'quarto-document-content', 'title-block-header', 'TOC', 'toc-title',
+  ...anchors.tocTargets.flatMap(({ id, target }) => [id, target]),
+]);
+const aliases = anchors.ids.filter((id) => !renderedIds.has(id));
 ---
 
-<Shell title="Credits">
-  <h1 id="credits">Credits</h1>
-  <section class="pilot-credits" id="curriculum-media" aria-labelledby="m01-credits">
-    <h2 id="m01-credits">Module 1 — Windows &amp; Acquisition</h2>
-    <table aria-labelledby="m01-credits">
-      <thead><tr><th scope="col">Media</th><th scope="col">Contributor</th><th scope="col">Source</th></tr></thead>
-      <tbody>
-        {Object.entries(credits).map(([id, row]) => (
-          <tr {id}>
-            <th scope="row">{row.title}</th>
-            <td>{row.contributor}</td>
-            <td>{row.sourceUrl ? <a href={row.sourceUrl}>{row.sourceLabel}</a> : 'Pending'}</td>
-          </tr>
+<Shell title={frontmatter.title}>
+  <article id="quarto-document-content" class="lesson-body credits-body">
+    {aliases.map((id) => <span {id} aria-hidden="true"></span>)}
+    <header id="title-block-header">
+      <h1 id="credits">{frontmatter.title}</h1>
+    </header>
+    <nav id="TOC" aria-labelledby="toc-title" data-pagefind-ignore>
+      <h2 id="toc-title">Credits index</h2>
+      <ul>
+        {anchors.tocTargets.map(({ id, target, text }) => (
+          <li><a {id} href={`#${encodeURIComponent(target)}`}>{text}</a></li>
         ))}
-      </tbody>
-    </table>
-  </section>
+      </ul>
+    </nav>
+    <Credits />
+  </article>
 </Shell>
+
+<style>
+  .credits-body {
+    max-inline-size: none;
+  }
+
+  .credits-body :global(p) {
+    max-inline-size: 72ch;
+  }
+
+  .credits-body :global(.credits-table-region) {
+    max-inline-size: 100%;
+    overflow-x: auto;
+  }
+
+  .credits-body :global(table) {
+    min-inline-size: 36rem;
+    table-layout: auto;
+  }
+
+  .credits-body :global(caption) {
+    font-weight: 600;
+    text-align: start;
+  }
+
+  .credits-body :global(tr:target > *) {
+    background: var(--color-background-muted);
+    border-block: 1px solid var(--color-accent);
+  }
+</style>

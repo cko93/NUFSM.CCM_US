@@ -1,0 +1,254 @@
+{
+  "headings": [
+    {
+      "id": "clinical-question",
+      "depth": 2,
+      "text": "1. Clinical question"
+    },
+    {
+      "id": "image-acquisition",
+      "depth": 2,
+      "text": "2. Image acquisition"
+    },
+    {
+      "id": "ivc-identify-before-measuring",
+      "depth": 3,
+      "text": "IVC: identify before measuring"
+    },
+    {
+      "id": "complete-the-four-vessel-examination",
+      "depth": 3,
+      "text": "Complete the four-vessel examination"
+    },
+    {
+      "id": "normal-normal-variants",
+      "depth": 2,
+      "text": "3. Normal & normal variants"
+    },
+    {
+      "id": "ivc-and-estimated-ra-pressure",
+      "depth": 3,
+      "text": "IVC and estimated RA pressure"
+    },
+    {
+      "id": "venous-waveform-reference",
+      "depth": 3,
+      "text": "Venous waveform reference"
+    },
+    {
+      "id": "illustrated-waveform-comparison",
+      "depth": 3,
+      "text": "Illustrated waveform comparison"
+    },
+    {
+      "id": "pathology-library",
+      "depth": 2,
+      "text": "4. Pathology library"
+    },
+    {
+      "id": "small-collapsible-ivc",
+      "depth": 3,
+      "text": "Small, collapsible IVC"
+    },
+    {
+      "id": "plethoric-ivc",
+      "depth": 3,
+      "text": "Plethoric IVC"
+    },
+    {
+      "id": "assigning-vexus-c-grade",
+      "depth": 3,
+      "text": "Assigning VExUS C grade"
+    },
+    {
+      "id": "from-findings-to-a-decision",
+      "depth": 3,
+      "text": "From findings to a decision"
+    },
+    {
+      "id": "performing-and-interpreting-a-passive-leg-raise",
+      "depth": 3,
+      "text": "Performing and interpreting a passive leg raise"
+    },
+    {
+      "id": "integration-cases",
+      "depth": 2,
+      "text": "5. Integration cases"
+    },
+    {
+      "id": "case-1-septic-shock-another-bolus",
+      "depth": 3,
+      "text": "Case 1: Septic shock — another bolus?"
+    },
+    {
+      "id": "case-2-chf-pneumonia-and-rising-creatinine",
+      "depth": 3,
+      "text": "Case 2: CHF, pneumonia, and rising creatinine"
+    },
+    {
+      "id": "case-3-ventilated-after-resuscitation",
+      "depth": 3,
+      "text": "Case 3: Ventilated after resuscitation"
+    },
+    {
+      "id": "case-4-fever-shock-and-depressed-lv-function",
+      "depth": 3,
+      "text": "Case 4: Fever, shock, and depressed LV function"
+    },
+    {
+      "id": "quiz",
+      "depth": 2,
+      "text": "Quiz"
+    },
+    {
+      "id": "references-further-reading",
+      "depth": 2,
+      "text": "References & further reading"
+    }
+  ],
+  "quiz": [
+    "callout-11",
+    "callout-12",
+    "callout-13",
+    "callout-14",
+    "callout-15",
+    "callout-16"
+  ],
+  "extraIds": [
+    "quarto-document-content",
+    "title-block-header"
+  ],
+  "tocIds": [
+    "TOC",
+    "toc-title",
+    "toc-clinical-question",
+    "toc-image-acquisition",
+    "toc-ivc-identify-before-measuring",
+    "toc-complete-the-four-vessel-examination",
+    "toc-normal-normal-variants",
+    "toc-ivc-and-estimated-ra-pressure",
+    "toc-venous-waveform-reference",
+    "toc-illustrated-waveform-comparison",
+    "toc-pathology-library",
+    "toc-small-collapsible-ivc",
+    "toc-plethoric-ivc",
+    "toc-assigning-vexus-c-grade",
+    "toc-from-findings-to-a-decision",
+    "toc-performing-and-interpreting-a-passive-leg-raise",
+    "toc-integration-cases",
+    "toc-case-1-septic-shock-another-bolus",
+    "toc-case-2-chf-pneumonia-and-rising-creatinine",
+    "toc-case-3-ventilated-after-resuscitation",
+    "toc-case-4-fever-shock-and-depressed-lv-function",
+    "toc-quiz",
+    "toc-references-further-reading"
+  ],
+  "tocTargets": [
+    {
+      "id": "toc-clinical-question",
+      "target": "clinical-question"
+    },
+    {
+      "id": "toc-image-acquisition",
+      "target": "image-acquisition"
+    },
+    {
+      "id": "toc-ivc-identify-before-measuring",
+      "target": "ivc-identify-before-measuring"
+    },
+    {
+      "id": "toc-complete-the-four-vessel-examination",
+      "target": "complete-the-four-vessel-examination"
+    },
+    {
+      "id": "toc-normal-normal-variants",
+      "target": "normal-normal-variants"
+    },
+    {
+      "id": "toc-ivc-and-estimated-ra-pressure",
+      "target": "ivc-and-estimated-ra-pressure"
+    },
+    {
+      "id": "toc-venous-waveform-reference",
+      "target": "venous-waveform-reference"
+    },
+    {
+      "id": "toc-illustrated-waveform-comparison",
+      "target": "illustrated-waveform-comparison"
+    },
+    {
+      "id": "toc-pathology-library",
+      "target": "pathology-library"
+    },
+    {
+      "id": "toc-small-collapsible-ivc",
+      "target": "small-collapsible-ivc"
+    },
+    {
+      "id": "toc-plethoric-ivc",
+      "target": "plethoric-ivc"
+    },
+    {
+      "id": "toc-assigning-vexus-c-grade",
+      "target": "assigning-vexus-c-grade"
+    },
+    {
+      "id": "toc-from-findings-to-a-decision",
+      "target": "from-findings-to-a-decision"
+    },
+    {
+      "id": "toc-performing-and-interpreting-a-passive-leg-raise",
+      "target": "performing-and-interpreting-a-passive-leg-raise"
+    },
+    {
+      "id": "toc-integration-cases",
+      "target": "integration-cases"
+    },
+    {
+      "id": "toc-case-1-septic-shock-another-bolus",
+      "target": "case-1-septic-shock-another-bolus"
+    },
+    {
+      "id": "toc-case-2-chf-pneumonia-and-rising-creatinine",
+      "target": "case-2-chf-pneumonia-and-rising-creatinine"
+    },
+    {
+      "id": "toc-case-3-ventilated-after-resuscitation",
+      "target": "case-3-ventilated-after-resuscitation"
+    },
+    {
+      "id": "toc-case-4-fever-shock-and-depressed-lv-function",
+      "target": "case-4-fever-shock-and-depressed-lv-function"
+    },
+    {
+      "id": "toc-quiz",
+      "target": "quiz"
+    },
+    {
+      "id": "toc-references-further-reading",
+      "target": "references-further-reading"
+    }
+  ],
+  "links": [
+    "https://www.esicm.org/wp-content/uploads/2025/10/Visual-abstract-final.pdf",
+    "https://www.asecho.org/wp-content/uploads/2025/03/PIIS0894731725000379.pdf",
+    "https://doi.org/10.1186/s13089-020-00163-w",
+    "https://www.pocus101.com/vexus-ultrasound-score-fluid-overload-and-venous-congestion-assessment/",
+    "https://www.asecho.org/wp-content/uploads/2025/03/PIIS0894731725000379.pdf",
+    "https://www.pocus101.com/vexus-ultrasound-score-fluid-overload-and-venous-congestion-assessment/",
+    "https://www.pocus101.com/vexus-ultrasound-score-fluid-overload-and-venous-congestion-assessment/",
+    "../modules/03-rv.html",
+    "../modules/04-pericardium.html",
+    "https://doi.org/10.1186/s13089-020-00163-w",
+    "https://pubmed.ncbi.nlm.nih.gov/16540963/",
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC4293822/",
+    "https://www.esicm.org/wp-content/uploads/2025/10/Visual-abstract-final.pdf",
+    "https://www.pocus101.com/vexus-ultrasound-score-fluid-overload-and-venous-congestion-assessment/",
+    "https://pocusjournal.com/article/19348/",
+    "https://www.pocus101.com/vexus-ultrasound-score-fluid-overload-and-venous-congestion-assessment/",
+    "https://www.pocus101.com/vexus-ultrasound-score-fluid-overload-and-venous-congestion-assessment/",
+    "https://doi.org/10.1186/s13089-020-00163-w",
+    "https://www.asecho.org/wp-content/uploads/2025/03/PIIS0894731725000379.pdf",
+    "https://doi.org/10.1007/s00134-025-08137-z"
+  ]
+}

@@ -3,7 +3,6 @@ declare module 'virtual:pocus-content' {
   export const credits: Record<string, {
     title: string;
     contributor: string;
-    sourceLabel?: string;
-    sourceUrl?: string;
+    pending: boolean;
   }>;
 }

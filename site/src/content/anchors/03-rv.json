@@ -1,0 +1,241 @@
+{
+  "headings": [
+    {
+      "id": "clinical-question",
+      "depth": 2,
+      "text": "1. Clinical question"
+    },
+    {
+      "id": "image-acquisition",
+      "depth": 2,
+      "text": "2. Image acquisition"
+    },
+    {
+      "id": "apical-four-chamber-standard-and-rv-focused",
+      "depth": 3,
+      "text": "Apical four-chamber — standard and RV-focused"
+    },
+    {
+      "id": "parasternal-short-axis-mid-ventricular-level",
+      "depth": 3,
+      "text": "Parasternal short axis — mid-ventricular level"
+    },
+    {
+      "id": "parasternal-long-axis-rv-outflow",
+      "depth": 3,
+      "text": "Parasternal long axis — RV outflow"
+    },
+    {
+      "id": "subcostal",
+      "depth": 3,
+      "text": "Subcostal"
+    },
+    {
+      "id": "visual-global-assessment",
+      "depth": 2,
+      "text": "3. Visual global assessment"
+    },
+    {
+      "id": "normal-rv-dimensions-and-function",
+      "depth": 3,
+      "text": "Normal RV dimensions and function"
+    },
+    {
+      "id": "dilated-and-depressed-rv",
+      "depth": 3,
+      "text": "Dilated and depressed RV"
+    },
+    {
+      "id": "d-sign-septal-flattening",
+      "depth": 3,
+      "text": "D-sign (septal flattening)"
+    },
+    {
+      "id": "mcconnells-sign",
+      "depth": 3,
+      "text": "McConnell’s sign"
+    },
+    {
+      "id": "tapse",
+      "depth": 3,
+      "text": "TAPSE"
+    },
+    {
+      "id": "integration-cases",
+      "depth": 2,
+      "text": "4. Integration cases"
+    },
+    {
+      "id": "case-1-massive-pe-hemodynamic-collapse",
+      "depth": 3,
+      "text": "Case 1: Massive PE — hemodynamic collapse"
+    },
+    {
+      "id": "case-2-submassive-pe-how-sick-is-this-rv",
+      "depth": 3,
+      "text": "Case 2: Submassive PE — how sick is this RV?"
+    },
+    {
+      "id": "case-3-ards-and-rv-failure",
+      "depth": 3,
+      "text": "Case 3: ARDS and RV failure"
+    },
+    {
+      "id": "case-4-rv-infarct",
+      "depth": 3,
+      "text": "Case 4: RV infarct"
+    },
+    {
+      "id": "quiz",
+      "depth": 2,
+      "text": "Quiz"
+    },
+    {
+      "id": "video-lectures",
+      "depth": 2,
+      "text": "Video lectures"
+    },
+    {
+      "id": "references-and-further-reading",
+      "depth": 2,
+      "text": "References and further reading"
+    }
+  ],
+  "quiz": [
+    "callout-16",
+    "callout-17",
+    "callout-18",
+    "callout-19",
+    "callout-20"
+  ],
+  "extraIds": [
+    "quarto-document-content",
+    "title-block-header"
+  ],
+  "tocIds": [
+    "TOC",
+    "toc-title",
+    "toc-clinical-question",
+    "toc-image-acquisition",
+    "toc-apical-four-chamber-standard-and-rv-focused",
+    "toc-parasternal-short-axis-mid-ventricular-level",
+    "toc-parasternal-long-axis-rv-outflow",
+    "toc-subcostal",
+    "toc-visual-global-assessment",
+    "toc-normal-rv-dimensions-and-function",
+    "toc-dilated-and-depressed-rv",
+    "toc-d-sign-septal-flattening",
+    "toc-mcconnells-sign",
+    "toc-tapse",
+    "toc-integration-cases",
+    "toc-case-1-massive-pe-hemodynamic-collapse",
+    "toc-case-2-submassive-pe-how-sick-is-this-rv",
+    "toc-case-3-ards-and-rv-failure",
+    "toc-case-4-rv-infarct",
+    "toc-quiz",
+    "toc-video-lectures",
+    "toc-references-and-further-reading"
+  ],
+  "tocTargets": [
+    {
+      "id": "toc-clinical-question",
+      "target": "clinical-question"
+    },
+    {
+      "id": "toc-image-acquisition",
+      "target": "image-acquisition"
+    },
+    {
+      "id": "toc-apical-four-chamber-standard-and-rv-focused",
+      "target": "apical-four-chamber-standard-and-rv-focused"
+    },
+    {
+      "id": "toc-parasternal-short-axis-mid-ventricular-level",
+      "target": "parasternal-short-axis-mid-ventricular-level"
+    },
+    {
+      "id": "toc-parasternal-long-axis-rv-outflow",
+      "target": "parasternal-long-axis-rv-outflow"
+    },
+    {
+      "id": "toc-subcostal",
+      "target": "subcostal"
+    },
+    {
+      "id": "toc-visual-global-assessment",
+      "target": "visual-global-assessment"
+    },
+    {
+      "id": "toc-normal-rv-dimensions-and-function",
+      "target": "normal-rv-dimensions-and-function"
+    },
+    {
+      "id": "toc-dilated-and-depressed-rv",
+      "target": "dilated-and-depressed-rv"
+    },
+    {
+      "id": "toc-d-sign-septal-flattening",
+      "target": "d-sign-septal-flattening"
+    },
+    {
+      "id": "toc-mcconnells-sign",
+      "target": "mcconnells-sign"
+    },
+    {
+      "id": "toc-tapse",
+      "target": "tapse"
+    },
+    {
+      "id": "toc-integration-cases",
+      "target": "integration-cases"
+    },
+    {
+      "id": "toc-case-1-massive-pe-hemodynamic-collapse",
+      "target": "case-1-massive-pe-hemodynamic-collapse"
+    },
+    {
+      "id": "toc-case-2-submassive-pe-how-sick-is-this-rv",
+      "target": "case-2-submassive-pe-how-sick-is-this-rv"
+    },
+    {
+      "id": "toc-case-3-ards-and-rv-failure",
+      "target": "case-3-ards-and-rv-failure"
+    },
+    {
+      "id": "toc-case-4-rv-infarct",
+      "target": "case-4-rv-infarct"
+    },
+    {
+      "id": "toc-quiz",
+      "target": "quiz"
+    },
+    {
+      "id": "toc-video-lectures",
+      "target": "video-lectures"
+    },
+    {
+      "id": "toc-references-and-further-reading",
+      "target": "references-and-further-reading"
+    }
+  ],
+  "links": [
+    "https://pubmed.ncbi.nlm.nih.gov/15664548/",
+    "https://www.asecho.org/wp-content/uploads/2025/03/PIIS0894731725000379.pdf",
+    "https://academic.oup.com/eurheartj/article/41/4/543/5556136",
+    "https://www.erc.edu/media/wwufbysp/gl2025-06-spec-circ-e.pdf",
+    "https://pubmed.ncbi.nlm.nih.gov/41910345/",
+    "https://academic.oup.com/ajrccm/article/210/7/900/8491230",
+    "https://pmc.ncbi.nlm.nih.gov/articles/10870893/",
+    "https://echo.anesthesia.med.utah.edu/tee/focus-content/",
+    "https://echo.anesthesia.med.utah.edu/focus-for-the-rv/",
+    "https://www.asecho.org/wp-content/uploads/2025/03/PIIS0894731725000379.pdf",
+    "https://publications.ersnet.org/content/erj/61/1/2200879",
+    "https://pubmed.ncbi.nlm.nih.gov/15664548/",
+    "https://www.pocus.org/wp-content/uploads/pdf/Via-JASE-2014-International-FoCUS-Recommendations-2.pdf",
+    "https://www.jacc.org/doi/10.1016/j.jacc.2025.11.005",
+    "https://pubmed.ncbi.nlm.nih.gov/41910345/",
+    "https://www.erc.edu/media/wwufbysp/gl2025-06-spec-circ-e.pdf",
+    "https://pmc.ncbi.nlm.nih.gov/articles/10870893/",
+    "https://academic.oup.com/ajrccm/article/210/7/900/8491230"
+  ]
+}

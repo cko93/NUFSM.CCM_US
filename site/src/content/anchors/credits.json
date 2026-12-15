@@ -1,0 +1,125 @@
+{
+  "ids": [
+    "quarto-text-highlighting-styles",
+    "quarto-bootstrap",
+    "quarto-search-options",
+    "quarto-search-results",
+    "quarto-header",
+    "quarto-search",
+    "navbarCollapse",
+    "nav-menu-modules",
+    "quarto-content",
+    "quarto-margin-sidebar",
+    "TOC",
+    "toc-title",
+    "toc-curriculum-development",
+    "toc-video-resource-attribution",
+    "toc-ultrasound-media-attribution",
+    "toc-module-1-windows-acquisition",
+    "toc-module-2-left-ventricular-function",
+    "toc-module-3-right-ventricular-function",
+    "toc-module-4-pericardium",
+    "toc-module-5-ivc-volume-status",
+    "toc-module-6-lung-ultrasound",
+    "toc-module-7-abdominal-ultrasound",
+    "toc-module-8-vascular-dvt",
+    "toc-module-9-shock-arrest-integration",
+    "toc-references-and-further-reading",
+    "toc-acknowledgments",
+    "quarto-document-content",
+    "title-block-header",
+    "curriculum-development",
+    "video-resource-attribution",
+    "ultrasound-media-attribution",
+    "module-1-windows-acquisition",
+    "module-2-left-ventricular-function",
+    "module-3-right-ventricular-function",
+    "module-4-pericardium",
+    "module-5-ivc-volume-status",
+    "module-6-lung-ultrasound",
+    "module-7-abdominal-ultrasound",
+    "module-8-vascular-dvt",
+    "module-9-shock-arrest-integration",
+    "references-and-further-reading",
+    "acknowledgments",
+    "pocus-chat-btn",
+    "pocus-chat-panel",
+    "pocus-close",
+    "pocus-messages",
+    "pocus-input",
+    "pocus-send",
+    "quarto-html-after-body"
+  ],
+  "tocTargets": [
+    {
+      "id": "toc-curriculum-development",
+      "target": "curriculum-development",
+      "text": "Curriculum development"
+    },
+    {
+      "id": "toc-video-resource-attribution",
+      "target": "video-resource-attribution",
+      "text": "Video resource attribution"
+    },
+    {
+      "id": "toc-ultrasound-media-attribution",
+      "target": "ultrasound-media-attribution",
+      "text": "Ultrasound media attribution"
+    },
+    {
+      "id": "toc-module-1-windows-acquisition",
+      "target": "module-1-windows-acquisition",
+      "text": "Module 1 — Windows & Acquisition"
+    },
+    {
+      "id": "toc-module-2-left-ventricular-function",
+      "target": "module-2-left-ventricular-function",
+      "text": "Module 2 — Left Ventricular Function"
+    },
+    {
+      "id": "toc-module-3-right-ventricular-function",
+      "target": "module-3-right-ventricular-function",
+      "text": "Module 3 — Right Ventricular Function"
+    },
+    {
+      "id": "toc-module-4-pericardium",
+      "target": "module-4-pericardium",
+      "text": "Module 4 — Pericardium"
+    },
+    {
+      "id": "toc-module-5-ivc-volume-status",
+      "target": "module-5-ivc-volume-status",
+      "text": "Module 5 — IVC & Volume Status"
+    },
+    {
+      "id": "toc-module-6-lung-ultrasound",
+      "target": "module-6-lung-ultrasound",
+      "text": "Module 6 — Lung Ultrasound"
+    },
+    {
+      "id": "toc-module-7-abdominal-ultrasound",
+      "target": "module-7-abdominal-ultrasound",
+      "text": "Module 7 — Abdominal Ultrasound"
+    },
+    {
+      "id": "toc-module-8-vascular-dvt",
+      "target": "module-8-vascular-dvt",
+      "text": "Module 8 — Vascular / DVT"
+    },
+    {
+      "id": "toc-module-9-shock-arrest-integration",
+      "target": "module-9-shock-arrest-integration",
+      "text": "Module 9 — Shock & Arrest Integration"
+    },
+    {
+      "id": "toc-references-and-further-reading",
+      "target": "references-and-further-reading",
+      "text": "References and further reading"
+    },
+    {
+      "id": "toc-acknowledgments",
+      "target": "acknowledgments",
+      "text": "Acknowledgments"
+    }
+  ]
+}

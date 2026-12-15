@@ -2,10 +2,15 @@ import { defineConfig } from 'astro/config';
 import mdx from '@astrojs/mdx';
 import react from '@astrojs/react';
 import { satteri } from '@astrojs/markdown-satteri';
-import anchors from './src/content/anchors/01-windows.json' with { type: 'json' };
 import { moduleAssets } from './scripts/module-assets.mjs';
 import { legacyHeadings } from './scripts/pilot-anchors.mjs';
-import { reviewPilotBuild } from './scripts/pilot-review.mjs';
+import { anchorFile, convertedModules, readText } from './scripts/pilot-source.mjs';
+import { reviewModuleBuilds } from './scripts/pilot-review.mjs';
+import { checkCredits } from './scripts/credits.mjs';
+
+const anchors = Object.fromEntries(await Promise.all((await convertedModules()).map(async ({ stem }) => [
+  stem, JSON.parse(await readText(anchorFile(stem))),
+])));
 
 export default defineConfig({
   base: '/NUFSM.CCM_US',
@@ -21,8 +26,13 @@ export default defineConfig({
   integrations: [
     react(), mdx(), moduleAssets(),
     {
-      name: 'pocus-pilot-review',
-      hooks: { 'astro:build:done': ({ dir }) => reviewPilotBuild(dir) },
+      name: 'pocus-module-review',
+      hooks: {
+        async 'astro:build:done'({ dir }) {
+          await reviewModuleBuilds(dir);
+          await checkCredits(dir);
+        },
+      },
     },
   ],
 });

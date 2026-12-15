@@ -1,0 +1,257 @@
+{
+  "headings": [
+    {
+      "id": "clinical-question",
+      "depth": 2,
+      "text": "1. Clinical question"
+    },
+    {
+      "id": "image-acquisition",
+      "depth": 2,
+      "text": "2. Image acquisition"
+    },
+    {
+      "id": "probe-position-and-settings",
+      "depth": 3,
+      "text": "Probe, position, and settings"
+    },
+    {
+      "id": "identify-the-pleura-before-interpreting-artifacts",
+      "depth": 3,
+      "text": "Identify the pleura before interpreting artifacts"
+    },
+    {
+      "id": "rapid-blue-points-and-an-expanded-survey",
+      "depth": 3,
+      "text": "Rapid BLUE points and an expanded survey"
+    },
+    {
+      "id": "normal-findings-and-limits",
+      "depth": 2,
+      "text": "3. Normal findings and limits"
+    },
+    {
+      "id": "pathology-library",
+      "depth": 2,
+      "text": "4. Pathology library"
+    },
+    {
+      "id": "b-lines-and-interstitial-patterns",
+      "depth": 3,
+      "text": "B-lines and interstitial patterns"
+    },
+    {
+      "id": "pleural-effusion",
+      "depth": 3,
+      "text": "Pleural effusion"
+    },
+    {
+      "id": "pneumothorax",
+      "depth": 3,
+      "text": "Pneumothorax"
+    },
+    {
+      "id": "consolidation-and-bronchograms",
+      "depth": 3,
+      "text": "Consolidation and bronchograms"
+    },
+    {
+      "id": "the-blue-framework",
+      "depth": 2,
+      "text": "5. The BLUE framework"
+    },
+    {
+      "id": "integration-cases",
+      "depth": 2,
+      "text": "6. Integration cases"
+    },
+    {
+      "id": "case-1-hypertensive-pulmonary-edema-with-an-open-infection-assessment",
+      "depth": 3,
+      "text": "Case 1: Hypertensive pulmonary edema with an open infection assessment"
+    },
+    {
+      "id": "case-2-sudden-deterioration-after-intubation",
+      "depth": 3,
+      "text": "Case 2: Sudden deterioration after intubation"
+    },
+    {
+      "id": "case-3-traumatic-pneumothoraxwhat-determines-drainage",
+      "depth": 3,
+      "text": "Case 3: Traumatic pneumothorax—what determines drainage?"
+    },
+    {
+      "id": "case-4-fever-hypoxemia-and-static-bronchograms",
+      "depth": 3,
+      "text": "Case 4: Fever, hypoxemia, and static bronchograms"
+    },
+    {
+      "id": "quiz",
+      "depth": 2,
+      "text": "Quiz"
+    },
+    {
+      "id": "references-and-further-reading",
+      "depth": 2,
+      "text": "References and further reading"
+    },
+    {
+      "id": "video-lectures",
+      "depth": 2,
+      "text": "Video lectures"
+    }
+  ],
+  "quiz": [
+    "callout-10",
+    "callout-11",
+    "callout-12",
+    "callout-13",
+    "callout-14",
+    "callout-15"
+  ],
+  "extraIds": [
+    "quarto-document-content",
+    "title-block-header"
+  ],
+  "tocIds": [
+    "TOC",
+    "toc-title",
+    "toc-clinical-question",
+    "toc-image-acquisition",
+    "toc-probe-position-and-settings",
+    "toc-identify-the-pleura-before-interpreting-artifacts",
+    "toc-rapid-blue-points-and-an-expanded-survey",
+    "toc-normal-findings-and-limits",
+    "toc-pathology-library",
+    "toc-b-lines-and-interstitial-patterns",
+    "toc-pleural-effusion",
+    "toc-pneumothorax",
+    "toc-consolidation-and-bronchograms",
+    "toc-the-blue-framework",
+    "toc-integration-cases",
+    "toc-case-1-hypertensive-pulmonary-edema-with-an-open-infection-assessment",
+    "toc-case-2-sudden-deterioration-after-intubation",
+    "toc-case-3-traumatic-pneumothoraxwhat-determines-drainage",
+    "toc-case-4-fever-hypoxemia-and-static-bronchograms",
+    "toc-quiz",
+    "toc-references-and-further-reading",
+    "toc-video-lectures"
+  ],
+  "tocTargets": [
+    {
+      "id": "toc-clinical-question",
+      "target": "clinical-question"
+    },
+    {
+      "id": "toc-image-acquisition",
+      "target": "image-acquisition"
+    },
+    {
+      "id": "toc-probe-position-and-settings",
+      "target": "probe-position-and-settings"
+    },
+    {
+      "id": "toc-identify-the-pleura-before-interpreting-artifacts",
+      "target": "identify-the-pleura-before-interpreting-artifacts"
+    },
+    {
+      "id": "toc-rapid-blue-points-and-an-expanded-survey",
+      "target": "rapid-blue-points-and-an-expanded-survey"
+    },
+    {
+      "id": "toc-normal-findings-and-limits",
+      "target": "normal-findings-and-limits"
+    },
+    {
+      "id": "toc-pathology-library",
+      "target": "pathology-library"
+    },
+    {
+      "id": "toc-b-lines-and-interstitial-patterns",
+      "target": "b-lines-and-interstitial-patterns"
+    },
+    {
+      "id": "toc-pleural-effusion",
+      "target": "pleural-effusion"
+    },
+    {
+      "id": "toc-pneumothorax",
+      "target": "pneumothorax"
+    },
+    {
+      "id": "toc-consolidation-and-bronchograms",
+      "target": "consolidation-and-bronchograms"
+    },
+    {
+      "id": "toc-the-blue-framework",
+      "target": "the-blue-framework"
+    },
+    {
+      "id": "toc-integration-cases",
+      "target": "integration-cases"
+    },
+    {
+      "id": "toc-case-1-hypertensive-pulmonary-edema-with-an-open-infection-assessment",
+      "target": "case-1-hypertensive-pulmonary-edema-with-an-open-infection-assessment"
+    },
+    {
+      "id": "toc-case-2-sudden-deterioration-after-intubation",
+      "target": "case-2-sudden-deterioration-after-intubation"
+    },
+    {
+      "id": "toc-case-3-traumatic-pneumothoraxwhat-determines-drainage",
+      "target": "case-3-traumatic-pneumothoraxwhat-determines-drainage"
+    },
+    {
+      "id": "toc-case-4-fever-hypoxemia-and-static-bronchograms",
+      "target": "case-4-fever-hypoxemia-and-static-bronchograms"
+    },
+    {
+      "id": "toc-quiz",
+      "target": "quiz"
+    },
+    {
+      "id": "toc-references-and-further-reading",
+      "target": "references-and-further-reading"
+    },
+    {
+      "id": "toc-video-lectures",
+      "target": "video-lectures"
+    }
+  ],
+  "links": [
+    "https://onlinelibrary.wiley.com/doi/10.1002/jum.16088",
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC8518047/",
+    "https://pubmed.ncbi.nlm.nih.gov/24401163/",
+    "https://d-nb.info/1199925225/34",
+    "https://academic.oup.com/ehjcimaging/article/24/12/1569/7224431",
+    "https://pubmed.ncbi.nlm.nih.gov/16432674/",
+    "https://www.brit-thoracic.org.uk/document-library/guidelines/pleural-disease/pleural-disease-full-supplement/",
+    "https://www.ultrasoundleadershipacademy.com/wp-content/uploads/2014/01/Intensive_Care_Med_2000_Lichtenstein.pdf",
+    "https://link.springer.com/article/10.1186/s13017-025-00651-1",
+    "https://pubmed.ncbi.nlm.nih.gov/19225063/",
+    "https://www.idsociety.org/practice-guideline/hap_vap/",
+    "https://pubmed.ncbi.nlm.nih.gov/22700780/",
+    "https://journal.chestnet.org/article/S0012-3692%2815%2937223-8/fulltext",
+    "https://pubmed.ncbi.nlm.nih.gov/18403664/",
+    "../modules/02-lv.html",
+    "../modules/03-rv.html",
+    "../modules/05-ivc.html",
+    "../modules/06-integration.html",
+    "https://link.springer.com/article/10.1186/s13017-025-00651-1",
+    "https://onlinelibrary.wiley.com/doi/10.1002/jum.16088",
+    "https://pubmed.ncbi.nlm.nih.gov/18403664/",
+    "https://d-nb.info/1199925225/34",
+    "https://academic.oup.com/ehjcimaging/article/24/12/1569/7224431",
+    "https://www.ultrasoundleadershipacademy.com/wp-content/uploads/2014/01/Intensive_Care_Med_2000_Lichtenstein.pdf",
+    "https://pubmed.ncbi.nlm.nih.gov/16432674/",
+    "https://pubmed.ncbi.nlm.nih.gov/22700780/",
+    "https://pubmed.ncbi.nlm.nih.gov/19225063/",
+    "https://www.brit-thoracic.org.uk/document-library/guidelines/pleural-disease/pleural-disease-full-supplement/",
+    "https://www.idsociety.org/practice-guideline/hap_vap/",
+    "https://link.springer.com/article/10.1186/s13017-025-00651-1",
+    "https://echo.anesthesia.med.utah.edu/tee/focus-content/",
+    "https://echo.anesthesia.med.utah.edu/lung-ultrasound-101-introduction-pneumothorax/",
+    "https://echo.anesthesia.med.utah.edu/point-care-lung-ultrasound-part-2-water-effusion-edema/"
+  ]
+}
