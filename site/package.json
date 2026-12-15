@@ -27,7 +27,9 @@
     "snapshot:m01": "node scripts/pilot-anchors.mjs 01-windows",
     "convert:module": "node scripts/convert-module.mjs",
     "convert:case": "node scripts/convert-case.mjs",
-    "check:case": "node scripts/check-case-fixture.mjs"
+    "check:case": "node scripts/check-case-fixture.mjs",
+    "check:parity": "node scripts/check-parity.mjs",
+    "digest": "node scripts/artifact-digest.mjs"
   },
   "dependencies": {
     "@astrojs/markdown-satteri": "0.5.0",

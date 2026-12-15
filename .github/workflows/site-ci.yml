@@ -4,11 +4,23 @@ on:
   pull_request:
     paths:
       - 'site/**'
+      - 'docs/**'
+      - 'modules/**'
+      - 'credits.qmd'
+      - 'case-logbook.html'
+      - 'competency-dashboard.html'
       - '.github/workflows/site-ci.yml'
+      - '.github/workflows/deploy-pages.yml'
   push:
     paths:
       - 'site/**'
+      - 'docs/**'
+      - 'modules/**'
+      - 'credits.qmd'
+      - 'case-logbook.html'
+      - 'competency-dashboard.html'
       - '.github/workflows/site-ci.yml'
+      - '.github/workflows/deploy-pages.yml'
 
 permissions:
   contents: read
@@ -31,5 +43,13 @@ jobs:
           node-version-file: site/.nvmrc
           package-manager-cache: false
       - run: npm ci
+      - run: npm run check
       - run: npm run build
       - run: npm run measure
+      - run: npm run diff:modules
+      - run: npm run check:credits
+      - run: npm run test:progress
+      - run: npm run test:quiz
+      - run: npm run test:chat
+      - run: npm run check:case
+      - run: npm run check:parity

@@ -1,6 +1,7 @@
 import { createReadStream } from 'node:fs';
 import { copyFile, mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import { extname } from 'node:path';
+import publishedInventory from '../src/content/published-inventory.json' with { type: 'json' };
 import { creditsMdx, moduleCredits } from './credits.mjs';
 import {
   anchorFile, assetPath, caseMdx, convertedModules, frontmatter, mdxMedia, moduleMdx, modules, qmdMedia,
@@ -112,8 +113,34 @@ async function compiledInventory(includeFixture) {
   return inventory(refs.flat());
 }
 
+async function keptPublishedAssets() {
+  const directories = Object.fromEntries(await Promise.all(['gifs', 'images'].map(async (directory) => [
+    directory, new Set(await readdir(new URL(`modules/${directory}/`, repository))),
+  ])));
+  const kept = new Map();
+  for (const item of publishedInventory.unembeddedPublishedMedia ?? []) {
+    if (item.disposition !== 'keep') continue;
+    const match = /^modules\/(gifs|images)\/([^/\\]+)$/.exec(item.path ?? '');
+    if (!match) {
+      throw new Error(`Invalid kept unembedded media path in published-inventory.json: ${item.path}`);
+    }
+    const [, directory, file] = match;
+    if (!directories[directory]?.has(file)) {
+      throw new Error(`Missing kept unembedded media in source modules/${directory}/${file}`);
+    }
+    const extension = extname(file).toLowerCase();
+    const type = mimeTypes[extension];
+    if (!type) {
+      throw new Error(`Unsupported kept unembedded media extension: ${item.path}`);
+    }
+    kept.set(assetPath(directory, file), { type });
+  }
+  return Object.fromEntries(kept);
+}
+
 export function moduleAssets({ fixture = false } = {}) {
   let assets;
+  let keptAssets;
   let credits;
   return {
     name: 'pocus-module-assets',
@@ -121,7 +148,11 @@ export function moduleAssets({ fixture = false } = {}) {
       async 'astro:config:setup'({ addWatchFile, command, config, updateConfig }) {
         if (command === 'preview') return;
         await validateManifest();
-        [assets, credits] = await Promise.all([compiledInventory(fixture), moduleCredits()]);
+        [assets, keptAssets, credits] = await Promise.all([
+          compiledInventory(fixture),
+          keptPublishedAssets(),
+          moduleCredits(),
+        ]);
         const generated = new URL('.astro/pilot/', site);
         await mkdir(generated, { recursive: true });
         await writeFile(new URL(fixture ? 'fixture-assets.json' : 'assets.json', generated), `${JSON.stringify(assets, null, 2)}\n`);
@@ -130,6 +161,7 @@ export function moduleAssets({ fixture = false } = {}) {
           addWatchFile(anchorFile(stem));
         }
         addWatchFile(creditsMdx);
+        addWatchFile(new URL('src/content/published-inventory.json', site));
         const base = config.base.replace(/\/$/, '');
         const resolved = '\0' + contentId;
         updateConfig({ vite: { plugins: [{
@@ -142,12 +174,23 @@ export function moduleAssets({ fixture = false } = {}) {
             server.middlewares.use((request, response, next) => {
               const pathname = request.url?.split('?')[0];
               if (!pathname?.startsWith(`${base}/modules/`)) return next();
-              const path = pathname.slice(base.length + 1);
-              const asset = Object.hasOwn(assets, path) && assets[path];
+              const rawPath = pathname.slice(base.length + 1);
+              const match = /^modules\/(gifs|images)\/([^/]+)$/.exec(rawPath);
+              if (!match) return next();
+              let decodedFile;
+              try {
+                decodedFile = decodeURIComponent(match[2]);
+              } catch {
+                return next();
+              }
+              if (/[/\\]/.test(decodedFile)) return next();
+              const canonicalPath = assetPath(match[1], decodedFile);
+              const asset = (Object.hasOwn(assets, canonicalPath) && assets[canonicalPath])
+                || (Object.hasOwn(keptAssets, canonicalPath) && keptAssets[canonicalPath]);
               if (!asset || !['GET', 'HEAD'].includes(request.method)) return next();
               response.setHeader('Content-Type', asset.type);
               if (request.method === 'HEAD') return response.end();
-              const stream = createReadStream(new URL(path, repository));
+              const stream = createReadStream(new URL(canonicalPath, repository));
               stream.on('error', next);
               stream.pipe(response);
             });
@@ -155,7 +198,8 @@ export function moduleAssets({ fixture = false } = {}) {
         }] } });
       },
       async 'astro:build:done'({ dir }) {
-        await Promise.all(Object.keys(assets).map(async (path) => {
+        const allPaths = new Set([...Object.keys(assets), ...Object.keys(keptAssets)]);
+        await Promise.all([...allPaths].map(async (path) => {
           const output = new URL(path, dir);
           await mkdir(new URL('.', output), { recursive: true });
           await copyFile(new URL(path, repository), output);
@@ -168,6 +212,7 @@ export function moduleAssets({ fixture = false } = {}) {
 if (import.meta.main) {
   const sourceAssets = await inventory(await validateManifest());
   const mdxAssets = await compiledInventory(true);
+  const kept = await keptPublishedAssets();
   await moduleCredits();
-  console.log(`Verified dimensions and exact filenames for ${Object.keys(sourceAssets).length} source assets and ${Object.keys(mdxAssets).length} MDX/fixture assets.`);
+  console.log(`Verified dimensions and exact filenames for ${Object.keys(sourceAssets).length} source assets, ${Object.keys(mdxAssets).length} MDX/fixture assets, and ${Object.keys(kept).length} owner-kept unembedded assets.`);
 }

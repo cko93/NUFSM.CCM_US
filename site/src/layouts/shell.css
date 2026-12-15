@@ -1,5 +1,11 @@
 html {
-  scroll-padding-block-start: 11rem;
+  scroll-padding-block-start: 13rem;
+}
+
+@media (min-width: 24rem) {
+  html {
+    scroll-padding-block-start: 11rem;
+  }
 }
 
 body {
