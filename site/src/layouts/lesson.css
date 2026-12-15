@@ -148,6 +148,17 @@ html[data-reduced-clips] .clip:not([data-clip-state]) img,
 
 .clip-controls .media-credit { margin: 0; }
 .clip-status:empty { margin: 0; }
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
 .media-credit, .clip-status { font-size: 0.875rem; }
 
 .lesson-button {

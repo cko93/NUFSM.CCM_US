@@ -19,7 +19,7 @@ const { url, width, height } = lessonMedia('gifs', file);
     <img src={url} {alt} {width} {height} loading="lazy" decoding="async" />
     <canvas {width} {height} role="img" aria-label={alt} hidden></canvas>
   </div>
-  <p class="clip-status" role="status" data-clip-status data-pilot-added="playback status" data-pagefind-ignore></p>
+  <p class="clip-status" data-clip-status data-pilot-added="playback status" data-pagefind-ignore></p>
   <div class="clip-controls">
     <button class="lesson-button" type="button" data-clip-toggle data-pilot-added="playback control" data-pagefind-ignore hidden>Pause</button>
     <CreditLink {credit} {alt} />

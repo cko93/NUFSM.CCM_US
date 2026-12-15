@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs';
 import { writeFile } from 'node:fs/promises';
 import { parse, parseFragment } from 'parse5';
 import { attr, elements, frontmatter, modules, normalize, readText, repository, site, textContent } from './pilot-source.mjs';
@@ -113,17 +114,37 @@ export async function checkCredits(dist) {
   if (JSON.stringify(prose(source)) !== JSON.stringify(prose(article))) {
     throw new Error('Credits prose, headings, or prose links differ from credits.qmd.');
   }
-  const builtPending = builtTables.flatMap(rowsIn).filter((row) => label(cells(row)[1]) === pendingLabel).length;
+  const builtRowsAll = builtTables.flatMap(rowsIn);
+  const builtPending = builtRowsAll.filter((row) => !attr(row, 'data-credit-status')
+    && label(cells(row)[1]) === pendingLabel).length;
   if (builtPending !== sourcePending) {
     throw new Error(`Contributor pending: built ${builtPending}, credits.qmd ${sourcePending}`);
   }
+  const unrecorded = builtRowsAll.filter((row) => attr(row, 'data-credit-status') === 'unrecorded');
+  for (const row of unrecorded) {
+    if (label(cells(row)[1]) !== pendingLabel) throw new Error(`Unrecorded credit row ${attr(row, 'id')} must read "${pendingLabel}".`);
+  }
+  const rowFiles = new Map();
+  for (const row of builtRowsAll) {
+    const files = attr(row, 'data-files');
+    if (files === undefined) continue;
+    rowFiles.set(attr(row, 'id'), files.split('|'));
+    for (const file of files.split('|')) {
+      if (!file || ![ 'modules/gifs/', 'modules/images/' ].some((dir) => existsSync(new URL(dir + file, repository)))) {
+        throw new Error(`Credit row ${attr(row, 'id')} lists ${file}, which is not in modules/gifs/ or modules/images/.`);
+      }
+    }
+  }
 
   let clipCount = 0;
+  let matchedCount = 0;
   const base = '/NUFSM.CCM_US/';
   for (const { stem } of modules) {
     const route = `modules/${stem}.html`;
     const lesson = parse(await readText(new URL(route, dist)));
-    for (const clip of [...elements(lesson)].filter((node) => attr(node, 'data-clip') !== undefined)) {
+    const mediaWithCredit = [...elements(lesson)].filter((node) => attr(node, 'class')?.split(/\s+/).includes('lesson-media')
+      && [...elements(node)].some((child) => attr(child, 'data-pilot-added') === 'media attribution'));
+    for (const clip of mediaWithCredit) {
       const credits = [...elements(clip)].filter((node) => attr(node, 'data-pilot-added') === 'media attribution');
       const creditLinks = credits.flatMap(links);
       const href = creditLinks[0]?.[1];
@@ -135,9 +156,14 @@ export async function checkCredits(dist) {
         throw new Error(`${route}: clip credit does not link to a Credits row: ${href}`);
       }
       clipCount++;
+      const image = [...elements(clip)].find(({ tagName }) => tagName === 'img');
+      const file = decodeURIComponent(attr(image, 'src').split('/').pop());
+      const id = row && attr(row, 'id');
+      if (!rowFiles.get(id)?.includes(file)) throw new Error(`${route}: ${file} links to credit row ${id}, which does not list it`);
+      matchedCount++;
     }
   }
-  console.log(`Credits: ${rowCount} QMD rows, ${builtPending} Contributor pending rows, ${clipCount} clip credit links, ${snapshot.ids.length} published IDs and ${snapshot.tocTargets.length} TOC targets verified.`);
+  console.log(`Credits: ${rowCount} QMD rows, ${builtPending} Contributor pending rows, ${clipCount} credited media links (${matchedCount} matched to their row's data-files), ${unrecorded.length} unrecorded rows, ${snapshot.ids.length} published IDs and ${snapshot.tocTargets.length} TOC targets verified.`);
 }
 
 if (import.meta.main) {

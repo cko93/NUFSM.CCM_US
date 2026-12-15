@@ -47,12 +47,13 @@ const next = modules[position + 1];
         <h1>{metadata.title}</h1>
         {metadata.subtitle && <p class="lesson-subtitle">{metadata.subtitle}</p>}
         <button class="lesson-button" type="button" data-pause-all data-pilot-added="playback control" data-pagefind-ignore hidden>Pause all clips</button>
+        <p class="visually-hidden" role="status" data-clip-announcer data-pilot-added="playback status" data-pagefind-ignore></p>
       </header>
       <Lesson />
     </article>
   </div>
   <div class="module-progress" data-pagefind-ignore>
-    <button class="lesson-button" type="button" data-module-complete aria-pressed="false" hidden>Mark complete</button>
+    <button class="lesson-button" type="button" data-module-complete hidden>Mark complete</button>
   </div>
   <nav class="lesson-navigation" aria-label="Module sequence" data-pagefind-ignore>
     {previous && (

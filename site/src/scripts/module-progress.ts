@@ -16,7 +16,6 @@ if (moduleId && article && toggle) {
     toggle.hidden = !available;
     const completed = progress?.completed.includes(moduleId) ?? false;
     toggle.textContent = completed ? 'Completed · Undo' : 'Mark complete';
-    toggle.setAttribute('aria-pressed', String(completed));
   };
 
   const readingSection = () => {
