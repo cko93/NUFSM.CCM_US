@@ -1,8 +1,8 @@
 ---
-import Shell from '../../layouts/Shell.astro';
+import ModulePlaceholder from '../../components/ModulePlaceholder.astro';
+import { moduleGroups } from '../../lib/modules';
+
+const { number, title } = moduleGroups[0].modules[0];
 ---
 
-<Shell title="Windows & Image Acquisition">
-  <h1>Module 01 · Windows &amp; Image Acquisition</h1>
-  <p>Module content will be added during the MDX pilot.</p>
-</Shell>
+<ModulePlaceholder number={number} title={title} />

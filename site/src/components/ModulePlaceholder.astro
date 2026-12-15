@@ -1,0 +1,37 @@
+---
+import Shell from '../layouts/Shell.astro';
+import { siteUrl } from '../lib/site-url';
+
+interface Props {
+  number: string;
+  title: string;
+}
+
+const { number, title } = Astro.props;
+---
+
+<Shell title={`Module ${number} · ${title}`}>
+  <nav aria-label="Breadcrumb" data-pagefind-ignore>
+    <ol role="list">
+      <li><a href={siteUrl('index.html')}>Curriculum</a></li>
+      <li aria-current="page">Module {number} of 9</li>
+    </ol>
+  </nav>
+  <h1 id={`module-${number}`}>{title}</h1>
+  <p>This module is in development.</p>
+</Shell>
+
+<style>
+  ol {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-2);
+    color: var(--color-text-secondary);
+    font-size: 0.9375rem;
+  }
+
+  li + li::before {
+    content: '/' / '';
+    margin-inline-end: var(--spacing-2);
+  }
+</style>

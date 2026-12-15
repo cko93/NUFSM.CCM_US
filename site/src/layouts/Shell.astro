@@ -2,15 +2,32 @@
 import '@astryxdesign/core/reset.css';
 import '@astryxdesign/core/astryx.css';
 import '@astryxdesign/theme-neutral/theme.css';
+import './figtree.css';
 import './shell.css';
-import { siteUrl } from '../lib/site-url';
+import NavLinks from '../components/NavLinks.astro';
+import { siteAssetUrl, siteUrl } from '../lib/site-url';
 
 interface Props {
   title?: string;
+  indexable?: boolean;
 }
 
-const { title } = Astro.props;
+const { title, indexable = true } = Astro.props;
 const siteTitle = 'Critical Care POCUS Curriculum';
+const path = Astro.url.pathname;
+const home = siteUrl('index.html');
+const onHome = path === home || path === siteAssetUrl('') || path === siteAssetUrl('').slice(0, -1);
+const onModule = path.startsWith(siteAssetUrl('modules/'));
+const search = siteUrl('search.html');
+const primaryLinks = [
+  { label: 'Curriculum', href: home, current: onHome, active: onModule },
+  { label: 'Case Logbook', href: siteAssetUrl('case-logbook.html') },
+  { label: 'Competency Registry', href: siteAssetUrl('competency-dashboard.html') },
+];
+const secondaryLinks = [
+  { label: 'About', href: siteUrl('about.html') },
+  { label: 'Credits', href: siteUrl('credits.html') },
+].map((link) => ({ ...link, current: path === link.href }));
 ---
 
 <!doctype html>
@@ -67,19 +84,50 @@ const siteTitle = 'Critical Care POCUS Curriculum';
     </script>
   </head>
   <body>
+    <a class="skip-link" href="#main-content">Skip to content</a>
     <header class="site-header">
-      <a href={siteUrl('index.html')}>{siteTitle}</a>
-      <label class="theme-picker">
-        Theme
-        <select data-theme-picker disabled>
-          <option value="system">System</option>
-          <option value="light">Light</option>
-          <option value="dark">Dark</option>
-        </select>
-      </label>
+      <div class="header-inner">
+        <a class="site-name" href={home}>{siteTitle}</a>
+        <nav class="desktop-nav" aria-label="Primary">
+          <NavLinks links={primaryLinks} />
+        </nav>
+        <div class="header-controls">
+          <details class="mobile-menu">
+            <summary>Menu</summary>
+            <nav aria-label="Primary"><NavLinks links={primaryLinks} /></nav>
+          </details>
+          <a class="search-link" href={search} aria-current={path === search ? 'page' : undefined}>Search</a>
+          <label class="theme-picker">
+            Theme
+            <select data-theme-picker disabled>
+              <option value="system">System</option>
+              <option value="light">Light</option>
+              <option value="dark">Dark</option>
+            </select>
+          </label>
+        </div>
+      </div>
     </header>
-    <main class="site-main">
+    <main
+      id="main-content"
+      class="site-main"
+      tabindex="-1"
+      data-pagefind-body={indexable ? '' : undefined}
+      data-pagefind-ignore={indexable ? undefined : 'all'}
+    >
       <slot />
     </main>
+    <footer class="site-footer">
+      <nav aria-label="Site information"><NavLinks links={secondaryLinks} /></nav>
+    </footer>
+    <script is:inline>
+      document.addEventListener('keydown', (event) => {
+        if (event.key !== 'Escape') return;
+        const menu = document.querySelector('details.mobile-menu[open]');
+        if (!menu) return;
+        menu.removeAttribute('open');
+        menu.querySelector('summary')?.focus();
+      });
+    </script>
   </body>
 </html>

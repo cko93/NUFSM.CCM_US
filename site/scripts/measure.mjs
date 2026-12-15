@@ -5,12 +5,14 @@ import { gzipSync } from 'node:zlib';
 import { parse as parseJavaScript } from 'acorn';
 import { parse as parseHtml } from 'parse5';
 import config from '../astro.config.mjs';
+import { moduleGroups } from '../src/lib/modules.ts';
 
 const dist = fileURLToPath(new URL('../dist/', import.meta.url));
 const origin = 'https://static.invalid';
 const base = `${config.base.replace(/\/$/, '')}/`;
 const cssCap = 60 * 1024;
 const activationCap = 160 * 1024;
+const searchEntry = `${base}pagefind/pagefind.js`;
 const assets = new Map();
 
 const gzipBytes = (source) => gzipSync(source).byteLength;
@@ -120,6 +122,9 @@ async function measureRoute(path) {
   assertBudget(`${route} CSS`, cssBytes, cssCap);
   if (file === 'index.html') assertBudget(`${route} initial JS`, initialBytes, 10 * 1024);
   if (file.startsWith('modules/')) assertBudget(`${route} initial JS`, initialBytes, 20 * 1024);
+  if (initial.has(new URL(searchEntry, origin).href)) {
+    throw new Error(`${route} loads Pagefind before search intent.`);
+  }
 
   const allDeferred = new Set();
   for (const island of islands) {
@@ -146,9 +151,17 @@ const routes = entries
   .map((entry) => join(entry.parentPath, entry.name))
   .sort();
 
-for (const route of ['index.html', 'modules/01-windows.html', 'risk-gate.html']) {
+const requiredRoutes = [
+  'index.html', 'about.html', 'credits.html', 'search.html', 'risk-gate.html',
+  ...moduleGroups.flatMap(({ modules }) => modules.map(({ stem }) => `modules/${stem}.html`)),
+];
+for (const route of requiredRoutes) {
   if (!routes.includes(join(dist, route))) throw new Error(`Missing physical dist/${route}. Run npm run build first.`);
 }
 
-console.log('Gzip KiB from dist/ (initial assets and cold island activation, including shared imports)');
+console.log('Gzip KiB from dist/ (initial assets, cold island activation, and search on intent)');
 for (const path of routes) await measureRoute(path);
+
+const search = new Set();
+await addAsset(searchEntry, origin, 'module', search);
+console.log(`Pagefind: ${kib(assetBytes(search))} KiB search JS on intent (excluding WASM and index data)`);

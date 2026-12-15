@@ -1,0 +1,15 @@
+---
+import type { GetStaticPaths, InferGetStaticPropsType } from 'astro';
+import ModulePlaceholder from '../../components/ModulePlaceholder.astro';
+import { moduleGroups } from '../../lib/modules';
+
+export const getStaticPaths = (() => moduleGroups
+  .flatMap((group) => group.modules)
+  .filter(({ stem }) => stem !== '01-windows')
+  .map(({ stem, number, title }) => ({ params: { stem }, props: { number, title } }))) satisfies GetStaticPaths;
+
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+const { number, title } = Astro.props;
+---
+
+<ModulePlaceholder number={number} title={title} />
