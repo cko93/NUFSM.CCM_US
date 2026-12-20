@@ -180,7 +180,7 @@ Source: a post-surgical loop with a small effusion and mildly weak LV — hard t
 | M08 Case 3 (catheter-associated DVT) | Generic partially-compressible CFV clip | Explicitly-labeled catheter-associated DVT |
 
 - ~~Scan logbook for fellows~~ done — `case-logbook.html` + `competency-dashboard.html` (served unchanged from `site/public/` until their phase-2 rebuilds) are backed by the Cloudflare Worker's `/api` (D1 database `pocus-logbook`). Fellows sign in with PD-issued access codes (generated in the registry roster); faculty signs in with the `FACULTY_CODE` worker secret. Proctored counts flow live from logbook to registry. One-time deployment steps are in `cloudflare-worker/worker.js` header; `mock-api.py` mocks the API locally for testing. Fellow data lives only in D1 — never commit it here, and keep real fellow or patient data out of test fixtures and artifacts.
-- ~~Decide hosting platform~~ done — GitHub Pages at https://cko93.github.io/NUFSM.CCM_US/, built and published by GitHub Actions since the 2026-12-15 cutover (originally deployed from `docs/` 2026-06-12). The Worker's `ALLOWED_ORIGIN` must match the Pages origin (`https://cko93.github.io`).
+- ~~Decide hosting platform~~ done — GitHub Pages at https://cko93.github.io/NUFSM.CCM_US/, built and published by GitHub Actions since the 2026-12-15 cutover (originally deployed from `docs/` 2026-06-12). The Worker's `ALLOWED_ORIGIN` (a Cloudflare dashboard variable, exact string match) is `https://cko93.github.io` since 2026-12-20; it must stay equal to the Pages origin.
 
 ---
 
