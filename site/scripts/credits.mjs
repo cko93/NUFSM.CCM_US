@@ -1,7 +1,6 @@
 import { existsSync } from 'node:fs';
-import { writeFile } from 'node:fs/promises';
 import { parse, parseFragment } from 'parse5';
-import { attr, elements, frontmatter, modules, normalize, readText, repository, site, textContent } from './pilot-source.mjs';
+import { attr, elements, modules, normalize, readText, repository, site, textContent } from './pilot-source.mjs';
 
 export const creditsMdx = new URL('src/content/credits.mdx', site);
 const anchorFile = new URL('src/content/anchors/credits.json', site);
@@ -32,34 +31,17 @@ export async function moduleCredits() {
   return credits;
 }
 
-async function publishedAnchors() {
-  const published = [...elements(parse(await readText(new URL('docs/credits.html', repository))))];
-  const toc = published.find((node) => attr(node, 'id') === 'TOC');
-  const ids = published.map((node) => attr(node, 'id')).filter(Boolean);
-  if (!toc || ids.length !== new Set(ids).size) throw new Error('Invalid published Credits anchors.');
-  const tocTargets = [...elements(toc)].filter((node) => attr(node, 'data-scroll-target'))
-    .map((node) => {
-      const target = attr(node, 'data-scroll-target').slice(1);
-      if (attr(node, 'href') !== `#${target}` || !ids.includes(target)) throw new Error(`Invalid Credits TOC target ${target}`);
-      return { id: attr(node, 'id'), target, text: label(node) };
-    });
-  return { ids, tocTargets };
-}
-
 const tablesIn = (root) => [...elements(root)].filter(({ tagName }) => tagName === 'table');
 const rowsIn = (table) => [...elements(table)].filter(({ tagName }) => tagName === 'tr').slice(1);
-const content = (node) => [label(node), links(node)];
 
+// src/content/anchors/credits.json records the Credits IDs and TOC targets published by the Quarto
+// site (captured before cutover). They stay a bookmark contract and are no longer regenerated.
 export async function checkCredits(dist) {
-  const [qmd, html, snapshot, { markdownToHtml }] = await Promise.all([
-    readText(new URL('credits.qmd', repository)),
+  const [html, snapshot, sourceCredits] = await Promise.all([
     readText(new URL('credits.html', dist)),
     readText(anchorFile).then(JSON.parse),
-    import('satteri'),
+    moduleCredits(),
   ]);
-  if (JSON.stringify(snapshot) !== JSON.stringify(await publishedAnchors())) {
-    throw new Error('The Credits anchor snapshot differs from docs/credits.html.');
-  }
   const nodes = [...elements(parse(html))];
   const ids = new Map();
   for (const node of nodes) {
@@ -74,51 +56,31 @@ export async function checkCredits(dist) {
   for (const { id, target } of snapshot.tocTargets) {
     if (attr(ids.get(id), 'href') !== `#${encodeURIComponent(target)}`) throw new Error(`Incorrect Credits TOC link: ${id}`);
   }
-  const source = parseFragment(markdownToHtml(
-    frontmatter(qmd).body.replace(/^:::(?: \{\.callout-note\})?$/gm, ''),
-    { features: { gfm: true, smartPunctuation: false } },
-  ).html);
   const article = ids.get('quarto-document-content');
-  const sourceTables = tablesIn(source);
+  if (!article) throw new Error('credits.html: missing the Credits article.');
   const builtTables = tablesIn(article);
-  if (sourceTables.length !== builtTables.length) throw new Error('The number of Credits tables differs from credits.qmd.');
-  let rowCount = 0;
-  let sourcePending = 0;
-  for (const [index, table] of sourceTables.entries()) {
-    const built = builtTables[index];
-    const sourceRows = rowsIn(table);
-    const builtRows = rowsIn(built).filter((row) => !attr(row, 'data-credit-status'));
-    const isMedia = attr(built, 'data-credit-table') === 'media';
-    if (sourceRows.length !== builtRows.length) throw new Error(`Credits table ${index + 1} has the wrong row count.`);
-    for (const [rowIndex, row] of sourceRows.entries()) {
-      const expected = cells(row).map(content);
-      if (isMedia && expected[1][0] === '*') {
-        sourcePending++;
-        expected[1][0] = pendingLabel;
-      }
-      const actual = builtRows[rowIndex];
-      if (JSON.stringify(cells(actual).slice(0, expected.length).map(content)) !== JSON.stringify(expected)
-          || (isMedia && (!attr(actual, 'id') || cells(actual).length !== expected.length + 1))) {
-        throw new Error(`Credits row differs from credits.qmd: ${expected[0][0]}`);
-      }
-      rowCount++;
+  if (!builtTables.some((table) => attr(table, 'data-credit-table') === 'media')) throw new Error('credits.html: no media credit tables.');
+  const builtCreditRows = builtTables.flatMap(rowsIn).filter((row) => attr(row, 'id'));
+  const sourceIds = Object.keys(sourceCredits);
+  if (JSON.stringify(builtCreditRows.map((row) => attr(row, 'id'))) !== JSON.stringify(sourceIds)) {
+    throw new Error('credits.html credit rows differ from the rows authored in credits.mdx.');
+  }
+  for (const row of builtCreditRows) {
+    const [title, contributor] = cells(row).map(label);
+    const source = sourceCredits[attr(row, 'id')];
+    if (title !== source.title || contributor !== source.contributor) {
+      throw new Error(`Credits row ${attr(row, 'id')} renders differently from credits.mdx.`);
     }
   }
-  const prose = (root) => [...elements(root)].filter(({ tagName }) => ['h2', 'h3', 'p', 'hr'].includes(tagName))
-    .filter((node) => {
-      for (let parent = node.parentNode; parent; parent = parent.parentNode) {
-        if (parent.tagName === 'nav' || parent.tagName === 'table') return false;
-      }
-      return attr(node, 'data-pilot-added') !== 'callout label';
-    }).map((node) => [node.tagName, ...content(node)]);
-  if (JSON.stringify(prose(source)) !== JSON.stringify(prose(article))) {
-    throw new Error('Credits prose, headings, or prose links differ from credits.qmd.');
-  }
+  const rowCount = builtTables.filter((table) => attr(table, 'data-credit-table') === 'media')
+    .flatMap(rowsIn).filter((row) => !attr(row, 'data-credit-status')).length;
+  const sourcePending = Object.values(sourceCredits).filter(({ contributor }) => contributor === pendingLabel).length
+    - builtCreditRows.filter((row) => attr(row, 'data-credit-status') === 'unrecorded').length;
   const builtRowsAll = builtTables.flatMap(rowsIn);
   const builtPending = builtRowsAll.filter((row) => !attr(row, 'data-credit-status')
     && label(cells(row)[1]) === pendingLabel).length;
   if (builtPending !== sourcePending) {
-    throw new Error(`Contributor pending: built ${builtPending}, credits.qmd ${sourcePending}`);
+    throw new Error(`Contributor pending: built ${builtPending}, credits.mdx ${sourcePending}`);
   }
   const unrecorded = builtRowsAll.filter((row) => attr(row, 'data-credit-status') === 'unrecorded');
   for (const row of unrecorded) {
@@ -163,13 +125,7 @@ export async function checkCredits(dist) {
       matchedCount++;
     }
   }
-  console.log(`Credits: ${rowCount} QMD rows, ${builtPending} Contributor pending rows, ${clipCount} credited media links (${matchedCount} matched to their row's data-files), ${unrecorded.length} unrecorded rows, ${snapshot.ids.length} published IDs and ${snapshot.tocTargets.length} TOC targets verified.`);
+  console.log(`Credits: ${sourceIds.length} credit rows match credits.mdx (${rowCount} recorded media rows), ${builtPending} Contributor pending rows, ${clipCount} credited media links (${matchedCount} matched to their row's data-files), ${unrecorded.length} unrecorded rows, ${snapshot.ids.length} published IDs and ${snapshot.tocTargets.length} TOC targets verified.`);
 }
 
-if (import.meta.main) {
-  if (process.argv.includes('--snapshot')) {
-    await writeFile(anchorFile, JSON.stringify(await publishedAnchors(), null, 2) + '\n');
-  } else {
-    await checkCredits(new URL('dist/', site));
-  }
-}
+if (import.meta.main) await checkCredits(new URL('dist/', site));

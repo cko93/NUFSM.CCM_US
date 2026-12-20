@@ -1,15 +1,13 @@
 import { mkdir, readdir, stat, writeFile } from 'node:fs/promises';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { parse, parseFragment } from 'parse5';
-import { markdownToHtml } from 'satteri';
-import { countModules } from './module-counts.mjs';
-import { publishedModule, snapshotAnchors } from './pilot-anchors.mjs';
+import { parse } from 'parse5';
+import { checkCounts, countModules, total } from './module-counts.mjs';
 import { moduleCredits } from './credits.mjs';
 import reviewLinks from '../src/content/review-links.json' with { type: 'json' };
 import {
-  anchorFile, assetPath, attr, convertedModules, elements, frontmatter, hasAttr, normalize, normalizeQuotes, qmdMedia, qmdQuiz,
-  modules as manifest, readText, repository, site, textContent,
+  anchorFile, assetPath, attr, convertedModules, elements, frontmatter, hasAttr, mdxMedia, normalize, normalizeQuotes,
+  modules as manifest, readText, site, textContent,
 } from './pilot-source.mjs';
 
 const base = '/NUFSM.CCM_US/';
@@ -44,40 +42,6 @@ export function textBlocks(root, imageMarker, approvedLinks = new Set()) {
   }
   visit(root);
   return parts.join('').split('\n\0').map(normalize).filter(Boolean);
-}
-
-const escaped = (value) => value.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;');
-
-export async function sourceHtml(markdown) {
-  const body = markdown
-    .replace(/^:{3,}(?:[ \t]+\{(?:\.callout-(?:tip|note|caution|warning)(?: collapse="true")?|\.table-responsive tabindex="0" role="region" aria-label="Comparison table")\})?[ \t]*$/gm, '')
-    .replace(/^(\*\*How does this change management\?\*\*)\n(?!\n)/gm, '$1\n\n')
-    .replace(/^!\[([^\]\n]*)\]\((images\/[^)\n]+)\)\{fig-align="center" width="\d+"\}$/gm,
-      (_, caption, file) => `<figure><img src="${escaped(file)}" alt="${escaped(caption)}">${caption ? `<figcaption>${escaped(caption)}</figcaption>` : ''}</figure>`);
-  const { html } = markdownToHtml(body, { features: { gfm: true, smartPunctuation: false, rawHtml: true } });
-  return parseFragment(html);
-}
-
-function differences(before, after) {
-  const common = Array.from({ length: before.length + 1 }, () => new Uint32Array(after.length + 1));
-  for (let i = before.length - 1; i >= 0; i--) {
-    for (let j = after.length - 1; j >= 0; j--) {
-      common[i][j] = before[i] === after[j]
-        ? common[i + 1][j + 1] + 1 : Math.max(common[i + 1][j], common[i][j + 1]);
-    }
-  }
-  const changes = [];
-  for (let i = 0, j = 0; i < before.length || j < after.length;) {
-    if (i < before.length && j < after.length && before[i] === after[j]) {
-      i++;
-      j++;
-    } else if (j < after.length && (i === before.length || common[i][j + 1] > common[i + 1][j])) {
-      changes.push(`+ [${j + 1}] ${after[j++]}`);
-    } else {
-      changes.push(`- [${i + 1}] ${before[i++]}`);
-    }
-  }
-  return changes;
 }
 
 function links(root, approvedLinks = new Set()) {
@@ -187,46 +151,33 @@ async function identityViolations(root, exemptRelative = new Set()) {
   return matches;
 }
 
-async function reviewModuleBuild(dist, number, stem, { htmlByPath, creditIds, creditData, assets, counts, branding, generated }) {
+async function reviewModuleBuild(dist, number, stem, mdx, { htmlByPath, creditIds, creditData, assets, counts, branding, generated }) {
   const lessonUrl = new URL(`${base}modules/${stem}.html`, origin);
-  const resolveLink = (href) => new URL(href.replace(/\.qmd(?=[#?]|$)/, '.html'), lessonUrl).href;
   const orderedMedia = (src) => `[Image] ${mediaName(src, lessonUrl)}`;
+  const label = `src/content/modules/${stem}.mdx`;
   const errors = [];
-  const [source, published, anchors] = await Promise.all([
-    readText(new URL(`modules/${stem}.qmd`, repository)),
-    publishedModule(stem),
-    readText(anchorFile(stem)).then(JSON.parse),
-  ]);
+  const anchors = JSON.parse(await readText(anchorFile(stem)));
   const nodes = htmlByPath.get(lessonUrl.pathname);
   const article = nodes.find((node) => hasAttr(node, 'data-pilot-text'));
-  const publishedArticle = [...elements(published)].find((node) => attr(node, 'id') === 'quarto-document-content');
-  if (!article || !publishedArticle) throw new Error(`Could not locate the ${stem} teaching article in both rendered pages.`);
+  if (!article) throw new Error(`Could not locate the ${stem} teaching article in the built page.`);
   checkIds(nodes, anchors, errors);
   checkSequence(nodes, stem, errors);
   const { approved, reviewed } = checkReviewLinks(article, stem, htmlByPath, errors);
-  if (JSON.stringify(anchors) !== JSON.stringify(await snapshotAnchors(stem, published))) {
-    errors.push('The checked-in snapshot differs from the published lesson. Review and refresh the baseline.');
-  }
 
-  const { fields, body } = frontmatter(source);
-  const parsedSource = await sourceHtml(body);
-  const metadata = [fields.title, fields.subtitle].filter(Boolean);
-  const expectedText = [...metadata, ...textBlocks(parsedSource)];
+  // Title and subtitle come from the MDX frontmatter and must render as the page heading.
+  const { fields } = frontmatter(mdx);
   const mdxText = textBlocks(article, undefined, approved);
-  const oldText = textBlocks(publishedArticle);
-  const textDiff = differences(expectedText, mdxText);
-  if (textDiff.length) errors.push('QMD and rendered MDX text differ.');
-  const orderDiff = differences([...metadata, ...textBlocks(parsedSource, orderedMedia)], textBlocks(article, orderedMedia, approved));
-  if (orderDiff.length) errors.push('QMD and rendered MDX interleaving of text and media differs.');
+  if (mdxText[0] !== normalize(fields.title) || mdxText[1] !== normalize(fields.subtitle)) {
+    errors.push('The rendered lesson does not start with the MDX title and subtitle.');
+  }
+  if (mdxText.length < 10) errors.push('The rendered lesson has almost no teaching text.');
 
-  const expectedLinks = links(parsedSource).map(resolveLink);
   const mdxLinks = links(article, approved).map((href) => new URL(href, lessonUrl).href);
-  const oldLinks = anchors.links.map(resolveLink);
-  const linkDiff = differences(expectedLinks, mdxLinks);
-  if (linkDiff.length) errors.push('QMD and rendered MDX authored links differ.');
   for (const href of mdxLinks) {
     const target = new URL(href);
-    if (target.origin !== origin || !target.pathname.startsWith(`${base}modules/`)) continue;
+    if (target.origin !== origin) continue;
+    if (/\.qmd$/i.test(target.pathname)) errors.push(`Link to a retired QMD source: ${target.pathname}`);
+    if (!target.pathname.startsWith(`${base}modules/`)) continue;
     const targetNodes = htmlByPath.get(target.pathname);
     if (!(await stat(new URL(target.pathname.slice(base.length), dist)).catch(() => undefined))?.isFile()
         || (target.hash && targetNodes && !targetNodes.some((node) => attr(node, 'id') === decodeURIComponent(target.hash.slice(1))))) {
@@ -234,16 +185,13 @@ async function reviewModuleBuild(dist, number, stem, { htmlByPath, creditIds, cr
     }
   }
 
-  const expectedAssets = qmdMedia(source);
-  const sourceImages = mediaNodes(parsedSource);
+  // Every authored Clip/Figure renders in source order, with real dimensions, lazy loading and its alt text.
+  const expectedAssets = mdxMedia(mdx, label);
   const renderedImages = mediaNodes(article);
-  const mdxPaths = renderedImages.map((node) => mediaName(attr(node, 'src'), lessonUrl));
-  const expectedPaths = expectedAssets.map(({ directory, file }) => `modules/${directory}/${file}`);
-  const mediaDiff = differences(expectedPaths, mdxPaths);
-  if (mediaDiff.length) errors.push('QMD and rendered MDX media paths or sequence differ.');
-  const oldPaths = mediaNodes(publishedArticle).map((node) => mediaName(attr(node, 'src'), lessonUrl));
-
-  for (const [index, { directory, file }] of expectedAssets.entries()) {
+  if (renderedImages.length !== expectedAssets.length) {
+    errors.push(`Rendered ${renderedImages.length} images but the MDX authors ${expectedAssets.length}.`);
+  }
+  for (const [index, { directory, file, alt }] of expectedAssets.entries()) {
     const path = assetPath(directory, file);
     const element = renderedImages[index];
     const asset = assets[path];
@@ -251,19 +199,18 @@ async function reviewModuleBuild(dist, number, stem, { htmlByPath, creditIds, cr
         || attr(element, 'width') !== String(asset.width) || attr(element, 'height') !== String(asset.height)
         || attr(element, 'loading') !== 'lazy' || attr(element, 'decoding') !== 'async' || !attr(element, 'alt')?.trim()
         || !(await stat(new URL(path, dist)).catch(() => undefined))?.isFile()) {
-      errors.push(`Invalid or missing rendered asset: ${path}`);
+      errors.push(`Invalid, missing or out-of-order rendered asset: ${path}`);
     }
-    const sourceAlt = sourceImages[index] && attr(sourceImages[index], 'alt');
-    if (sourceAlt && normalize(sourceAlt) !== normalize(attr(element ?? {}, 'alt') ?? '')) {
-      errors.push(`Authored alt text differs: ${path}`);
+    if (element && normalize(alt) !== normalize(attr(element, 'alt') ?? '')) {
+      errors.push(`Rendered alt text differs from the MDX: ${path}`);
     }
   }
 
   const clips = nodes.filter((node) => hasAttr(node, 'data-clip'));
   const quizzes = nodes.filter((node) => hasAttr(node, 'data-quiz-item'));
   const numbers = counts.find((row) => row.stem === stem);
-  if (numbers.media !== numbers.mdxMedia || clips.length !== expectedAssets.filter(({ file }) => /\.gif$/i.test(file)).length
-      || numbers.quiz !== numbers.mdxQuiz || quizzes.length !== numbers.quiz) errors.push('Media or quiz counts differ.');
+  if (clips.length !== expectedAssets.filter(({ file }) => /\.gif$/i.test(file)).length
+      || quizzes.length !== numbers.quiz) errors.push('Rendered clip or quiz counts differ from the MDX.');
   const pending = new Set();
   for (const figure of [...elements(article)].filter((node) => (attr(node, 'class') ?? '').split(/\s+/).includes('lesson-media'))) {
     const children = [...elements(figure)];
@@ -284,17 +231,14 @@ async function reviewModuleBuild(dist, number, stem, { htmlByPath, creditIds, cr
     }
   }
 
-  const quizDiff = [];
-  const pairs = qmdQuiz(source, `modules/${stem}.qmd`);
+  // Quiz items render in MDX order with their own closed answer disclosure.
   for (const [index, item] of quizzes.entries()) {
     const children = [...elements(item)];
-    const pair = pairs[index];
-    if (!pair) continue;
-    const id = `m${number}-q${pair.number}`;
+    const id = numbers.quizIds[index];
     const disclosure = children.find(({ tagName }) => tagName === 'details');
-    if (attr(item, 'id') !== id || !disclosure || hasAttr(disclosure, 'open')
-        || attr(disclosure, 'id') !== anchors.quiz[index]) {
-      errors.push(`Incorrect quiz ID or disclosure for ${id}.`);
+    if (!new RegExp(`^m${number}-q\\d+$`).test(id ?? '') || attr(item, 'id') !== id || !disclosure || hasAttr(disclosure, 'open')
+        || (hasAttr(disclosure, 'id') && !anchors.quiz.includes(attr(disclosure, 'id')))) {
+      errors.push(`Incorrect quiz ID or disclosure for ${attr(item, 'id') ?? `item ${index + 1}`}.`);
     }
     for (const role of ['question', 'answer']) {
       const attrName = `data-quiz-${role}`;
@@ -303,13 +247,8 @@ async function reviewModuleBuild(dist, number, stem, { htmlByPath, creditIds, cr
           || (role === 'answer' && !hasAttr(parts[0], 'data-pagefind-ignore'))) {
         errors.push(`Invalid quiz content: ${attr(item, 'id')} ${attrName}`);
       }
-      const before = textBlocks(await sourceHtml(pair[role]));
-      const after = parts[0] ? textBlocks(parts[0]) : [];
-      const changes = differences(before, after);
-      if (changes.length) quizDiff.push(`  ${id} ${role}`, ...changes);
     }
   }
-  if (quizDiff.length) errors.push('QMD and rendered MDX quiz pairs differ.');
   const cases = nodes.filter((node) => hasAttr(node, 'data-case'));
   const expectedCases = anchors.headings.filter(({ depth, text }) => depth === 3 && /^Case \d+: /.test(text));
   if (cases.length !== expectedCases.length || expectedCases.some(({ id }, index) =>
@@ -319,39 +258,24 @@ async function reviewModuleBuild(dist, number, stem, { htmlByPath, creditIds, cr
   if (clips.length && !nodes.some((node) => hasAttr(node, 'data-pause-all'))) errors.push('Missing page-level Pause all clips control.');
   if (branding.length) errors.push(`Disallowed institutional name in ${branding.join(', ')}`);
 
-  // Quarto joins the management label and the first paragraph. The MDX
-  // disclosure gives that label its own block.
-  const publishedBaseline = expectedText.join('\n').replace(/^How does this change management\?\n/gm,
-    'How does this change management? ').split('\n');
-  const section = (title, lines) => [`## ${title}`, '', lines.length ? `\`\`\`diff\n${lines.join('\n')}\n\`\`\`` : 'No differences.', ''].join('\n');
+  const readingOrder = textBlocks(article, orderedMedia, approved);
   await writeFile(new URL(`m${number}-review.md`, generated), [
-    `# M${number} conversion review`, '',
-    `QMD ${expectedText.length} blocks, Astro ${mdxText.length} blocks, published Quarto ${oldText.length} blocks.`, '',
-    'The prose comparison omits generated playback controls, credit links, disclosure labels, navigation and callout labels. Management prompts retain their wording as disclosure summaries. Published text drift ignores curly and straight quote differences.', '',
-    `${anchors.headings.length} lesson headings, ${anchors.quiz.length} quiz IDs, ${anchors.tocIds.length} TOC IDs and ${anchors.extraIds.length} other lesson IDs checked.`, '',
+    `# M${number} lesson review`, '',
+    `${mdxText.length} text blocks, ${expectedAssets.length} media references (${clips.length} clips), ${numbers.quiz} quiz items.`, '',
+    `${anchors.headings.length} legacy headings, ${anchors.quiz.length} quiz IDs, ${anchors.tocIds.length} TOC IDs and ${anchors.extraIds.length} other lesson IDs checked.`, '',
     `Pending credits on this page: ${pending.size ? [...pending].join('; ') : 'none'}.`, '',
     '## Separately reviewed links', '', ...(reviewed.length ? reviewed : ['None.']), '',
-    section('QMD → rendered MDX text', textDiff),
-    section('QMD → rendered MDX links', linkDiff),
-    section('QMD → rendered MDX media', mediaDiff),
-    section('QMD → rendered MDX reading order (including media)', orderDiff),
-    section('QMD → rendered MDX quiz pairs', quizDiff),
-    section('Published Quarto → QMD text drift', differences(oldText.map(normalizeQuotes), publishedBaseline.map(normalizeQuotes))),
-    section('Published Quarto → QMD link drift', differences(oldLinks, expectedLinks)),
-    section('Published Quarto → QMD media drift', differences(oldPaths, expectedPaths)),
-    section('Validation errors', errors),
+    '## Validation errors', '', ...(errors.length ? errors.map((error) => `- ${error}`) : ['None.']), '',
+    `The rendered reading order (text and media) is in m${number}-mdx-text.txt. Diff it against a previous build to review a content change.`, '',
   ].join('\n'));
-  await Promise.all([
-    writeFile(new URL(`m${number}-qmd-text.txt`, generated), expectedText.join('\n') + '\n'),
-    writeFile(new URL(`m${number}-mdx-text.txt`, generated), mdxText.join('\n') + '\n'),
-  ]);
+  await writeFile(new URL(`m${number}-mdx-text.txt`, generated), readingOrder.join('\n') + '\n');
   return errors;
 }
 
 export async function reviewModuleBuilds(dist, selected) {
   const modules = await convertedModules();
   const targets = selected ? modules.filter(({ stem }) => stem === selected) : modules;
-  if (!targets.length) throw new Error(`No converted module: ${selected}`);
+  if (!targets.length) throw new Error(`No module: ${selected}`);
   const generated = new URL('.astro/pilot/', site);
   await mkdir(generated, { recursive: true });
   const [creditIds, creditData, assets, counts, branding] = await Promise.all([
@@ -360,7 +284,7 @@ export async function reviewModuleBuilds(dist, selected) {
     )),
     moduleCredits(),
     readText(new URL('assets.json', generated)).then(JSON.parse),
-    countModules(),
+    countModules().then(checkCounts),
     Promise.all([
       identityViolations(new URL('src/', site)),
       // Phase-1 unchanged legacy apps retain their original CSS comments until their phase-2 rebuild.
@@ -375,29 +299,29 @@ export async function reviewModuleBuilds(dist, selected) {
     });
     return [base + path, [...elements(parse(html))]];
   })));
-  const summary = ['# Module conversion review', '',
-    '| Module | QMD media/quiz | MDX media/quiz | Result |', '| --- | ---: | ---: | --- |'];
+  const summary = ['# Module lesson review', '',
+    '| Module | Media/quiz | Result |', '| --- | ---: | --- |'];
   const failures = [];
-  for (const { number, stem } of targets) {
+  for (const { number, stem, mdx } of targets) {
     const report = `m${number}-review.md`;
-    const errors = await reviewModuleBuild(dist, number, stem, { htmlByPath, creditIds, creditData, assets, counts, branding, generated })
+    const errors = await reviewModuleBuild(dist, number, stem, mdx, { htmlByPath, creditIds, creditData, assets, counts, branding, generated })
       .catch(async (error) => {
-        await writeFile(new URL(report, generated), `# M${number} conversion review\n\nReview failed: ${error.message}\n`);
+        await writeFile(new URL(report, generated), `# M${number} lesson review\n\nReview failed: ${error.message}\n`);
         return [error.message];
       });
     const row = counts.find((item) => item.stem === stem);
-    summary.push(`| M${number} | ${row.media}/${row.quiz} | ${row.mdxMedia}/${row.mdxQuiz} | [${errors.length ? 'Failed' : 'Passed'}](${report}) |`);
+    summary.push(`| M${number} | ${row.media}/${row.quiz} | [${errors.length ? 'Failed' : 'Passed'}](${report}) |`);
     if (errors.length) failures.push(`M${number}: ${errors.join(' ')}`);
   }
   const summaryFile = new URL(selected ? `m${targets[0].number}-summary.md` : 'module-review-summary.md', generated);
   await writeFile(summaryFile, summary.join('\n') + '\n');
   if (failures.length) throw new Error(`${failures.join('\n')}\nSee ${summaryFile.pathname}`);
-  console.log(`Text, links, media, reading order, quiz pairs and legacy anchors match for ${targets.length} module(s). See ${summaryFile.pathname}`);
+  console.log(`Legacy anchors, links, media, credits, quiz items and counts verified for ${targets.length} module(s). See ${summaryFile.pathname}`);
 }
 
 export async function checkQuizFeedbackMounts(dist) {
   const files = await readdir(dist, { recursive: true, withFileTypes: true });
-  let total = 0;
+  let count = 0;
   for (const file of files) {
     if (!file.isFile() || !file.name.endsWith('.html')) continue;
     const path = join(file.parentPath, file.name);
@@ -424,10 +348,11 @@ export async function checkQuizFeedbackMounts(dist) {
         throw new Error(`${path}: expected one feedback mount for ${attr(item, 'id')}.`);
       }
     }
-    total += items.length;
+    count += items.length;
   }
-  if (total !== 49) throw new Error(`Expected 49 quiz items with feedback mounts, found ${total}.`);
-  console.log(`${total} quiz feedback mounts match their QuizItem IDs.`);
+  const expected = total(await countModules().then(checkCounts), 'quiz');
+  if (count !== expected) throw new Error(`Expected ${expected} quiz items with feedback mounts, found ${count}.`);
+  console.log(`${count} quiz feedback mounts match their QuizItem IDs.`);
 }
 
 if (import.meta.main) await reviewModuleBuilds(new URL('dist/', site), process.argv[2]);

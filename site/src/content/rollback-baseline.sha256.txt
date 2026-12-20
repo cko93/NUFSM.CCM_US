@@ -1,0 +1,138 @@
+e06e479b47c17c38020c697bd3561a278ea9b9b5ecfb132bffc6458c28ba93ba  about.html
+ec6ea7db50da7d59787328d4eceabcb44ee0dba429d92b1593963084d5b328f2  case-logbook.html
+06fc40c903abc31f98a7d95964694028644582dbde738cf8c2405271ba5d2741  competency-dashboard.html
+6003c3bce2af4ba8a9bb83c0c9e57344e3debe0928966fd1212551986bac873f  credits.html
+d3f14645920c3225ac290a7e3fc96c67ad4be4b0e23bf67111d27e5a4628823d  index.html
+dd1c871feccda99bf3aa6719041f4951b5f3c6fba07ece70f4ecdc18a34d4b49  modules/01-windows.html
+1c56e0112fb9dce5190c913c075212bf6752eabf03fab06f9e67f487ab35cdf5  modules/02-lv.html
+47d80a6534b70797c57ba5ee3fe9a5a52ec8446c6ec1e148478e31c3aa66f716  modules/03-rv.html
+28982ee1f9d152fccbe866e71dedcdd794296e0a109cea6982933fb5f1991416  modules/04-pericardium.html
+ef22ae408b7ee9ba3c219268d299f45cf1bd8e46f02a231b74522aa73227686d  modules/05-ivc.html
+a5dbef7774711d64b8a86f199ff35d92357de2589743d95d06f7f4aca8d95bf3  modules/06-integration.html
+ae3bc33123754db162e2ace482db4e1002998447d2e44d24c5d3fa508f280c9b  modules/08-lung.html
+46edbbcbbc4e4cd0d2e991a3b2dac2821911907c1f2cb29aeccb26d1096bbd08  modules/09-abdominal.html
+25bf8309f2dff0ec8fb7a9f2763f5fc25492c0b1c855fd19de6269e00be349d0  modules/10-dvt.html
+f7b34320b91b31a3e383c29846b700ec9fb4c81a728a74cef1af1ffe842772e7  modules/gifs/A - Lines - Normal Lung.gif
+0daad8d1748bf941fbdf5fce3addcfc79084ce4044dbf4e0d595c665eb5ff388  modules/gifs/A4C - Case 2 Submassive PE — how sick is this RV.gif
+456f18da47859b9ebc7e1fa122d29ca96080e6b2d6a31d00354b18affb094f59  modules/gifs/A4C - M3 Case 1 Massive PE — McConnell sign and clot in transit.gif
+3a1ff6700d4fdd4f889f07aa4db9ab933a3f7fde5c598b0c7156661965b314cd  modules/gifs/A4C - M3 Case 4 RV infarct — free wall hypokinesis.gif
+53b5ea33d12ebb85738258c85115a342c693c1506be58a45201bf9812ffcaf85  modules/gifs/A4C McConnell sign RV infarct.gif
+1efaea9340144d435d566e9676d18dcfeea71492afa3ba56c8e333455f78c516  modules/gifs/Abnormal EPSS M-mode.png
+fb5ebbaa7b6619680b878cad33ae9879993c821d2969e0be138f2faa26e9dc50  modules/gifs/B-Lines - Pulmonary Edema.gif
+0c1d71d1e490bba5d9773c47b7d180cb6a7edeee3fc2be8534c4324a16c5b143  modules/gifs/Biventricular Failure (apical 4 chamber).gif
+388adf71b6a31e7ceb857265c3cde963bb721282fbc1377873aab9a909b9f4d9  modules/gifs/Cardiac Tamponade (Parasternal Short-Axis View).gif
+c0364e5fa8efe3c900313267b36d8adcc16a9e8ba3f793e1ba10de1b676a5ae1  modules/gifs/Cardiac Tamponade Apical Four.gif
+bbc11aaa2f14f01c009e459c5ff0b2ab72e51b4181b0b471d7828b2599485600  modules/gifs/Case 4 Young patient with viral prodrome and shock.gif
+4167c1acb7e1c505a656758cf04b925edc8f9d88ca146a5565e8f61affbeaec4  modules/gifs/Chronic+Pericardial+Effusion.gif
+a9f9fdecad5ca162e921d0c788bcba2c7044e3f477886049034352a02393cbfa  modules/gifs/Decreased EF (Parasternal Short).gif
+5c2808f9bc5a0064ad557c6592dc8155cade343674659dce4ee8da5427c5f539  modules/gifs/Inferior Vena Cava Emptyting into Right Atrium.gif
+0d4c091806e0c5a128b8955958c4b1aaa6552811962d5f4d4f18b4551d58bd2c  modules/gifs/Inferior Vena Cava in Hypovolemia (Transverse).gif
+8de5da55abdb09dda837c338663e7c62946497919e3b6b144d1cf23de8deb2b6  modules/gifs/Inferior and Lateral wall kypokinesis Psx - Case 1 Hypotension after STEMI.gif
+9adb74d15ad76ed2a1db5b59d7bab43b3cc209f5a524b4f3be6a80b38261ac44  modules/gifs/Lateral wall dyskinesia Psx - Case 3 Chest pain and new ECG changes.gif
+748c581fd044e271c808b5bb8a34f5a4b3aaf17083e2e2ebb9dfdac1554a926f  modules/gifs/M4 Case 2 Large effusion without tamponade.gif
+b680f77fb99eb184edbd6713822b146d70c2d0dd218e25cd3ff97800a5ceb2d8  modules/gifs/M4 Case 6 Small posterior effusion — normal LV.gif
+b8bcbfd34149bde816859b982ea2f7f0cb9f1fc1a002804a16916af3938bab0e  modules/gifs/M5 Case 1 Small collapsible IVC — hypovolemia.gif
+dbf0075adbe8f181857950e50ce6362670f5efe72c2c2a633055f9693715bdff  modules/gifs/M5 Case 2 Plethoric IVC — venous congestion.gif
+0b94c3bdd4ff4ed54428043bbeda453e2ad47c7fa6ffe1cfe56aa5166e051b15  modules/gifs/M5 Case 3 Enlarged IVC — low distensibility ventilated.gif
+a7b505a02035926a6bbb61239cb65adf12f522246fe146c964476d19ea75ba0e  modules/gifs/M5 Case 4 Plethoric IVC — cardiogenic shock.gif
+3de9f47c8678d0466f3ad72f80e3e869ac346f9fcabcb59e89f2ad181daf94a4  modules/gifs/M6 Case 1 Bilateral confluent B-lines — pulmonary edema.gif
+cedef197009facdf44ab0bad79f72ed2db85ce181231fa2d37cb09271205fec5  modules/gifs/M6 Case 2 Absent lung sliding — barcode sign M-mode.gif
+311102e24b6f0412891bd39e94cf7722b54e91fe57263d672e5cd5c40fef4d7b  modules/gifs/M6 Case 3 Lung point — pneumothorax.gif
+c3a2569a94a429a2bdecdc4bcdc7a1fc50d6cea5b7c41ae16a7f01d237fbddcc  modules/gifs/M6 Case 4 Consolidation with air bronchograms — PLAPS.gif
+96265e688ad62f5070c4b996029a05ec7a84a81575a18087ce9f44569f4ff5ff  modules/gifs/M7 Case 1 Positive FAST — Morison pouch.gif
+6d83c44c94f529939b7e181f133e87a55ea2bfa5d9b1f2e465194acdbccaa5bf  modules/gifs/M7 Case 1 Positive FAST — pelvis.gif
+c443b0b6acbe4fffd4605ed9e1b8a2b30f3b84ae122f7d47ab8a17f0a1670adf  modules/gifs/M7 Case 1 Positive FAST — splenorenal.gif
+eb5882a192f6ec75035840345963fc74f3a6af34bb000a86da1b1cf66f43219c  modules/gifs/M7 Case 2 Pyonephrosis — hydronephrosis with debris.gif
+5619c6e0a9aaa87b4eac9c9de1ff808dcf19eae8bd2ece7a1a09ea7826f8c1b4  modules/gifs/M7 Case 3 Distended bladder — urinary retention.gif
+afaa3dc9a582af3c85056ab289e85d0b7de0ba432b5913c8d5111edde9161cc5  modules/gifs/M7 Case 4 Ruptured ectopic — RUQ free fluid.gif
+9cb242e9c47cee9de02e80014a8f1c480a7a2437dc55c09029db45af2664bc55  modules/gifs/M7 Case 4 Ruptured ectopic — pelvic free fluid.gif
+9558bc01e4d18a660c39f7fd77539d60a70522a05a886388914217ba48782c2e  modules/gifs/M8 Case 1 Non-compressible CFV — echogenic thrombus.gif
+d75c38eea97a8d4f2972e180661f68a335217d381032f991c72653143b7022b8  modules/gifs/M8 Case 2 Non-compressible CFV — proximal DVT.gif
+5b15eda592ac2c7f079befd9953dbaf121fc9c50f5200e8523ec176d688262b1  modules/gifs/M8 Case 2 Non-compressible popliteal — occlusive DVT.gif
+f131da9bf1a07d019c4f3435b6cfca73f21e501af42a0275ce973d560913829c  modules/gifs/M8 Case 3 Partially compressible CFV — catheter-associated DVT.gif
+dbf0075adbe8f181857950e50ce6362670f5efe72c2c2a633055f9693715bdff  modules/gifs/M9 Case 1 Biventricular failure — plethoric IVC.gif
+c4dc10bee4c6bfa0724bc6b6eaf20e85b143469fb94df7f2ae37919de2bddabf  modules/gifs/M9 Case 3 Decompensated HF — dilated LV and RV.gif
+9798f9ab4a695d82db97ca5d87e3de2b94e41ee658f6cb313a70b0f43607bcc8  modules/gifs/M9 Case 4 Pericardial effusion with RV pressure overload.gif
+f43003579b7014d09344309ab797ebd17473a3221de4448fe61ea91b19b9efbe  modules/gifs/McConnell Sign with RV Enlargement.gif
+0ea0b1b7c2d9a61cb3f138cd58b39b3c1eeb9bae012450af7e2dd75b4c92d737  modules/gifs/Mitral inflow — pulsed wave Doppler.avif
+19c72188eb9e40d1a44592a9f88ec885fde85a23bf54c07efaf338979a5bf711  modules/gifs/New Onset Cardiomyopathy with Reduced Ejection Fraction (PLAX).gif
+5053702456c5f05c93d580caca6696e1103b6bd3dff35c54a7e54a95707f342e  modules/gifs/Normal Aortic Valve (Parasternal Short-Axis View).gif
+8d742f3c3545b53dfba661f7b600a410fba57aafb7dfa04a713e8262e387d05f  modules/gifs/Normal Lung Sliding.gif
+cba602a372111204a579c7298b3fcd49f957f1eb1386987c09e8e2b23422d191  modules/gifs/Normal Mitral Valve (Parasternal Short-Axis View).gif
+5afd400723054a0e90ec98c89bd48beb86c495b4fea909f17006403885231b82  modules/gifs/Normal Parasternal Long Axis (PLAX) View.gif
+392d7ae784eb37df7782fced110446ad4c25e8b172780b83bd0fd0346f9e528a  modules/gifs/Normal Parasternal Short Axis View.gif
+a922ed6447837fa9f59e95fa576ae67bad2e51067df4a62e9dfc590294997c63  modules/gifs/PSLX pericardial effusion.gif
+68e067fadf170689faa0f80e27d3ed6449674b1861f2a3ab0bbfcad5f28f8c6b  modules/gifs/PSX - M3 Case 1 Massive PE — D-sign right heart strain.gif
+1ef461276ae0dd216e778c633e13ed8c5968961bbd0bc218928a8384c936a222  modules/gifs/PSX - M3 Case 3 ARDS acute cor pulmonale — D-sign.gif
+c45a0b139bff807bdc54a70dab78807fec40d84b4025fea4e4701684c1e3f060  modules/gifs/PSX D sign - Case 2 Submassive PE — how sick is this RV.gif
+354391dc1a4be00863c25886a9a0bee228b21f14002ed40855dd7c53baf3f43c  modules/gifs/Parasternal Short Axis - Normal.gif
+4f0881aabffa6a5268b911dda5e31c823413db295b584e0645743eee03230f42  modules/gifs/Plethoric Inferior Vena Cava.gif
+b78e48421086d45c70e78b5587211475b67e87d1fc2a9e547448b5e82dc426cb  modules/gifs/RV Failure.gif
+500eeeb5ea3055da64d492c93d28bd4197f86b69d2e823c5eb935b155cff4626  modules/gifs/RV volume overload PSX.gif
+4f3c9d59c605a07bc46556dd49a7f5af8ce1b408ae168153b6bbe83e18c9a87f  modules/gifs/RV-focused A4C normal.gif
+ec5e9054426d777544d32353ea5e106f1e22cd744e4c0b9597da7a6966923fd5  modules/gifs/RV-inflow-good.gif
+1d17a264e2deca570d23169bee63a2d33c4137f0bd1c99ad46e367e954d688c4  modules/gifs/Reduced Ejection Fraction (Parasternal Long Axis View).gif
+6d90a4241e86cfcc5ba714be64cb088ac345cccbaa8a44830a75f82c1d9014d9  modules/gifs/Septal Dyskinesis (Subcostal View).gif
+4e0df0ed1a0c8836ce324e467e7a074be2ce882510e3e2d2afeffc1325f1a87e  modules/gifs/Septal Flattening in Saddle Pulmonary Embolism.gif
+333c6867261aaec27fbc1c194cce91ad6dfb8652c1abf91e2e286b56051f1f4a  modules/gifs/Severe Depressed LV A4c - Case 2 Undifferentiated hypotension in the ICU.gif
+333c6867261aaec27fbc1c194cce91ad6dfb8652c1abf91e2e286b56051f1f4a  modules/gifs/Severe Depressed LV A4c.gif
+b3ece8ef25d0d137b725a66dc7b41698ecfde83dd0b81a4b3337a2f68969a324  modules/gifs/Severe Depressed LV Psx - Case 2 Undifferentiated hypotension in the ICU.gif
+15dd32a62548974173fcb60d69bb79672b7f55b396aba10711b25eefd0a41405  modules/gifs/Subcostal - M4 Case 1 Tamponade — RV diastolic and RA systolic collapse.gif
+6b49926346c7f16fc5c031a736fbe70616fd23d7c9b5d0e99d0c865c8d675d7b  modules/gifs/Subcostal - M4 Case 3 Moderate effusion — right chamber collapse.gif
+87602cfe7a9e70c0e5eb38960d0a3d354116afedcd7d501f2d681f9982dcf338  modules/gifs/Subcostal - M4 Case 4 Small-moderate posterior effusion — no tamponade.gif
+a37b72bd7d6303f63a9e12ba176566480beb1404ee05eb8b227f107cf504ceee  modules/gifs/Subcostal - M4 Case 5 Traumatic hemopericardium — RV collapse.gif
+da5be9f31a273215181b31b2692d40ca42f47d6978cf032308185037e1a89d4a  modules/gifs/TAPSE M-mode measurement.jpg
+1b5667fac42f5498f9fa5f4747ec0bbecabb174fb7ef6289d57cfcee5d4aff83  modules/gifs/TAPSE cursor alignment A4C.gif
+5446d11ab8c80905415570a618a78d633604364737f4c2941b2aeb45b303c320  modules/gifs/Takotsubo Cardiomyopathy on Apical Two Chamber View.gif
+2c0c681ed54ba370214dd4a82532e9c619f8007e1ceb60aa73d0b7dfe91a543a  modules/gifs/Ventricular Fibrillation.gif
+e7f835f2f85e1c50b545da4fae526134f5bbf8311b48bd07329f943b6336b757  modules/gifs/air bronchograms pneumonia.gif
+8312d20daddc9f232b203e769e7b38cc15bfb90d794254834ca9eeef317bf89c  modules/gifs/anterior wall hypokinesia short axis.gif
+242b945cfab89cc83c543dc316e8e337dc7c8291b5b9c147a1c3320bb12132d5  modules/gifs/apical+4+normal.gif
+99e7f001ff1550816110ebbcbcd1ff48494014c802f3ba2a4ef617ff402b6f6b  modules/gifs/apical+5+normal.gif
+a241448055887cb22d6968052a23ae198ec46bf12f2f964fe0dcba4d8f1de0b5  modules/gifs/hyperdynamic short axis.gif
+619c015ef3f5b189d49211bd0ecfc1e0be26cac52a5441c2f581700689bec620  modules/gifs/loculated pericardial effusion.gif
+7c4de77607b8087b5875bde35847f80cbca4633ded74440bedb68727a7fc04a1  modules/gifs/moderately reduced EF apical 4 chamber.gif
+5683f78163d0dcc754d55d275788ef383e9c4a54e5b95c26efc5d802e2795501  modules/gifs/moderately reduced EF short axis.gif
+293aec7e7fd54ef66b612ecd0d02c0c0ac852c904046e2c5b5f33453204c3cd9  modules/gifs/normal subcostal view.gif
+2ccf081ec05ccb97ca7fac3defdb9d0f07d264cb7454ca4290cb4f4171994e9a  modules/gifs/plethoric IVC - Case 2 Undifferentiated hypotension in the ICU.gif
+e68bf989003c04353be014a1e9d2977e8d444a6e32fd7ee1b9c7515248cddeca  modules/gifs/pleural effusion.gif
+d70ac4ce171b813e79a8afec9e0701a74e4569c8adfcddf9116240e43f78404e  modules/gifs/sepsis-mediated cardiomyopathy.gif
+783650664d316db088f78f32618ba47bb9cfdddcf5f9711433983a118e0184cd  modules/images/A4C.svg
+3249a6fc0bb7df393f5394619e368767e37a12d9aa28a3a783b47ac6f8948e5f  modules/images/A5C.svg
+680dc35292376db1246a81394b5eb9a3160dc64aae9bb2a5ebe1c8ea72f7d0f8  modules/images/PLAX-RV-inflow.svg
+0b20c73a6a177c3259287e336cbdc05bdca12920e501ea03b5de97eaeb182c89  modules/images/PLAX.svg
+5678fbc90ff23222ea167a4e2688fae4285d18e1c92b3b94db2690ac0a26fb2f  modules/images/PSAX-AV.svg
+c781ae1accf9a8e6247f49aa79a960b2e6b7912adc55827fdf97ede2047d6849  modules/images/PSAX-MV.svg
+4eb1b0429b944142699f1865e150d7b184e204a5df48a441f876c0df9b1707f3  modules/images/PSAX-midpap.svg
+c5be2b03d492acb40521b5cd107bb77ebf43b0e97fd03a92206cac6a93a9a960  modules/images/coronary perfusion territories PSAX.png
+384c5755c8a8b41b6bfa460fd6f42c3ee9b8fde85e1b50b10c0d0546f3330f63  modules/images/epicardial-fat-pad-plax.jpg
+a072ca6c15e77aa4b8e0e15e3911d82a58f558ac86951d21bb2c7ab60d6bc7e5  modules/images/lung-survey.svg
+d2e4151f15ce5039c251bfc10c145e67548952cd6002a42cc13a157484684222  modules/images/plax-landmarks.svg
+18301a4d99c680ea314d3ff934a85a4a9424f57748ceb1db83c270996251efcc  modules/images/probe-apical.svg
+3b85255d08206ad984afd5908fcb4b87de26c5f84e28a3d71d9889164dae117d  modules/images/probe-plax.svg
+f68603a65fd56527394d7dbbed38437e08fb231c6b8c716f9805709976599b58  modules/images/probe-psax.svg
+4d487c16ebec0f4d12f5c7ff84c18c3590958e15a32171cdee6e921ffe4f378e  modules/images/probe-subcostal.svg
+650403be70fa6b84c42a9ccd06818a0541ab3d455ba12481d9f988ec5ceded7f  modules/images/subcostal-4chamber.svg
+36b5cdd87fcb530872bef1b9b40a63e7beea42011ac6a5de908123e7aed899b9  modules/images/subcostal-IVC.svg
+e5344faefb8c79a026f5a187bbb691f9a4236970fd31dd455df378cab7bcd911  modules/images/vexus-hepatic.svg
+c6f8ab2db49d53c537e9ff985fbff67d5dd9aa16f8039d8774e5d1b8c601839f  modules/images/vexus-intrarenal.svg
+d2441bd6176ab400522fdd91994640622fafcb43565502c1f6c64a96a2ee1b00  modules/images/vexus-portal.svg
+eeac3f7c021a3040ba7d67129fb363085b1c1096531c8c557eef0c3b6817c5cb  search.json
+1428c75aec03a8a2dded54e8c8787b94381d6566395cd949d5ff630eaa008022  site_libs/bootstrap/bootstrap-172ba59bd5e0b52282274ba0c0cc16fc.min.css
+01253947f506e030589e4f33fc7ec7ccdfb9505e2e596dedf16445f12e243c0a  site_libs/bootstrap/bootstrap-icons.css
+f55513b7b591cb84a3b87ff0e34ea24d4831d6fedc22e54b911ca64b5b544a15  site_libs/bootstrap/bootstrap-icons.woff
+d2ea6c1e0cabca20d18e924b25a1cd0187c38ba7c33f60ab06e1b0402b9bcdb5  site_libs/bootstrap/bootstrap.min.js
+e17a1d816e13c0826e0ed7febfabc3277f45571234bde0bf9120829a7169edc9  site_libs/clipboard/clipboard.min.js
+69098e105d990f834cff1b7886d873444228ff63c590e5ff834d568f1115ed8b  site_libs/quarto-html/anchor.min.js
+4d50586b184724d39ddfe0f6582861664eddd5e806e5a79e0dbaa832361414d0  site_libs/quarto-html/popper.min.js
+4973a76eb0de3b99bc67687ab2ecea249e552bae328dd8a952dad89732e9ec18  site_libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css
+4ecb60f215d96b2af0fe9d985c71e32863b1c993a64725a416ac18b5991c59c6  site_libs/quarto-html/quarto.js
+a9c226bf70e82eaf5476f619cecfb70b4446b87ce4d1634d6404b0b2ba006d15  site_libs/quarto-html/tabsets/tabsets.js
+5969f497d9158d7682f8219c6f13fa67269cdf5bf50a3931d95327151dee5678  site_libs/quarto-html/tippy.css
+41181eeec6d7ba64cb9165f0e95563e34e026bde79e7c13aeec83270429b6fae  site_libs/quarto-html/tippy.umd.min.js
+5b80cc4165a661a3f2060d6bdb5ccff591f04c4f8e39a06c12d3c2544587cb17  site_libs/quarto-nav/headroom.min.js
+a209dafb198d7c8e77cb398912b7225806e7b998211afa1fb269a4ef54ff56f6  site_libs/quarto-nav/quarto-nav.js
+cd9db3b7d812139a4679a2566ea8f01b2a80159490a60b9e9e813e81b5e00a05  site_libs/quarto-search/autocomplete.umd.js
+c57339c3fa16b1d69d9a6b46749a8139ef8d4fc9bbfe48144ff897aa7d4222ec  site_libs/quarto-search/fuse.min.js
+1a23221f499b3993dc66ca5c8913e4e6602dfa4652337e9fbf75139ded5ece68  site_libs/quarto-search/quarto-search.js
+a64e9b2d6fd15c6641f2ed9ae25ebe4fa2b458deb87ed5cbf7f761fb14a49fef  styles.css

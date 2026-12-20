@@ -4,7 +4,7 @@ import { extname } from 'node:path';
 import publishedInventory from '../src/content/published-inventory.json' with { type: 'json' };
 import { creditsMdx, moduleCredits } from './credits.mjs';
 import {
-  anchorFile, assetPath, caseMdx, convertedModules, frontmatter, mdxMedia, moduleMdx, modules, qmdMedia,
+  anchorFile, assetPath, caseMdx, convertedModules, frontmatter, mdxMedia, moduleMdx, modules,
   readText, repository, site,
 } from './pilot-source.mjs';
 
@@ -84,6 +84,7 @@ async function inventory(references) {
   return Object.fromEntries(entries);
 }
 
+// Validate the module manifest and each lesson's frontmatter, and return every lesson media reference.
 export async function validateManifest() {
   const allReferences = [];
   const stems = new Set();
@@ -92,15 +93,19 @@ export async function validateManifest() {
       throw new Error(`Invalid or duplicate module manifest entry: ${number} ${stem}`);
     }
     stems.add(stem);
-    const source = await readText(new URL(`modules/${stem}.qmd`, repository));
-    allReferences.push(...qmdMedia(source));
   }
+  const lessons = (await readdir(new URL('src/content/modules/', site))).filter((name) => name.endsWith('.mdx'));
+  const unknown = lessons.filter((name) => !stems.has(name.slice(0, -4)));
+  if (unknown.length) throw new Error(`Lesson MDX not in the module manifest: ${unknown.join(', ')}`);
   for (const { stem, number, mdx } of await convertedModules()) {
     const { fields } = frontmatter(mdx);
-    const source = frontmatter(await readText(new URL(`modules/${stem}.qmd`, repository))).fields;
-    if (fields.module !== number || !fields.title?.trim() || fields.title !== source.title || fields.subtitle !== source.subtitle) {
-      throw new Error(`${stem}.mdx: expected module ID ${number} and the authored title and subtitle.`);
+    // Authored page titles may be longer or shorter than the navigation title in modules.ts
+    // (e.g. "Module 9 — Integration" vs "Shock & Arrest Integration"), but must carry the display number.
+    const titleNumber = /^Module (\d+) [\u2014\u2013-] \S/.exec(fields.title ?? '')?.[1];
+    if (fields.module !== number || titleNumber !== String(Number(number)) || !fields.subtitle?.trim()) {
+      throw new Error(`${stem}.mdx: expected module ID ${number}, a title starting "Module ${Number(number)} — ", and a non-empty subtitle.`);
     }
+    allReferences.push(...mdxMedia(mdx, `src/content/modules/${stem}.mdx`));
   }
   return allReferences;
 }
@@ -210,9 +215,9 @@ export function moduleAssets({ fixture = false } = {}) {
 }
 
 if (import.meta.main) {
-  const sourceAssets = await inventory(await validateManifest());
+  const lessonAssets = await inventory(await validateManifest());
   const mdxAssets = await compiledInventory(true);
   const kept = await keptPublishedAssets();
   await moduleCredits();
-  console.log(`Verified dimensions and exact filenames for ${Object.keys(sourceAssets).length} source assets, ${Object.keys(mdxAssets).length} MDX/fixture assets, and ${Object.keys(kept).length} owner-kept unembedded assets.`);
+  console.log(`Verified dimensions and exact filenames for ${Object.keys(lessonAssets).length} lesson assets, ${Object.keys(mdxAssets).length} MDX/fixture assets, and ${Object.keys(kept).length} owner-kept unembedded assets.`);
 }

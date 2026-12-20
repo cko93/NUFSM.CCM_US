@@ -4,12 +4,11 @@ import { fileURLToPath } from 'node:url';
 import { parse } from 'parse5';
 import config from '../astro.config.mjs';
 import inventory from '../src/content/published-inventory.json' with { type: 'json' };
-import { directoryDigest, gitTreeDigest, sha256Buffer } from './artifact-digest.mjs';
-import { attr, elements, hasAttr, mdxMedia, modules, qmdMedia, repository, site } from './pilot-source.mjs';
+import { directoryDigest, sha256Buffer } from './artifact-digest.mjs';
+import { attr, elements, hasAttr, mdxMedia, modules, repository, site } from './pilot-source.mjs';
 
 const distDir = fileURLToPath(new URL('../dist', import.meta.url));
 const publicDir = fileURLToPath(new URL('../public', import.meta.url));
-const docsDir = fileURLToPath(new URL('docs', repository));
 const repoDir = fileURLToPath(repository);
 const base = `${config.base.replace(/\/$/, '')}/`;
 const origin = 'https://static.invalid';
@@ -46,10 +45,38 @@ function safeDecode(value, context, errors) {
   }
 }
 
-export async function checkParity({ release = false, baselineDir = docsDir } = {}) {
+// The published Quarto docs/ tree is no longer in the working tree. Its exact per-file manifest
+// (the artifact-digest format: "<sha256>  <path>" per line) is committed, and hashing that file
+// reproduces the recorded rollback digest, so the baseline verifies itself without Git history.
+// npm run check:rollback re-derives the manifest from the rollback tag itself.
+export const rollbackManifestFile = new URL('../src/content/rollback-baseline.sha256.txt', import.meta.url);
+
+export async function readRollbackBaseline() {
+  const snapshot = inventory.rollbackSnapshot;
+  if (!/^[0-9a-f]{64}$/.test(snapshot?.sha256 ?? '') || !snapshot?.tag) {
+    throw new Error('published-inventory.json must record rollbackSnapshot.tag and rollbackSnapshot.sha256.');
+  }
+  const raw = await readFile(rollbackManifestFile);
+  const digest = sha256Buffer(raw);
+  if (digest !== snapshot.sha256) {
+    throw new Error(`rollback-baseline.sha256.txt hashes to ${digest}, not the recorded rollback digest ${snapshot.sha256}. Restore it from the rollback tag (npm run check:rollback -- --write).`);
+  }
+  const files = new Map(raw.toString('utf8').split('\n').filter(Boolean).map((line) => {
+    const match = /^([0-9a-f]{64}) {2}(.+)$/.exec(line);
+    if (!match) throw new Error(`Malformed rollback manifest line: ${line}`);
+    return [match[2], match[1]];
+  }));
+  if (files.size !== snapshot.fileCount) {
+    throw new Error(`Rollback manifest lists ${files.size} files; published-inventory.json records ${snapshot.fileCount}.`);
+  }
+  return { ...snapshot, files };
+}
+
+export async function checkParity({ release = false } = {}) {
   const errors = [];
-  const [distFiles, docsFiles] = await Promise.all([listFiles(distDir), listFiles(baselineDir)]);
+  const [distFiles, baseline] = await Promise.all([listFiles(distDir), readRollbackBaseline()]);
   const distSet = new Set(distFiles);
+  const docsFiles = [...baseline.files.keys()];
   const docsSet = new Set(docsFiles);
 
   // 1. Required physical public routes + both unchanged legacy apps.
@@ -144,7 +171,8 @@ export async function checkParity({ release = false, baselineDir = docsDir } = {
     }
   }
 
-  // 4. Full published docs/ file inventory vs site/dist/.
+  // 4. Full published (rollback snapshot) docs/ file inventory vs site/dist/: every previously
+  // published URL is still served, replaced by the Astro runtime, or has an owner disposition.
   const replacedExact = new Set(inventory.replacedByAstro.exact);
   if (replacedExact.size !== inventory.replacedByAstro.exact.length) {
     errors.push('Duplicate path in published-inventory.json replacedByAstro.exact.');
@@ -170,26 +198,21 @@ export async function checkParity({ release = false, baselineDir = docsDir } = {
       continue;
     }
     if (!unembeddedByPath.has(rel)) {
-      errors.push(`Published file in docs/ is missing from dist/ with no disposition in published-inventory.json: ${rel}`);
+      errors.push(`Published file in the rollback snapshot is missing from dist/ with no disposition in published-inventory.json: ${rel}`);
     }
   }
   for (const rel of replacedExact) {
     if (!docsSet.has(rel)) {
-      errors.push(`Stale replacedByAstro entry not present in docs/: ${rel}`);
+      errors.push(`Stale replacedByAstro entry not present in the rollback snapshot: ${rel}`);
     }
   }
 
   // Verify every declared unembeddedPublishedMedia entry using parsed media refs and credits text.
-  const [qmdRefs, mdxRefs, creditsQmd, creditsMdx] = await Promise.all([
-    Promise.all(modules.map(async ({ stem }) => qmdMedia(await readFile(join(repoDir, 'modules', `${stem}.qmd`), 'utf8')))),
+  const [mdxRefs, allCredits] = await Promise.all([
     Promise.all(modules.map(async ({ stem }) => mdxMedia(await readFile(join(fileURLToPath(site), 'src/content/modules', `${stem}.mdx`), 'utf8'), `${stem}.mdx`))),
-    readFile(join(repoDir, 'credits.qmd'), 'utf8'),
     readFile(join(fileURLToPath(site), 'src/content/credits.mdx'), 'utf8'),
   ]);
-  const embeddedPaths = new Set(
-    [...qmdRefs.flat(), ...mdxRefs.flat()].map(({ directory, file }) => `modules/${directory}/${file}`),
-  );
-  const allCredits = `${creditsQmd}\n${creditsMdx}`;
+  const embeddedPaths = new Set(mdxRefs.flat().map(({ directory, file }) => `modules/${directory}/${file}`));
 
   for (const item of inventory.unembeddedPublishedMedia) {
     if (!allowedDispositions.has(item.disposition)) {
@@ -199,7 +222,7 @@ export async function checkParity({ release = false, baselineDir = docsDir } = {
       errors.push(`Release gate: ${item.path} still has disposition "drop-pending-owner-signoff". Obtain owner sign-off before release.`);
     }
     if (!docsSet.has(item.path)) {
-      errors.push(`Stale disposition: ${item.path} is not present in docs/.`);
+      errors.push(`Stale disposition: ${item.path} is not present in the rollback snapshot.`);
       continue;
     }
     if (item.disposition === 'keep') {
@@ -207,20 +230,16 @@ export async function checkParity({ release = false, baselineDir = docsDir } = {
         errors.push(`Kept unembedded media missing from dist/: ${item.path}`);
         continue;
       }
-      const [distBuf, docsBuf] = await Promise.all([
-        readFile(join(distDir, item.path)),
-        readFile(join(baselineDir, item.path)),
-      ]);
-      if (!distBuf.equals(docsBuf)) {
-        errors.push(`Kept unembedded media differs from docs/ baseline: ${item.path}`);
+      const distBuf = await readFile(join(distDir, item.path));
+      if (sha256Buffer(distBuf) !== baseline.files.get(item.path)) {
+        errors.push(`Kept unembedded media differs from the rollback snapshot: ${item.path}`);
+      }
+      if (distBuf.byteLength !== item.bytes) {
+        errors.push(`Disposition byte mismatch for ${item.path}: expected ${item.bytes}, found ${distBuf.byteLength}.`);
       }
     } else if (distSet.has(item.path)) {
       errors.push(`Stale disposition: ${item.path} is present in dist/ despite disposition ${JSON.stringify(item.disposition)}.`);
       continue;
-    }
-    const docsStat = await stat(join(baselineDir, item.path));
-    if (docsStat.size !== item.bytes) {
-      errors.push(`Disposition byte mismatch for ${item.path}: expected ${item.bytes}, found ${docsStat.size}.`);
     }
     const inSourceActual = await fileExists(join(repoDir, item.path));
     if (inSourceActual !== item.inSource) {
@@ -303,15 +322,8 @@ export async function checkParity({ release = false, baselineDir = docsDir } = {
     if (!appLinksFound.has(app)) errors.push(`Curriculum pages do not link to ${app}.`);
   }
 
-  // 6. Compute deterministic artifact digests (working-tree dist/ + committed Git-blob docs/) and emit report.
+  // 6. Compute the deterministic artifact digest of dist/ and emit the report.
   const distDigest = await directoryDigest(distDir);
-  const docsWorkingDigest = await directoryDigest(baselineDir);
-  let docsBlobDigest = null;
-  try {
-    docsBlobDigest = gitTreeDigest(repoDir, 'HEAD:docs');
-  } catch {
-    // Non-git or shallow archive without HEAD:docs falls back to working-tree digest only.
-  }
 
   const generated = new URL('.astro/pilot/', site);
   await mkdir(generated, { recursive: true });
@@ -319,10 +331,9 @@ export async function checkParity({ release = false, baselineDir = docsDir } = {
     '# Release candidate parity report',
     '',
     `- **Built artifact (\`site/dist/\`):** ${distDigest.fileCount} files, ${distDigest.totalBytes.toLocaleString()} bytes, SHA-256 \`${distDigest.sha256}\``,
-    `- **Legacy baseline (\`docs/\` working tree):** ${docsWorkingDigest.fileCount} files, ${docsWorkingDigest.totalBytes.toLocaleString()} bytes, SHA-256 \`${docsWorkingDigest.sha256}\``,
-    ...(docsBlobDigest ? [`- **Legacy baseline (\`HEAD:docs\` Git blobs / Linux checkout):** ${docsBlobDigest.fileCount} files, ${docsBlobDigest.totalBytes.toLocaleString()} bytes, SHA-256 \`${docsBlobDigest.sha256}\``] : []),
+    `- **Rollback baseline (\`${baseline.tag}:docs\`, committed manifest):** ${baseline.fileCount} files, ${baseline.totalBytes.toLocaleString()} bytes, SHA-256 \`${baseline.sha256}\``,
     `- **Pagefind index:** ${expectedPagefindPages} curriculum pages indexed (legacy apps and search excluded; risk-gate.html dropped before cutover)`,
-    `- **Published \`docs/\` inventory:** ${retainedCount} retained at identical paths (including ${inventory.unembeddedPublishedMedia.filter((item) => item.disposition === 'keep').length} owner-kept unembedded media files), ${replacedCount} replaced by Astro/Pagefind runtime, ${inventory.unembeddedPublishedMedia.filter((item) => item.disposition !== 'keep').length} unembedded media files dropped`,
+    `- **Rollback snapshot inventory:** ${retainedCount} retained at identical paths (including ${inventory.unembeddedPublishedMedia.filter((item) => item.disposition === 'keep').length} owner-kept unembedded media files), ${replacedCount} replaced by Astro/Pagefind runtime, ${inventory.unembeddedPublishedMedia.filter((item) => item.disposition !== 'keep').length} unembedded media files dropped`,
     `- **Phase-1 legacy app exception:** ${inventory.phase1Exceptions?.legacyAppsNoReturnLink?.confirmed ? 'owner-confirmed (no back-to-curriculum links in byte-for-byte legacy apps until phase 2)' : 'unconfirmed'}`,
     '',
     '## Unchanged legacy apps (phase 1)',
@@ -331,7 +342,7 @@ export async function checkParity({ release = false, baselineDir = docsDir } = {
     '| --- | ---: | --- | --- |',
     ...Object.entries(appHashes).map(([file, info]) => `| \`${file}\` | ${info.bytes.toLocaleString()} | \`${info.sha256}\` | \`${info.lfSha256}\` |`),
     '',
-    '## Unembedded `docs/` media dispositions',
+    '## Unembedded published media dispositions',
     '',
     '| File | Bytes | In source | In credits | Disposition | Notes |',
     '| --- | ---: | --- | --- | --- | --- |',
@@ -351,16 +362,12 @@ export async function checkParity({ release = false, baselineDir = docsDir } = {
   }
 
   console.log(
-    `Parity OK${release ? ' (release mode)' : ''}: ${requiredRoutes.length} routes, ${retainedCount} retained docs/ files, `
+    `Parity OK${release ? ' (release mode)' : ''}: ${requiredRoutes.length} routes, ${retainedCount} retained rollback-snapshot files, `
     + `${replacedCount} Quarto runtime files replaced, ${inventory.unembeddedPublishedMedia.length} unembedded media dispositions verified. `
     + `dist SHA-256: ${distDigest.sha256}`,
   );
 }
 
 if (import.meta.main) {
-  const args = process.argv.slice(2);
-  const release = args.includes('--release');
-  const baselineIndex = args.indexOf('--baseline');
-  const baselineDir = baselineIndex !== -1 ? args[baselineIndex + 1] : docsDir;
-  await checkParity({ release, baselineDir });
+  await checkParity({ release: process.argv.slice(2).includes('--release') });
 }

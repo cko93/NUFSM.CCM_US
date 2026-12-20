@@ -4,9 +4,7 @@ on:
   pull_request:
     paths:
       - 'site/**'
-      - 'docs/**'
       - 'modules/**'
-      - 'credits.qmd'
       - 'case-logbook.html'
       - 'competency-dashboard.html'
       - '.github/workflows/site-ci.yml'
@@ -14,9 +12,7 @@ on:
   push:
     paths:
       - 'site/**'
-      - 'docs/**'
       - 'modules/**'
-      - 'credits.qmd'
       - 'case-logbook.html'
       - 'competency-dashboard.html'
       - '.github/workflows/site-ci.yml'
@@ -46,10 +42,18 @@ jobs:
       - run: npm run check
       - run: npm run build
       - run: npm run measure
-      - run: npm run diff:modules
+      - run: npm run check:modules
       - run: npm run check:credits
       - run: npm run test:progress
       - run: npm run test:quiz
       - run: npm run test:chat
       - run: npm run check:case
       - run: npm run check:parity
+      # The Quarto docs/ rollback snapshot lives only at its tag; confirm it is still restorable
+      # with the recorded digest. Fetches the tag's tree once, on one runner.
+      - name: Verify tagged Quarto rollback snapshot
+        if: runner.os == 'Linux'
+        run: |
+          TAG="$(node -p "require('./src/content/published-inventory.json').rollbackSnapshot.tag")"
+          git fetch --no-tags --depth=1 origin "+refs/tags/${TAG}:refs/tags/${TAG}"
+          npm run check:rollback
