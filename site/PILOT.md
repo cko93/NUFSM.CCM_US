@@ -1,5 +1,7 @@
 # Module migration and review
 
+> **Historical record (phase 1, 2026-12).** This page documents the one-time QMD → MDX migration. PR 8 (2026-12-20) removed the QMD sources and `docs/` from `main` and retired the conversion and snapshot commands below (`diff:modules`, `diff:m01`, `snapshot:anchors`, `snapshot:m01`, `snapshot:credits`, `convert:module`, `convert:case`); the build gates now validate MDX against the committed anchor snapshots and `content-baseline.json`. For current commands see `CLAUDE.md` → "Commands". The frozen QMD sources remain at tag `qmd-freeze-2026-12-15` and the published Quarto build at `rollback-quarto-pr0-2026-12-15`.
+
 Run these commands from `site/` with the pinned toolchain in `.nvmrc` and `package.json`.
 
 | Command | Output |

@@ -1,0 +1,2 @@
+# The rollback manifest must keep LF bytes: hashing it reproduces the recorded rollback digest.
+site/src/content/rollback-baseline.sha256.txt -text

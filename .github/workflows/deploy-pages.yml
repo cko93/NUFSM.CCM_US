@@ -3,7 +3,9 @@ name: Deploy GitHub Pages (release and rollback)
 # Post-cutover Pages deployment workflow:
 # - push to main stages a release build for github.sha behind the github-pages approval gate.
 # - workflow_dispatch supports explicit tagged releases (mode=release) and verified
-#   Quarto docs/ rollbacks (mode=rollback + expected_rollback_sha256).
+#   Quarto docs/ rollbacks (mode=rollback + expected_rollback_sha256). docs/ was removed from main
+#   in PR 8; rollback mode checks out the tagged snapshot (rollback-quarto-pr0-2026-12-15), which
+#   still contains it, so dispatch it from main with ref=refs/tags/<rollback tag>.
 # Always dispatch manually from a trusted default-branch revision containing this workflow file.
 on:
   push:
@@ -131,7 +133,7 @@ jobs:
           npm run check
           npm run build
           npm run measure
-          npm run diff:modules
+          npm run check:modules
           npm run check:credits
           npm run test:progress
           npm run test:quiz

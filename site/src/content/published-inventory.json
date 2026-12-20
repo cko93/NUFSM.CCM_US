@@ -1,5 +1,13 @@
 {
-  "description": "Explicit owner-approved dispositions for legacy Quarto docs/ files not referenced by module MDX, plus phase-1 switchover exceptions.",
+  "description": "Owner-approved dispositions for every file published by the legacy Quarto docs/ site (the rollback snapshot), plus phase-1 switchover exceptions. docs/ was removed from main in PR 8; the rollback snapshot is the tagged commit below, and its exact per-file manifest is src/content/rollback-baseline.sha256.txt.",
+  "rollbackSnapshot": {
+    "tag": "rollback-quarto-pr0-2026-12-15",
+    "commit": "bfdeffa",
+    "sha256": "38664eb8d4f49495683782cf4c2ce94e926d1d088924ddd0351f55687e5231cc",
+    "fileCount": 138,
+    "totalBytes": 131478580,
+    "manifest": "src/content/rollback-baseline.sha256.txt"
+  },
   "phase1Exceptions": {
     "legacyAppsNoReturnLink": {
       "confirmed": true,

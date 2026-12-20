@@ -1,0 +1,140 @@
+{
+  "description": "Reviewed per-module MDX counts: media = Clip references (modules/gifs/), figures = Figure references (modules/images/), quiz = QuizItem pairs. Update with npm run snapshot:counts only for an intended, reviewed content change.",
+  "totals": {
+    "media": 101,
+    "figures": 20,
+    "quiz": 49
+  },
+  "modules": [
+    {
+      "number": "01",
+      "stem": "01-windows",
+      "media": 9,
+      "figures": 14,
+      "quiz": 6,
+      "quizIds": [
+        "m01-q1",
+        "m01-q2",
+        "m01-q3",
+        "m01-q4",
+        "m01-q5",
+        "m01-q6"
+      ]
+    },
+    {
+      "number": "02",
+      "stem": "02-lv",
+      "media": 24,
+      "figures": 1,
+      "quiz": 5,
+      "quizIds": [
+        "m02-q1",
+        "m02-q2",
+        "m02-q3",
+        "m02-q4",
+        "m02-q5"
+      ]
+    },
+    {
+      "number": "03",
+      "stem": "03-rv",
+      "media": 21,
+      "figures": 0,
+      "quiz": 5,
+      "quizIds": [
+        "m03-q1",
+        "m03-q2",
+        "m03-q3",
+        "m03-q4",
+        "m03-q5"
+      ]
+    },
+    {
+      "number": "04",
+      "stem": "04-pericardium",
+      "media": 15,
+      "figures": 1,
+      "quiz": 6,
+      "quizIds": [
+        "m04-q1",
+        "m04-q2",
+        "m04-q3",
+        "m04-q4",
+        "m04-q5",
+        "m04-q6"
+      ]
+    },
+    {
+      "number": "05",
+      "stem": "05-ivc",
+      "media": 8,
+      "figures": 3,
+      "quiz": 6,
+      "quizIds": [
+        "m05-q1",
+        "m05-q2",
+        "m05-q3",
+        "m05-q4",
+        "m05-q5",
+        "m05-q6"
+      ]
+    },
+    {
+      "number": "06",
+      "stem": "08-lung",
+      "media": 8,
+      "figures": 1,
+      "quiz": 6,
+      "quizIds": [
+        "m06-q1",
+        "m06-q2",
+        "m06-q3",
+        "m06-q4",
+        "m06-q5",
+        "m06-q6"
+      ]
+    },
+    {
+      "number": "07",
+      "stem": "09-abdominal",
+      "media": 7,
+      "figures": 0,
+      "quiz": 5,
+      "quizIds": [
+        "m07-q1",
+        "m07-q2",
+        "m07-q3",
+        "m07-q4",
+        "m07-q5"
+      ]
+    },
+    {
+      "number": "08",
+      "stem": "10-dvt",
+      "media": 4,
+      "figures": 0,
+      "quiz": 5,
+      "quizIds": [
+        "m08-q1",
+        "m08-q2",
+        "m08-q3",
+        "m08-q4",
+        "m08-q5"
+      ]
+    },
+    {
+      "number": "09",
+      "stem": "06-integration",
+      "media": 5,
+      "figures": 0,
+      "quiz": 5,
+      "quizIds": [
+        "m09-q1",
+        "m09-q2",
+        "m09-q3",
+        "m09-q4",
+        "m09-q5"
+      ]
+    }
+  ]
+}
