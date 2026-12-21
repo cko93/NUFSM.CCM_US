@@ -22,7 +22,7 @@ const onModule = path.startsWith(siteAssetUrl('modules/'));
 const search = siteUrl('search.html');
 const primaryLinks = [
   { label: 'Curriculum', href: home, current: onHome, active: onModule },
-  { label: 'Case Logbook', href: siteAssetUrl('case-logbook.html') },
+  { label: 'Case Logbook', href: siteAssetUrl('case-logbook.html'), current: path === siteAssetUrl('case-logbook.html') || path === siteUrl('case-logbook.html') },
   { label: 'Competency Registry', href: siteAssetUrl('competency-dashboard.html') },
 ];
 const secondaryLinks = [

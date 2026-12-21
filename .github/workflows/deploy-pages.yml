@@ -138,6 +138,7 @@ jobs:
           npm run test:progress
           npm run test:quiz
           npm run test:chat
+          npm run test:logbook
           npm run check:case
           npm run check:parity -- --release
 

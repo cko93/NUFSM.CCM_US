@@ -11,3 +11,7 @@ if (configuredOrigin.trim() !== configuredOrigin
 
 export const chatEndpoint = new URL('/', configuredOrigin).href;
 export const quizEndpoint = new URL('/quiz', configuredOrigin).href;
+// Case Logbook / Competency Registry API base. Must stay byte-identical to the PR 0 page's
+// default ("https://ultrasoundguru.codykoress.workers.dev/api"): the offline session cache
+// fingerprints it.
+export const apiEndpoint = new URL('/api', configuredOrigin).href;
