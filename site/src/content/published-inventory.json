@@ -13,10 +13,9 @@
       "confirmed": true,
       "confirmedDate": "2026-12-15",
       "files": [
-        "case-logbook.html",
         "competency-dashboard.html"
       ],
-      "notes": "Owner confirmed phase-1 exception: both legacy apps remain strictly byte-for-byte unchanged with no back-to-curriculum link until phase-2 rebuilds (PRs 9-10)."
+      "notes": "Owner confirmed phase-1 exception: the legacy apps remain strictly byte-for-byte unchanged with no back-to-curriculum link until their phase-2 rebuilds (PRs 9-10). case-logbook.html left this exception when PR 9 rebuilt it in Astro at the same URL."
     },
     "riskGateRoute": {
       "disposition": "drop-approved",

@@ -287,8 +287,8 @@ export async function reviewModuleBuilds(dist, selected) {
     countModules().then(checkCounts),
     Promise.all([
       identityViolations(new URL('src/', site)),
-      // Phase-1 unchanged legacy apps retain their original CSS comments until their phase-2 rebuild.
-      identityViolations(dist, new Set(['case-logbook.html', 'competency-dashboard.html'])),
+      // The unchanged legacy registry keeps its original CSS comments until its phase-2 rebuild (PR 10).
+      identityViolations(dist, new Set(['competency-dashboard.html'])),
     ]).then((matches) => matches.flat()),
   ]);
   const htmlByPath = new Map(await Promise.all(modules.map(async ({ stem }) => {

@@ -13,8 +13,15 @@ const repoDir = fileURLToPath(repository);
 const base = `${config.base.replace(/\/$/, '')}/`;
 const origin = 'https://static.invalid';
 const expectedPagefindPages = 12;
+// case-logbook.html was rebuilt in Astro by PR 9; only the registry is still a legacy copy.
+const legacyApps = ['competency-dashboard.html'];
+const appRoutes = ['case-logbook.html', 'competency-dashboard.html'];
+// The rebuilt logbook must keep reading and writing the PR 0 storage contract (rollback target).
+const logbookStorageMarkers = [
+  'nufsm-access-code', 'nufsm-api-url', 'nufsm-lb-held-v3', 'nufsm-lb-session-v3', 'nufsm-lb-cache-v3:',
+  'nufsm-lb-me-v2', 'nufsm-lb-cache-v2', 'nufsm-lb-queue-v2', 'Retry-After',
+];
 const pinnedLegacyAppLfSha256 = {
-  'case-logbook.html': 'ec6ea7db50da7d59787328d4eceabcb44ee0dba429d92b1593963084d5b328f2',
   'competency-dashboard.html': '06fc40c903abc31f98a7d95964694028644582dbde738cf8c2405271ba5d2741',
 };
 const allowedDispositions = new Set(['drop-pending-owner-signoff', 'drop-approved', 'keep']);
@@ -101,10 +108,10 @@ export async function checkParity({ release = false } = {}) {
   if (release) {
     const exceptions = inventory.phase1Exceptions;
     const noReturn = exceptions?.legacyAppsNoReturnLink;
-    const expectedFiles = ['case-logbook.html', 'competency-dashboard.html'];
+    const expectedFiles = [...legacyApps];
     const listedFiles = Array.isArray(noReturn?.files) ? [...noReturn.files].sort() : [];
     if (noReturn?.confirmed !== true || JSON.stringify(listedFiles) !== JSON.stringify(expectedFiles)) {
-      errors.push('Release gate: published-inventory.json must confirm phase1Exceptions.legacyAppsNoReturnLink for ["case-logbook.html", "competency-dashboard.html"].');
+      errors.push(`Release gate: published-inventory.json must confirm phase1Exceptions.legacyAppsNoReturnLink for ${JSON.stringify(expectedFiles)}.`);
     }
     if (exceptions?.riskGateRoute?.disposition !== 'drop-approved') {
       errors.push('Release gate: published-inventory.json must record phase1Exceptions.riskGateRoute.disposition as "drop-approved".');
@@ -113,7 +120,7 @@ export async function checkParity({ release = false } = {}) {
 
   // 2. Verify unchanged legacy app copies (byte-for-byte + unconditional pinned LF SHA-256 + excluded from Pagefind).
   const appHashes = {};
-  for (const app of ['case-logbook.html', 'competency-dashboard.html']) {
+  for (const app of legacyApps) {
     const publicBuf = await readFile(join(publicDir, app));
     const distBuf = await readFile(join(distDir, app));
     if (!publicBuf.equals(distBuf)) {
@@ -134,25 +141,32 @@ export async function checkParity({ release = false } = {}) {
     }
 
     const rootBuf = await readFile(join(repoDir, app));
-    if (app === 'competency-dashboard.html') {
-      if (!normalizeLf(publicBuf).equals(normalizeLf(rootBuf))) {
-        errors.push(`site/public/${app} differs from root ${app}.`);
-      }
-    } else {
-      for (const marker of ['nufsm-lb-held-v3', 'nufsm-lb-session-v3', 'nufsm-lb-cache-v3:', 'mutationId', 'Retry-After']) {
-        if (!html.includes(marker)) {
-          errors.push(`dist/${app} is missing PR 0 held-queue marker "${marker}".`);
-        }
-      }
-      const rootHasPr0 = rootBuf.toString('utf8').includes('nufsm-lb-held-v3');
-      if (rootHasPr0) {
-        if (!normalizeLf(publicBuf).equals(normalizeLf(rootBuf))) {
-          errors.push(`site/public/${app} differs from PR-0-updated root ${app}.`);
-        }
-      } else if (release) {
-        errors.push('Release gate: root case-logbook.html does not yet include PR 0 (nufsm-lb-held-v3). Merge PR 0 first.');
-      }
+    if (!normalizeLf(publicBuf).equals(normalizeLf(rootBuf))) {
+      errors.push(`site/public/${app} differs from root ${app}.`);
     }
+  }
+
+  // 2b. The rebuilt Astro logbook: no legacy copy, a client:load app island, the PR 0 storage
+  // contract in its shipped JS, and no generic-prefix regressions in export names.
+  if (await fileExists(join(publicDir, 'case-logbook.html'))) {
+    errors.push('site/public/case-logbook.html must be removed: src/pages/case-logbook.astro now builds that URL.');
+  }
+  if (await fileExists(join(repoDir, 'case-logbook.html'))) {
+    errors.push('Root case-logbook.html must be removed: the Astro page is the only logbook source.');
+  }
+  if (distSet.has('case-logbook.html')) {
+    const html = await readFile(join(distDir, 'case-logbook.html'), 'utf8');
+    if (!/<astro-island[^>]*client="load"/.test(html)) errors.push('dist/case-logbook.html must hydrate the Logbook island with client:load.');
+    if (!html.includes('data-astryx-theme="neutral"')) errors.push('dist/case-logbook.html must use the Neutral theme shell.');
+    if (html.includes('data-pagefind-body')) errors.push('dist/case-logbook.html must stay out of Pagefind.');
+    const scripts = await Promise.all(distFiles.filter((file) => file.endsWith('.js'))
+      .map((file) => readFile(join(distDir, file), 'utf8')));
+    const shipped = scripts.join('\n');
+    for (const marker of logbookStorageMarkers) {
+      if (!shipped.includes(marker)) errors.push(`Built logbook JS is missing storage-contract marker "${marker}".`);
+    }
+    if (/nufsm-pocus-logbook-/.test(shipped)) errors.push('Built logbook JS still uses the institutional export prefix nufsm-pocus-logbook-.');
+    if (!shipped.includes('pocus-logbook-')) errors.push('Built logbook JS is missing the generic export prefix pocus-logbook-.');
   }
 
   // 3. Verify Pagefind indexed exclusively the 12 curriculum pages (single language 'en').
@@ -256,7 +270,7 @@ export async function checkParity({ release = false } = {}) {
   }
 
   // 5. Internal link, asset, fragment, and Pagefind body check across all Astro-built HTML pages.
-  const astroPages = distFiles.filter((file) => file.endsWith('.html') && !['case-logbook.html', 'competency-dashboard.html'].includes(file));
+  const astroPages = distFiles.filter((file) => file.endsWith('.html') && !legacyApps.includes(file));
   const idsByPath = new Map();
   const parsedByPath = new Map();
   const indexedPages = [];
@@ -297,7 +311,7 @@ export async function checkParity({ release = false } = {}) {
         errors.push(`${file}: broken local ${kind} ${rawRef} -> missing dist/${targetRel}`);
         return;
       }
-      if (kind === 'href' && (targetRel === 'case-logbook.html' || targetRel === 'competency-dashboard.html')) {
+      if (kind === 'href' && appRoutes.includes(targetRel) && targetRel !== file) {
         appLinksFound.add(targetRel);
       }
       if (kind === 'href' && target.hash && idsByPath.has(targetRel)) {
@@ -318,7 +332,7 @@ export async function checkParity({ release = false } = {}) {
     }
   }
 
-  for (const app of ['case-logbook.html', 'competency-dashboard.html']) {
+  for (const app of appRoutes) {
     if (!appLinksFound.has(app)) errors.push(`Curriculum pages do not link to ${app}.`);
   }
 
