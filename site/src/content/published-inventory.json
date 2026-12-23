@@ -12,10 +12,8 @@
     "legacyAppsNoReturnLink": {
       "confirmed": true,
       "confirmedDate": "2026-12-15",
-      "files": [
-        "competency-dashboard.html"
-      ],
-      "notes": "Owner confirmed phase-1 exception: the legacy apps remain strictly byte-for-byte unchanged with no back-to-curriculum link until their phase-2 rebuilds (PRs 9-10). case-logbook.html left this exception when PR 9 rebuilt it in Astro at the same URL."
+      "files": [],
+      "notes": "Closed. The phase-1 exception let the legacy apps ship byte-for-byte unchanged with no back-to-curriculum link until their phase-2 rebuilds. PR 9 rebuilt case-logbook.html and PR 10 rebuilt competency-dashboard.html in Astro at the same URLs, so no file is excepted."
     },
     "riskGateRoute": {
       "disposition": "drop-approved",

@@ -8,7 +8,7 @@ export interface LogDomain {
   views: readonly string[];
 }
 
-// Must mirror competency-dashboard.html FRAMEWORK and the Worker's VALID_DOMAINS.
+// Must mirror FRAMEWORK in ../registry/framework.ts and the Worker's VALID_DOMAINS.
 export const domains: readonly LogDomain[] = [
   {
     id: 'echo', name: 'Basic Critical Care Echocardiography', shortName: 'Echo', scanTarget: 30,

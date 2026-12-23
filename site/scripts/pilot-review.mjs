@@ -1,5 +1,5 @@
 import { mkdir, readdir, stat, writeFile } from 'node:fs/promises';
-import { join, relative } from 'node:path';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parse } from 'parse5';
 import { checkCounts, countModules, total } from './module-counts.mjs';
@@ -138,14 +138,11 @@ function checkIds(nodes, inventory, errors) {
   }
 }
 
-async function identityViolations(root, exemptRelative = new Set()) {
+async function identityViolations(root) {
   const matches = [];
-  const rootPath = root instanceof URL ? fileURLToPath(root) : root;
   for (const file of await readdir(root, { recursive: true, withFileTypes: true })) {
     if (!file.isFile() || !/\.(?:html|mdx?|[cm]?[jt]sx?|json|css|svg|astro|txt|xml)$/i.test(file.name)) continue;
     const path = `${file.parentPath}/${file.name}`;
-    const rel = relative(rootPath, path).replaceAll('\\', '/');
-    if (exemptRelative.has(rel)) continue;
     if (/northwestern/i.test(await readText(path))) matches.push(path);
   }
   return matches;
@@ -287,8 +284,7 @@ export async function reviewModuleBuilds(dist, selected) {
     countModules().then(checkCounts),
     Promise.all([
       identityViolations(new URL('src/', site)),
-      // The unchanged legacy registry keeps its original CSS comments until its phase-2 rebuild (PR 10).
-      identityViolations(dist, new Set(['competency-dashboard.html'])),
+      identityViolations(dist),
     ]).then((matches) => matches.flat()),
   ]);
   const htmlByPath = new Map(await Promise.all(modules.map(async ({ stem }) => {

@@ -8,10 +8,11 @@ import config from '../astro.config.mjs';
 import { moduleGroups } from '../src/lib/modules.ts';
 
 const dist = fileURLToPath(new URL('../dist/', import.meta.url));
-const publicDir = fileURLToPath(new URL('../public/', import.meta.url));
-const legacyAppRoutes = new Set(['competency-dashboard.html']);
 // Rebuilt apps hydrate on load, so their client:load islands count as initial JS.
-const appRoutes = new Map([['case-logbook.html', 220 * 1024]]);
+const appRoutes = new Map([
+  ['case-logbook.html', { cap: 220 * 1024, name: 'Logbook', dialogs: 'ConfirmDialogs', dialogsLabel: 'confirm dialogs' }],
+  ['competency-dashboard.html', { cap: 250 * 1024, name: 'Registry', dialogs: 'RegistryDialogs', dialogsLabel: 'dialogs' }],
+]);
 const origin = 'https://static.invalid';
 const base = `${config.base.replace(/\/$/, '')}/`;
 const cssCap = 60 * 1024;
@@ -91,8 +92,8 @@ const measureChat = (route, initial, inlineModules, options) =>
   measureDeferredEntry(route, initial, inlineModules, 'Chat assistant', /(?:^|\/)ChatAssistant[.-][^/]+\.js$/, options);
 
 // Export/import helpers load on first use; they must stay out of the initial app bundle.
-const measureTransfer = (route, initial, inlineModules) =>
-  measureDeferredEntry(route, initial, inlineModules, 'Logbook export/import', /(?:^|\/)transfer[.-][^/]+\.js$/, { sharesRuntime: true });
+const measureTransfer = (route, initial, inlineModules, name) =>
+  measureDeferredEntry(route, initial, inlineModules, `${name} export/import`, /(?:^|\/)transfer[.-][^/]+\.js$/, { sharesRuntime: true });
 
 function importedStylesheets(source) {
   const css = source.replace(/\/\*[\s\S]*?\*\//g, '');
@@ -135,23 +136,6 @@ async function measureRoute(path) {
   const rawBuffer = await readFile(path);
   const html = parseHtml(rawBuffer.toString('utf8'));
 
-  if (legacyAppRoutes.has(file)) {
-    const sourceBuffer = await readFile(join(publicDir, file));
-    if (!rawBuffer.equals(sourceBuffer)) {
-      throw new Error(`dist/${file} differs from public/${file}; legacy apps must be copied byte-for-byte.`);
-    }
-    let inlineCss = 0;
-    let inlineJs = 0;
-    for (const node of elements(html)) {
-      if (node.tagName === 'style') inlineCss += gzipBytes(text(node));
-      if (node.tagName === 'script' && !node.attrs.some(({ name }) => name === 'src')) {
-        inlineJs += gzipBytes(text(node));
-      }
-    }
-    console.log(`${route}: ${kib(inlineCss)} KiB inline CSS, ${kib(inlineJs)} KiB inline JS (unchanged phase-1 app baseline; ${kib(gzipBytes(rawBuffer))} KiB total gzip)`);
-    return;
-  }
-
   const css = new Set();
   const initial = new Set();
   const inlineModules = [];
@@ -190,8 +174,8 @@ async function measureRoute(path) {
     if (node.tagName === 'astro-island' && attrs['component-url']) islands.push(attrs);
   }
   for (const href of scriptPreloads) await addAsset(href, url, 'script', initial);
-  const appCap = appRoutes.get(file);
-  if (appCap !== undefined) {
+  const app = appRoutes.get(file);
+  if (app) {
     const loaded = islands.filter((island) => island.client === 'load');
     if (!loaded.length) throw new Error(`${route} must hydrate its app island with client:load.`);
     for (const island of loaded) {
@@ -212,13 +196,14 @@ async function measureRoute(path) {
     assertBudget(`${route} initial JS`, initialBytes, 20 * 1024);
     await measureQuiz(route, initial, inlineModules);
   }
-  if (appCap !== undefined) {
-    assertBudget(`${route} initial JS`, initialBytes, appCap);
+  if (app) {
+    assertBudget(`${route} initial JS`, initialBytes, app.cap);
     const islandSources = [...initial].map((chunk) => [chunk, assets.get(chunk).source]);
-    await measureTransfer(route, initial, [...inlineModules, ...islandSources]);
-    await measureDeferredEntry(route, initial, [...inlineModules, ...islandSources], 'Logbook confirm dialogs', /(?:^|\/)ConfirmDialogs[.-][^/]+\.js$/, { sharesRuntime: true });
+    await measureTransfer(route, initial, [...inlineModules, ...islandSources], app.name);
+    await measureDeferredEntry(route, initial, [...inlineModules, ...islandSources], `${app.name} ${app.dialogsLabel}`,
+      new RegExp(`(?:^|/)${app.dialogs}[.-][^/]+\\.js$`), { sharesRuntime: true });
   }
-  await measureChat(route, initial, inlineModules, { sharesRuntime: appCap !== undefined });
+  await measureChat(route, initial, inlineModules, { sharesRuntime: Boolean(app) });
   if (initial.has(new URL(searchEntry, origin).href)) {
     throw new Error(`${route} loads Pagefind before search intent.`);
   }

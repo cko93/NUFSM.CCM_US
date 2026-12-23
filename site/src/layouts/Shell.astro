@@ -23,7 +23,7 @@ const search = siteUrl('search.html');
 const primaryLinks = [
   { label: 'Curriculum', href: home, current: onHome, active: onModule },
   { label: 'Case Logbook', href: siteAssetUrl('case-logbook.html'), current: path === siteAssetUrl('case-logbook.html') || path === siteUrl('case-logbook.html') },
-  { label: 'Competency Registry', href: siteAssetUrl('competency-dashboard.html') },
+  { label: 'Competency Registry', href: siteAssetUrl('competency-dashboard.html'), current: path === siteAssetUrl('competency-dashboard.html') || path === siteUrl('competency-dashboard.html') },
 ];
 const secondaryLinks = [
   { label: 'About', href: siteUrl('about.html') },

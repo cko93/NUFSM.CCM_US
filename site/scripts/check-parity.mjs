@@ -13,20 +13,15 @@ const repoDir = fileURLToPath(repository);
 const base = `${config.base.replace(/\/$/, '')}/`;
 const origin = 'https://static.invalid';
 const expectedPagefindPages = 12;
-// case-logbook.html was rebuilt in Astro by PR 9; only the registry is still a legacy copy.
-const legacyApps = ['competency-dashboard.html'];
 const appRoutes = ['case-logbook.html', 'competency-dashboard.html'];
 // The rebuilt logbook must keep reading and writing the PR 0 storage contract (rollback target).
 const logbookStorageMarkers = [
   'nufsm-access-code', 'nufsm-api-url', 'nufsm-lb-held-v3', 'nufsm-lb-session-v3', 'nufsm-lb-cache-v3:',
   'nufsm-lb-me-v2', 'nufsm-lb-cache-v2', 'nufsm-lb-queue-v2', 'Retry-After',
 ];
-const pinnedLegacyAppLfSha256 = {
-  'competency-dashboard.html': '06fc40c903abc31f98a7d95964694028644582dbde738cf8c2405271ba5d2741',
-};
+// The rebuilt registry keeps the legacy page's storage keys and uses a generic export prefix.
+const registryStorageMarkers = ['nufsm-faculty-code', 'nufsm-api-url', 'pocus-registry-'];
 const allowedDispositions = new Set(['drop-pending-owner-signoff', 'drop-approved', 'keep']);
-
-const normalizeLf = (buf) => Buffer.from(buf.toString('utf8').replace(/\r\n/g, '\n'), 'utf8');
 
 async function listFiles(root) {
   const entries = await readdir(root, { recursive: true, withFileTypes: true }).catch((error) => {
@@ -86,7 +81,7 @@ export async function checkParity({ release = false } = {}) {
   const docsFiles = [...baseline.files.keys()];
   const docsSet = new Set(docsFiles);
 
-  // 1. Required physical public routes + both unchanged legacy apps.
+  // 1. Required physical public routes, including both rebuilt apps.
   const curriculumPages = [
     'index.html',
     'about.html',
@@ -108,7 +103,7 @@ export async function checkParity({ release = false } = {}) {
   if (release) {
     const exceptions = inventory.phase1Exceptions;
     const noReturn = exceptions?.legacyAppsNoReturnLink;
-    const expectedFiles = [...legacyApps];
+    const expectedFiles = [];
     const listedFiles = Array.isArray(noReturn?.files) ? [...noReturn.files].sort() : [];
     if (noReturn?.confirmed !== true || JSON.stringify(listedFiles) !== JSON.stringify(expectedFiles)) {
       errors.push(`Release gate: published-inventory.json must confirm phase1Exceptions.legacyAppsNoReturnLink for ${JSON.stringify(expectedFiles)}.`);
@@ -118,55 +113,31 @@ export async function checkParity({ release = false } = {}) {
     }
   }
 
-  // 2. Verify unchanged legacy app copies (byte-for-byte + unconditional pinned LF SHA-256 + excluded from Pagefind).
-  const appHashes = {};
-  for (const app of legacyApps) {
-    const publicBuf = await readFile(join(publicDir, app));
-    const distBuf = await readFile(join(distDir, app));
-    if (!publicBuf.equals(distBuf)) {
-      errors.push(`dist/${app} differs from site/public/${app}; must be copied byte-for-byte.`);
+  // 2. The rebuilt Astro apps: no legacy copy, a client:load app island, the storage contract in
+  // their shipped JS, and no institutional export names.
+  const scripts = await Promise.all(distFiles.filter((file) => file.endsWith('.js'))
+    .map((file) => readFile(join(distDir, file), 'utf8')));
+  const shipped = scripts.join('\n');
+  for (const app of [
+    { file: 'case-logbook.html', name: 'Logbook', page: 'src/pages/case-logbook.astro', markers: logbookStorageMarkers, prefix: 'pocus-logbook-' },
+    { file: 'competency-dashboard.html', name: 'Registry', page: 'src/pages/competency-dashboard.astro', markers: registryStorageMarkers, prefix: 'pocus-registry-' },
+  ]) {
+    if (await fileExists(join(publicDir, app.file))) {
+      errors.push(`site/public/${app.file} must be removed: ${app.page} now builds that URL.`);
     }
-    const html = distBuf.toString('utf8');
-    if (html.includes('data-pagefind-body')) {
-      errors.push(`dist/${app} must not carry data-pagefind-body (app routes stay out of Pagefind).`);
+    if (await fileExists(join(repoDir, app.file))) {
+      errors.push(`Root ${app.file} must be removed: the Astro page is the only source.`);
     }
-    appHashes[app] = {
-      bytes: distBuf.byteLength,
-      sha256: sha256Buffer(distBuf),
-      lfSha256: sha256Buffer(normalizeLf(distBuf)),
-    };
-    const pinnedHash = pinnedLegacyAppLfSha256[app];
-    if (appHashes[app].lfSha256 !== pinnedHash) {
-      errors.push(`dist/${app} LF SHA-256 (${appHashes[app].lfSha256}) does not match pinned phase-1 blob (${pinnedHash}).`);
+    if (!distSet.has(app.file)) continue;
+    const html = await readFile(join(distDir, app.file), 'utf8');
+    if (!/<astro-island[^>]*client="load"/.test(html)) errors.push(`dist/${app.file} must hydrate the ${app.name} island with client:load.`);
+    if (!html.includes('data-astryx-theme="neutral"')) errors.push(`dist/${app.file} must use the Neutral theme shell.`);
+    if (html.includes('data-pagefind-body')) errors.push(`dist/${app.file} must stay out of Pagefind.`);
+    for (const marker of app.markers) {
+      if (!shipped.includes(marker)) errors.push(`Built ${app.name} JS is missing storage-contract marker "${marker}".`);
     }
-
-    const rootBuf = await readFile(join(repoDir, app));
-    if (!normalizeLf(publicBuf).equals(normalizeLf(rootBuf))) {
-      errors.push(`site/public/${app} differs from root ${app}.`);
-    }
-  }
-
-  // 2b. The rebuilt Astro logbook: no legacy copy, a client:load app island, the PR 0 storage
-  // contract in its shipped JS, and no generic-prefix regressions in export names.
-  if (await fileExists(join(publicDir, 'case-logbook.html'))) {
-    errors.push('site/public/case-logbook.html must be removed: src/pages/case-logbook.astro now builds that URL.');
-  }
-  if (await fileExists(join(repoDir, 'case-logbook.html'))) {
-    errors.push('Root case-logbook.html must be removed: the Astro page is the only logbook source.');
-  }
-  if (distSet.has('case-logbook.html')) {
-    const html = await readFile(join(distDir, 'case-logbook.html'), 'utf8');
-    if (!/<astro-island[^>]*client="load"/.test(html)) errors.push('dist/case-logbook.html must hydrate the Logbook island with client:load.');
-    if (!html.includes('data-astryx-theme="neutral"')) errors.push('dist/case-logbook.html must use the Neutral theme shell.');
-    if (html.includes('data-pagefind-body')) errors.push('dist/case-logbook.html must stay out of Pagefind.');
-    const scripts = await Promise.all(distFiles.filter((file) => file.endsWith('.js'))
-      .map((file) => readFile(join(distDir, file), 'utf8')));
-    const shipped = scripts.join('\n');
-    for (const marker of logbookStorageMarkers) {
-      if (!shipped.includes(marker)) errors.push(`Built logbook JS is missing storage-contract marker "${marker}".`);
-    }
-    if (/nufsm-pocus-logbook-/.test(shipped)) errors.push('Built logbook JS still uses the institutional export prefix nufsm-pocus-logbook-.');
-    if (!shipped.includes('pocus-logbook-')) errors.push('Built logbook JS is missing the generic export prefix pocus-logbook-.');
+    if (shipped.includes(`nufsm-${app.prefix}`)) errors.push(`Built ${app.name} JS still uses the institutional export prefix nufsm-${app.prefix}.`);
+    if (!shipped.includes(app.prefix)) errors.push(`Built ${app.name} JS is missing the generic export prefix ${app.prefix}.`);
   }
 
   // 3. Verify Pagefind indexed exclusively the 12 curriculum pages (single language 'en').
@@ -270,7 +241,7 @@ export async function checkParity({ release = false } = {}) {
   }
 
   // 5. Internal link, asset, fragment, and Pagefind body check across all Astro-built HTML pages.
-  const astroPages = distFiles.filter((file) => file.endsWith('.html') && !legacyApps.includes(file));
+  const astroPages = distFiles.filter((file) => file.endsWith('.html'));
   const idsByPath = new Map();
   const parsedByPath = new Map();
   const indexedPages = [];
@@ -346,15 +317,8 @@ export async function checkParity({ release = false } = {}) {
     '',
     `- **Built artifact (\`site/dist/\`):** ${distDigest.fileCount} files, ${distDigest.totalBytes.toLocaleString()} bytes, SHA-256 \`${distDigest.sha256}\``,
     `- **Rollback baseline (\`${baseline.tag}:docs\`, committed manifest):** ${baseline.fileCount} files, ${baseline.totalBytes.toLocaleString()} bytes, SHA-256 \`${baseline.sha256}\``,
-    `- **Pagefind index:** ${expectedPagefindPages} curriculum pages indexed (legacy apps and search excluded; risk-gate.html dropped before cutover)`,
+    `- **Pagefind index:** ${expectedPagefindPages} curriculum pages indexed (apps and search excluded; risk-gate.html dropped before cutover)`,
     `- **Rollback snapshot inventory:** ${retainedCount} retained at identical paths (including ${inventory.unembeddedPublishedMedia.filter((item) => item.disposition === 'keep').length} owner-kept unembedded media files), ${replacedCount} replaced by Astro/Pagefind runtime, ${inventory.unembeddedPublishedMedia.filter((item) => item.disposition !== 'keep').length} unembedded media files dropped`,
-    `- **Phase-1 legacy app exception:** ${inventory.phase1Exceptions?.legacyAppsNoReturnLink?.confirmed ? 'owner-confirmed (no back-to-curriculum links in byte-for-byte legacy apps until phase 2)' : 'unconfirmed'}`,
-    '',
-    '## Unchanged legacy apps (phase 1)',
-    '',
-    '| File | Bytes | SHA-256 (working tree) | SHA-256 (LF normalized) |',
-    '| --- | ---: | --- | --- |',
-    ...Object.entries(appHashes).map(([file, info]) => `| \`${file}\` | ${info.bytes.toLocaleString()} | \`${info.sha256}\` | \`${info.lfSha256}\` |`),
     '',
     '## Unembedded published media dispositions',
     '',
