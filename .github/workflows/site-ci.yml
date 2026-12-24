@@ -5,14 +5,12 @@ on:
     paths:
       - 'site/**'
       - 'modules/**'
-      - 'competency-dashboard.html'
       - '.github/workflows/site-ci.yml'
       - '.github/workflows/deploy-pages.yml'
   push:
     paths:
       - 'site/**'
       - 'modules/**'
-      - 'competency-dashboard.html'
       - '.github/workflows/site-ci.yml'
       - '.github/workflows/deploy-pages.yml'
 
@@ -46,6 +44,7 @@ jobs:
       - run: npm run test:quiz
       - run: npm run test:chat
       - run: npm run test:logbook
+      - run: npm run test:registry
       - run: npm run check:case
       - run: npm run check:parity
       # The Quarto docs/ rollback snapshot lives only at its tag; confirm it is still restorable
