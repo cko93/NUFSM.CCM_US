@@ -296,6 +296,7 @@ export async function checkParity({ release = false } = {}) {
     for (const node of nodes) {
       if (node.tagName === 'a' && hasAttr(node, 'href')) checkLocalRef(attr(node, 'href'), 'href');
       if (node.tagName === 'img' && hasAttr(node, 'src')) checkLocalRef(attr(node, 'src'), 'img[src]');
+      if (hasAttr(node, 'data-clip-src')) checkLocalRef(attr(node, 'data-clip-src'), 'data-clip-src');
       if (node.tagName === 'script' && hasAttr(node, 'src')) checkLocalRef(attr(node, 'src'), 'script[src]');
       if (node.tagName === 'link' && hasAttr(node, 'href') && (attr(node, 'rel') ?? '').toLowerCase().split(/\s+/).includes('stylesheet')) {
         checkLocalRef(attr(node, 'href'), 'stylesheet');

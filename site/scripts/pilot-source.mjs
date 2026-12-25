@@ -58,13 +58,23 @@ export function textContent(node) {
 
 export const decodeHtml = (value) => textContent(parseFragment(value));
 export const assetPath = (directory, file) => ['modules', directory, file].map((s) => encodeURIComponent(s).replace(/%2B/gi, '+')).join('/');
+export const posterFile = (file) => file.replace(/\.gif$/i, '.webp');
+export const posterPath = (file) => assetPath('posters', posterFile(file));
+export const clickToPlayPilotStems = new Set(['02-lv']);
 
 export function mdxMedia(source, label) {
   return [...source.matchAll(/<(Clip|Figure)\b((?:"[^"]*"|'[^']*'|[^"'<>])*)>/g)].map((match) => {
     const [, component, props] = match;
-    const file = /(?:^|\s)file="([^"]+)"/.exec(props)?.[1];
-    const alt = /(?:^|\s)alt="([^"]+)"/.exec(props)?.[1];
-    const folder = /(?:^|\s)directory="([^"]+)"/.exec(props)?.[1];
+    const attrs = new Map();
+    for (const attrMatch of props.matchAll(/([A-Za-z_][\w-]*)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|\{([^}]*)\}))?/g)) {
+      const [, name, dq, sq, expr] = attrMatch;
+      attrs.set(name, dq ?? sq ?? (expr !== undefined ? expr.trim() : true));
+    }
+    const file = typeof attrs.get('file') === 'string' ? attrs.get('file') : undefined;
+    const alt = typeof attrs.get('alt') === 'string' ? attrs.get('alt') : undefined;
+    const folder = typeof attrs.get('directory') === 'string' ? attrs.get('directory') : undefined;
+    const rawClickToPlay = attrs.get('clickToPlay');
+    const clickToPlay = component === 'Clip' && (rawClickToPlay === true || rawClickToPlay === 'true');
     if (!file || !alt?.trim() || (folder && !['gifs', 'images'].includes(folder))) {
       const line = source.slice(0, match.index).split('\n').length;
       throw new Error(`${label}:${line}: media needs literal file and alt props and a valid directory.`);
@@ -74,6 +84,7 @@ export function mdxMedia(source, label) {
       directory: component === 'Clip' ? 'gifs' : folder ?? 'images',
       file: decodeHtml(file),
       alt: decodeHtml(alt),
+      clickToPlay,
     };
   });
 }
