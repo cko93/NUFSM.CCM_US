@@ -34,7 +34,7 @@ Use a **high-frequency linear probe (7–15 MHz)** — the veins are superficial
 ### Common femoral vein
 
 ::: {.callout-tip}
-CFV acquisition — femoral triangle anatomy, compression technique, distinguishing vein from artery.
+**Acquisition checklist:** In the transverse femoral triangle just below the inguinal ligament, identify the medial common femoral vein next to the pulsatile common femoral artery, locate the saphenofemoral junction, and apply firm perpendicular compression every 1–2 cm until the venous walls fully coapt.
 :::
 
 **Probe placement:** Transverse plane, in the femoral triangle, just below the inguinal ligament. The common femoral artery and vein appear side by side. The vein is medial, larger, and more compressible. Color Doppler shows phasic venous flow in the vein.
@@ -48,7 +48,7 @@ CFV acquisition — femoral triangle anatomy, compression technique, distinguish
 ### Femoral vein (thigh)
 
 ::: {.callout-tip}
-Femoral vein in the thigh — superficial femoral vein (misnomer: it is a deep vein), compression at mid-thigh.
+<img src="gifs/DVT - Superficial Femoral Vein.gif" style="width:100%; border-radius:4px;" alt="Superficial femoral vein in the thigh — non-compressible deep vein adjacent to the pulsatile artery"/>
 :::
 
 **Probe placement:** Continue distally from the CFV, following the femoral (superficial femoral) vein through the thigh to Hunter's canal. This portion is sometimes called the "superficial femoral vein" — a misnomer that has caused undertreatment, because it is actually a deep vein and DVT here carries the same PE risk as proximal DVT.
@@ -58,7 +58,9 @@ Femoral vein in the thigh — superficial femoral vein (misnomer: it is a deep v
 ### Popliteal vein
 
 ::: {.callout-tip}
-Popliteal fossa acquisition — popliteal vein posterior to the artery, compression technique in the knee-flexed position.
+<img src="gifs/Popliteal Compression Test.gif" style="width:100%; border-radius:4px;" alt="Popliteal fossa compression test — superficial popliteal vein fully collapsing anterior to the popliteal artery"/>
+
+<img src="gifs/Popliteal Vasculature - Doppler.gif" style="width:100%; border-radius:4px;" alt="Popliteal vasculature with color Doppler differentiating the deep pulsatile artery from the superficial vein"/>
 :::
 
 **Probe placement:** Popliteal fossa, transverse plane. The popliteal artery is deep (anterior on the image) and the popliteal vein is superficial (posterior on the image). Compress from the popliteal crease proximally to where the vein bifurcates into the calf veins (tibial and peroneal). Calf DVT is not routinely assessed in basic two-point CUS.
@@ -68,7 +70,7 @@ Popliteal fossa acquisition — popliteal vein posterior to the artery, compress
 ## 3. Normal & normal variants
 
 ::: {.callout-tip}
-Normal two-point compression — CFV and popliteal vein fully compressing to zero diameter. Color Doppler augmentation. Spontaneous phasic venous flow.
+<img src="gifs/Popliteal Compression Test.gif" style="width:100%; border-radius:4px;" alt="Normal venous compression — popliteal vein walls coapting completely under probe pressure"/>
 :::
 
 ### Normal compressibility
@@ -100,9 +102,9 @@ A normal vein walls coapt completely with gentle-to-moderate probe pressure. The
 ### Non-compressible vein — acute DVT
 
 ::: {.callout-tip}
-- Non-compressible CFV — vein fails to collapse with firm probe pressure
-- Echogenic thrombus within the vein lumen
-- Anechoic (fresh) thrombus — non-compressible but nearly invisible without compression
+<img src="gifs/DVT - Left Common Femoral Vein.gif" style="width:100%; border-radius:4px;" alt="Non-compressible left common femoral vein with acute DVT adjacent to the pulsatile femoral artery"/>
+
+<img src="gifs/M8 Case 1 Non-compressible CFV — echogenic thrombus.gif" style="width:100%; border-radius:4px;" alt="Common femoral vein with echogenic intraluminal thrombus failing to collapse with compression"/>
 :::
 
 A vein that does not fully collapse under firm probe pressure contains thrombus. The diagnosis of DVT requires non-compressibility — not the visual appearance of thrombus in the lumen.
@@ -130,7 +132,7 @@ A vein that does not fully collapse under firm probe pressure contains thrombus.
 ### Partial compressibility
 
 ::: {.callout-tip}
-Partial non-compressibility — vein compressed but not fully coaptated, residual lumen visible.
+<img src="gifs/M8 Case 3 Partially compressible CFV — catheter-associated DVT.gif" style="width:100%; border-radius:4px;" alt="Partially compressible common femoral vein with residual non-collapsing lumen"/>
 :::
 
 Partial non-compressibility indicates thrombus that does not fully occlude the vein. The vein compresses but a residual lumen remains visible.
@@ -146,7 +148,7 @@ Partial non-compressibility indicates thrombus that does not fully occlude the v
 ### Absent augmentation
 
 ::: {.callout-tip}
-Absent augmentation — calf compression fails to increase flow at the femoral level.
+**Doppler pearl:** Place color or pulsed-wave Doppler over the femoral or popliteal vein and gently squeeze the distal calf. A brisk forward flow surge confirms patency between the squeeze site and the probe; blunted or absent augmentation raises concern for intervening venous obstruction.
 :::
 
 When distal compression produces no augmentation of proximal flow, there is obstruction between the compression point and the probe. This suggests DVT between the two locations.

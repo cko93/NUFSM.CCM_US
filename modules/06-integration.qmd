@@ -70,7 +70,9 @@ The table below maps common ICU presentations to their echo phenotype. These are
 *The exam doesn't always give you a clean answer.*
 
 ::: {.callout-tip}
-Mixed shock state — reduced EF with small IVC; how to interpret and what to do.
+<img src="gifs/Reduced Ejection Fraction (Parasternal Long Axis View).gif" style="width:100%; border-radius:4px;" alt="Mixed shock example — reduced left ventricular ejection fraction in parasternal long axis"/>
+
+<img src="gifs/M5 Case 1 Small collapsible IVC — hypovolemia.gif" style="width:100%; border-radius:4px;" alt="Mixed shock example — small collapsible IVC suggesting low right-sided filling pressure"/>
 :::
 
 Common conflicting scenarios and how to reason through them:
@@ -94,7 +96,7 @@ A large effusion and plethoric IVC may have several explanations. Absence of vis
 *Echo is not a one-time test.*
 
 ::: {.callout-tip}
-Before/after comparison — echo before and after 1 L fluid bolus in a patient with septic shock.
+<img src="gifs/Pre- and Post-Pericardiocentesis.gif" style="width:100%; border-radius:4px;" alt="Serial exam comparison — subcostal view of cardiac tamponade before and after pericardiocentesis showing resolution of effusion and chamber collapse"/>
 :::
 
 The true power of bedside echo in critical care is the ability to perform serial exams and track the response to interventions in real time. Key scenarios for repeat assessment:
@@ -213,8 +215,8 @@ CT pulmonary angiography to evaluate for PE and pulmonary vascular involvement b
 
 **Systematic four-question exam:**
 
-::: {.callout-tip}
-Loops for interpretation — post-surgical windows (often challenging).
+::: {.callout-note}
+**Text-based interpretation case:** Use the supplied postoperative findings below. Post-surgical acoustic windows are often limited by sternotomy dressings, mediastinal air, and positive-pressure ventilation; use the best available subcostal or apical window.
 :::
 
 **What you see:**

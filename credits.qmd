@@ -142,6 +142,18 @@ The lung survey map (`lung-survey.svg`) is original curriculum artwork created w
 
 | Clip | Contributor(s) | Source |
 |---|---|---|
+| Normal FAST — RUQ | Dr. Justin Bowra | [POCUS Atlas](https://www.thepocusatlas.com/trauma) |
+| Normal FAST — LUQ | Dr. Justin Bowra | [POCUS Atlas](https://www.thepocusatlas.com/trauma) |
+| Normal FAST — Pelvis (transverse) | Dr. Justin Bowra | [POCUS Atlas](https://www.thepocusatlas.com/trauma) |
+| Normal FAST — Pelvis (sagittal) | Dr. Justin Bowra | [POCUS Atlas](https://www.thepocusatlas.com/trauma) |
+| Normal kidney | Sukh Singh, MD | [POCUS Atlas](https://www.thepocusatlas.com/renal) |
+| Positive FAST — RUQ (Morison's pouch) | Dr. Justin Bowra | [POCUS Atlas](https://www.thepocusatlas.com/trauma) |
+| Positive FAST — Pelvis (transverse) | Dr. Justin Bowra | [POCUS Atlas](https://www.thepocusatlas.com/trauma) |
+| Hemoperitoneum — echogenic clot | Robert Jones, DO, FACEP | [POCUS Atlas](https://www.thepocusatlas.com/trauma) |
+| Malignant ascites | \* | [POCUS Atlas](https://www.thepocusatlas.com/gastrointestinal) |
+| Mild hydronephrosis (Grade 1) | Dr. Sathya Subramaniam | [POCUS Atlas](https://www.thepocusatlas.com/renal) |
+| Moderate hydronephrosis (Grade 2) | \* | [POCUS Atlas](https://www.thepocusatlas.com/renal) |
+| Severe hydronephrosis (Grade 3) | Dr. Justin Bowra et al. | [POCUS Atlas](https://www.thepocusatlas.com/renal) |
 | Positive FAST — free fluid in Morison's pouch — Case 1 | \* | [POCUS Atlas](https://www.thepocusatlas.com/trauma) |
 | Positive FAST — splenorenal free fluid — Case 1 | \* | [POCUS Atlas](https://www.thepocusatlas.com/trauma) |
 | Positive FAST — pelvic free fluid — Case 1 | \* | [POCUS Atlas](https://www.thepocusatlas.com/trauma) |
@@ -154,6 +166,10 @@ The lung survey map (`lung-survey.svg`) is original curriculum artwork created w
 
 | Clip | Contributor(s) | Source |
 |---|---|---|
+| DVT — superficial femoral vein | Sukh Singh, MD | [POCUS Atlas](https://www.thepocusatlas.com/dvt) |
+| Popliteal compression test | Hannah Kopinski; Dr. Lindsay Davis, NYU Emergency Medicine | [POCUS Atlas](https://www.thepocusatlas.com/dvt) |
+| Popliteal vasculature — color Doppler | Hannah Kopinski; Dr. Lindsay Davis, NYU Emergency Medicine | [POCUS Atlas](https://www.thepocusatlas.com/dvt) |
+| DVT — left common femoral vein | \* | [POCUS Atlas](https://www.thepocusatlas.com/dvt) |
 | Non-compressible CFV — echogenic thrombus — Case 1 | \* | [POCUS Atlas](https://www.thepocusatlas.com/dvt) |
 | Non-compressible CFV — proximal DVT — Case 2 | \* | [POCUS Atlas](https://www.thepocusatlas.com/dvt) |
 | Non-compressible popliteal — occlusive DVT — Case 2 | \* | [POCUS Atlas](https://www.thepocusatlas.com/dvt) |
@@ -164,6 +180,7 @@ The lung survey map (`lung-survey.svg`) is original curriculum artwork created w
 | Clip | Contributor(s) | Source |
 |---|---|---|
 | Septal dyskinesis (subcostal view) | \* | — |
+| Pre- and post-pericardiocentesis (serial exam) | Renato Melo, H.C. de Marília/SP Brazil | [POCUS Atlas](https://www.thepocusatlas.com/pericardial-disease) |
 | Ventricular fibrillation | \* | — |
 | Biventricular failure — plethoric IVC — Case 1 | \* | [POCUS Atlas](https://www.thepocusatlas.com/shock) |
 | Decompensated HF — dilated LV & RV — Case 3 | \* | [POCUS Atlas](https://www.thepocusatlas.com/shock) |

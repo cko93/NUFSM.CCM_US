@@ -43,7 +43,8 @@
 ### Visual assets
 - [x] Module 05: three original SVG waveform illustrations comparing normal, mild, and severe hepatic, portal, and intrarenal venous patterns; added captions and credits (2026-09-04).
 - [x] Probe placement SVG diagrams (×4) for Module 01: subcostal, PLAX, PSAX (with rotation arrow), apical 4C — chest wall redrawn with life-like shading (skin gradients, pec contours, clavicle ridges, nipples on MCL, umbilicus)
-- [x] **100 clip references (99 GIF + 1 AVIF; 77 unique assets) currently embedded** (2026-09-14), by display module: 01=9, 02=23, 03=21, 04=15, 05=8, 06 Lung=8, 07 Abdominal=7, 08 DVT=4, 09 Integration=5. Module 06 Case 4 intentionally uses a text placeholder until a verified static-bronchogram cine is sourced.
+- [x] **127 clip references (126 GIF + 1 AVIF; 94 unique assets) currently embedded** (2026-12-25), by display module: 01=9, 02=24, 03=21, 04=15, 05=8, 06 Lung=8, 07 Abdominal=23, 08 DVT=11, 09 Integration=8. Module 06 Case 4 and Module 09 Case 5 intentionally use text-based interpretation callouts until scenario-matched loops are sourced.
+- [x] Module 07 (Abdominal) & Module 08 (DVT) teaching/acquisition GIFs (16 new POCUS Atlas clips + local reuses) and Module 09 mixed-shock paired clips + pre-/post-pericardiocentesis serial-exam GIF embedded across QMD, MDX, and credits; remaining non-Atlas DVT/post-op placeholders converted to clean teaching callouts (2026-12-25).
 - [x] Original PLAX-landmark and lung-survey SVG teaching diagrams added, credited, rendered, and checked at desktop/mobile widths (2026-09-14).
 - [x] Normal acquisition clips intentionally duplicated across Modules 01, 02, 03 for module self-containment — learner can study each module standalone
 - [x] Media attribution maintained directly in `credits.qmd`, with contributor names, source links, and license notes where available
@@ -96,7 +97,7 @@ Soft gaps for later refinement (a clip is embedded but a better match exists): M
 - [x] Module 06 lung ultrasound: resolved all 12 findings in `reviews/lung-ultrasound-content-review-2026-09-14.md`; synchronized cases, quiz, media policy, DVT and Integration statements (2026-09-14).
 - [ ] References & further reading sections — display Modules 01–06 and 09 complete; Modules 07–08 remaining
 - [ ] Integration case video slots: replace "Loops for interpretation" with actual clips as they are sourced (see Clips table above)
-- [ ] Module 6: "Before/after" serial exam comparison clip
+- [x] Module 9 (formerly listed as Module 6): "Before/after" serial exam comparison clip — embedded pre-/post-pericardiocentesis comparison GIF (2026-12-25)
 - [ ] Credits page: Curriculum development section and Acknowledgments
 
 ### Site / infrastructure
@@ -105,6 +106,7 @@ Soft gaps for later refinement (a clip is embedded but a better match exists): M
 - [x] Backend — `cloudflare-worker/worker.js` extended with `/api` (cases + fellows + access-code auth) on Cloudflare D1; `schema.sql` for the one-time database setup; `mock-api.py` for local testing. Worker migrated from service-worker to ES-module syntax (required for D1); chatbot + quiz routes unchanged. **Deployed 2026-06-12**: D1 `pocus-logbook` created + schema run, bound as `DB`, `FACULTY_CODE` secret set, `RATE_LIMITER` binding (30 req/60 s per IP, namespace 1001) verified live (429s confirmed). `ALLOWED_ORIGIN` temporarily `*` while the site is undeployed — **tighten to the site origin once hosting is decided**.
 - [x] Hosting decided & deployed 2026-06-12 — GitHub Pages serving `docs/` at https://codykoress.github.io/NUFSM.CCM_US/ ; worker `ALLOWED_ORIGIN` locked to `https://codykoress.github.io`
 - [x] Chatbot fixed for the 9-module structure (2026-07-09) — worker `SYSTEM_PROMPT` and the widget's `MODULE:XX` path map still described the old 11-module build, so valve/procedural questions produced 404 links; the bot now states those topics have no module. Worker also hardened: CORS fails closed if `ALLOWED_ORIGIN` is unset, and the unauthenticated chat/quiz routes now reject requests from disallowed origins (they proxy the Anthropic API). Worker redeployed 2026-07-12 and verified live: origin enforcement returns 403, chatbot declines valve/procedural questions without dead links, and current topics map to correct display modules.
+- [x] Claude Code guardrails (2026-12-21) — `.claude/settings.json` denies Claude reads of `.env*`, `.dev.vars*`, `*.pem`, `*.key`, `credentials*`; a `PreToolUse` hook (`.claude/hooks/guard_main_push.py`) blocks any `git push` that would update `main`/`master` (a main push deploys the site), so changes go through PRs; `.gitignore` now excludes the same secret files; CLAUDE.md root path corrected
 - [ ] Add `.gitignore` entry for large GIF files if repo size becomes an issue; consider Git LFS
 
 ---
