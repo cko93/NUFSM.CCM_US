@@ -5,3 +5,11 @@
 site/node_modules/
 site/dist/
 site/.astro/
+
+# Secrets — never commit (Wrangler local secrets, env files, keys)
+.env
+.env.*
+.dev.vars
+.dev.vars.*
+*.pem
+*.key
