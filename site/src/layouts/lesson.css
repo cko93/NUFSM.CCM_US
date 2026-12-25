@@ -133,6 +133,34 @@
   border-radius: var(--radius-inner);
 }
 
+.clip-frame .clip-animated {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: contain;
+  border-radius: var(--radius-inner);
+}
+
+.clip-pilot[data-clip-state="loading"] .clip-animated {
+  visibility: hidden;
+}
+
+.clip-pilot[data-clip-state="playing"] .clip-poster {
+  visibility: hidden;
+}
+
+.clip-pilot[data-clip-state="error"] .clip-status {
+  color: var(--color-error, var(--color-text-primary));
+}
+
+.clip-pilot .clip-status,
+.clip-pilot .clip-status:empty {
+  min-block-size: 1.5em;
+  line-height: 1.5;
+  margin-block: var(--spacing-2) 0;
+}
+
 html[data-reduced-clips] .clip:not([data-clip-state]) img,
 .clip[data-clip-state="paused"] img {
   visibility: hidden;
@@ -220,4 +248,7 @@ html[data-reduced-clips] .clip:not([data-clip-state]) img,
   .lesson-layout { display: block; }
   .lesson-button, .module-toc, [data-quiz-feedback] { display: none; }
   .lesson-media { break-inside: avoid; }
+  .clip-pilot .clip-animated { display: none; }
+  .clip-pilot .clip-poster,
+  .clip-pilot[data-clip-state="playing"] .clip-poster { visibility: visible; }
 }

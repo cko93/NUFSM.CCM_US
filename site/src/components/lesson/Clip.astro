@@ -7,21 +7,66 @@ interface Props {
   alt: string;
   credit: string;
   caption?: string;
+  clickToPlay?: boolean;
 }
 
-const { file, alt, credit, caption } = Astro.props;
-const { url, width, height } = lessonMedia('gifs', file);
+const { file, alt, credit, caption, clickToPlay = false } = Astro.props;
+const { url, posterUrl, width, height } = lessonMedia('gifs', file);
+if (clickToPlay && !posterUrl) {
+  throw new Error(`Missing static poster still for click-to-play clip: ${file}`);
+}
+const hasExplicitCaption = Boolean(caption || Astro.slots.has('default'));
 ---
 
-<figure class="lesson-media clip" data-clip>
-  {(caption || Astro.slots.has('default')) && <figcaption>{caption}<slot /></figcaption>}
-  <div class="clip-frame">
-    <img src={url} {alt} {width} {height} loading="lazy" decoding="async" />
-    <canvas {width} {height} role="img" aria-label={alt} hidden></canvas>
-  </div>
-  <p class="clip-status" data-clip-status data-pilot-added="playback status" data-pagefind-ignore></p>
-  <div class="clip-controls">
-    <button class="lesson-button" type="button" data-clip-toggle data-pilot-added="playback control" data-pagefind-ignore hidden>Pause</button>
-    <CreditLink {credit} {alt} />
-  </div>
-</figure>
+{clickToPlay ? (
+  <figure
+    class="lesson-media clip clip-pilot"
+    data-clip
+    data-clip-mode="click-to-play"
+    data-clip-src={url}
+    data-clip-state="stopped"
+  >
+    {hasExplicitCaption
+      ? <figcaption>{caption}<slot /></figcaption>
+      : <figcaption data-pilot-added="clip caption" data-pagefind-ignore>{alt}</figcaption>}
+    <div class="clip-frame">
+      <img
+        class="clip-poster"
+        src={posterUrl}
+        {alt}
+        {width}
+        {height}
+        loading="lazy"
+        decoding="async"
+      />
+    </div>
+    <p class="clip-status" data-clip-status data-pilot-added="playback status" data-pagefind-ignore></p>
+    <noscript data-pilot-added="playback status" data-pagefind-ignore>
+      <p class="clip-status">Static still shown. Enable JavaScript to play the animated loop.</p>
+    </noscript>
+    <div class="clip-controls">
+      <button
+        class="lesson-button"
+        type="button"
+        data-clip-toggle
+        data-pilot-added="playback control"
+        data-pagefind-ignore
+        hidden
+      >Play loop</button>
+      <CreditLink {credit} {alt} />
+    </div>
+  </figure>
+) : (
+  <figure class="lesson-media clip" data-clip>
+    {hasExplicitCaption && <figcaption>{caption}<slot /></figcaption>}
+    <div class="clip-frame">
+      <img src={url} {alt} {width} {height} loading="lazy" decoding="async" />
+      <canvas {width} {height} role="img" aria-label={alt} hidden></canvas>
+    </div>
+    <p class="clip-status" data-clip-status data-pilot-added="playback status" data-pagefind-ignore></p>
+    <div class="clip-controls">
+      <button class="lesson-button" type="button" data-clip-toggle data-pilot-added="playback control" data-pagefind-ignore hidden>Pause</button>
+      <CreditLink {credit} {alt} />
+    </div>
+  </figure>
+)}

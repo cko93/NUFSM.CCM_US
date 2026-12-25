@@ -1,6 +1,6 @@
 import { existsSync } from 'node:fs';
 import { parse, parseFragment } from 'parse5';
-import { attr, elements, modules, normalize, readText, repository, site, textContent } from './pilot-source.mjs';
+import { attr, elements, modules, normalize, posterFile, readText, repository, site, textContent } from './pilot-source.mjs';
 
 export const creditsMdx = new URL('src/content/credits.mdx', site);
 const anchorFile = new URL('src/content/anchors/credits.json', site);
@@ -119,7 +119,15 @@ export async function checkCredits(dist) {
       }
       clipCount++;
       const image = [...elements(clip)].find(({ tagName }) => tagName === 'img');
-      const file = decodeURIComponent(attr(image, 'src').split('/').pop());
+      const isPilot = attr(clip, 'data-clip-mode') === 'click-to-play';
+      const canonicalSrc = isPilot ? attr(clip, 'data-clip-src') : attr(image, 'src');
+      const file = decodeURIComponent((canonicalSrc ?? '').split('/').pop());
+      if (isPilot) {
+        const posterName = decodeURIComponent((attr(image, 'src') ?? '').split('/').pop());
+        if (posterName !== posterFile(file)) {
+          throw new Error(`${route}: click-to-play poster ${posterName} does not match clip ${file}`);
+        }
+      }
       const id = row && attr(row, 'id');
       if (!rowFiles.get(id)?.includes(file)) throw new Error(`${route}: ${file} links to credit row ${id}, which does not list it`);
       matchedCount++;

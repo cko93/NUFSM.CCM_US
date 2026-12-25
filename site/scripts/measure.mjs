@@ -1,4 +1,4 @@
-import { readdir, readFile } from 'node:fs/promises';
+import { readdir, readFile, stat } from 'node:fs/promises';
 import { extname, join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
@@ -141,11 +141,21 @@ async function measureRoute(path) {
   const inlineModules = [];
   const scriptPreloads = [];
   const islands = [];
+  const posters = new Set();
+  const pilotGifs = new Set();
+  let posterRefs = 0;
   let inlineCss = 0;
   let inlineJs = 0;
 
   for (const node of elements(html)) {
     const attrs = Object.fromEntries(node.attrs.map(({ name, value }) => [name, value]));
+    if (node.tagName === 'figure' && attrs['data-clip-mode'] === 'click-to-play' && attrs['data-clip-src']) {
+      pilotGifs.add(localUrl(attrs['data-clip-src'], url));
+    }
+    if (node.tagName === 'img' && attrs.src && attrs.src.includes('/modules/posters/')) {
+      posters.add(localUrl(attrs.src, url));
+      posterRefs++;
+    }
     if (node.tagName === 'style' && attrs.media !== 'print') {
       const source = text(node);
       inlineCss += gzipBytes(source);
@@ -194,6 +204,19 @@ async function measureRoute(path) {
   }
   if (file.startsWith('modules/')) {
     assertBudget(`${route} initial JS`, initialBytes, 20 * 1024);
+    if (posters.size) {
+      let posterRawBytes = 0;
+      for (const posterUrl of posters) {
+        const name = decodeURIComponent(new URL(posterUrl).pathname.slice(base.length));
+        posterRawBytes += (await stat(join(dist, name))).size;
+      }
+      let gifRawBytes = 0;
+      for (const gifUrl of pilotGifs) {
+        const name = decodeURIComponent(new URL(gifUrl).pathname.slice(base.length));
+        gifRawBytes += (await stat(join(dist, name))).size;
+      }
+      console.log(`  Click-to-play posters: ${posters.size} distinct (${posterRefs} embeds), ${kib(posterRawBytes)} KiB total (defers ${(gifRawBytes / (1024 * 1024)).toFixed(2)} MiB distinct GIFs)`);
+    }
     await measureQuiz(route, initial, inlineModules);
   }
   if (app) {

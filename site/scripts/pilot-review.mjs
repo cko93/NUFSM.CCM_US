@@ -6,13 +6,13 @@ import { checkCounts, countModules, total } from './module-counts.mjs';
 import { moduleCredits } from './credits.mjs';
 import reviewLinks from '../src/content/review-links.json' with { type: 'json' };
 import {
-  anchorFile, assetPath, attr, convertedModules, elements, frontmatter, hasAttr, mdxMedia, normalize, normalizeQuotes,
-  modules as manifest, readText, site, textContent,
+  anchorFile, assetPath, attr, clickToPlayPilotStems, convertedModules, elements, frontmatter, hasAttr, mdxMedia, normalize, normalizeQuotes,
+  modules as manifest, posterPath, readText, site, textContent,
 } from './pilot-source.mjs';
 
 const base = '/NUFSM.CCM_US/';
 const origin = 'https://static.invalid';
-const ignoredChrome = new Set(['media attribution', 'playback status', 'playback control', 'answer disclosure', 'callout label', 'quiz feedback']);
+const ignoredChrome = new Set(['media attribution', 'playback status', 'playback control', 'clip caption', 'answer disclosure', 'callout label', 'quiz feedback']);
 const block = new Set(['article', 'section', 'div', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6',
   'p', 'li', 'td', 'th', 'figcaption', 'summary', 'br', 'hr']);
 
@@ -31,7 +31,7 @@ export function textBlocks(root, imageMarker, approvedLinks = new Set()) {
       return;
     }
     if (node.tagName === 'img' && imageMarker) {
-      parts.push('\n\0', imageMarker(attr(node, 'src')), '\n\0');
+      parts.push('\n\0', imageMarker(attr(node, 'src'), node), '\n\0');
       return;
     }
     const boundary = block.has(node.tagName) || (attr(node, 'class') ?? '').split(/\s+/).includes('lecture-card');
@@ -148,9 +148,19 @@ async function identityViolations(root) {
   return matches;
 }
 
+function enclosingClip(node) {
+  for (let current = node?.parentNode; current; current = current.parentNode) {
+    if (current.tagName === 'figure' && hasAttr(current, 'data-clip')) return current;
+  }
+}
+
 async function reviewModuleBuild(dist, number, stem, mdx, { htmlByPath, creditIds, creditData, assets, counts, branding, generated }) {
   const lessonUrl = new URL(`${base}modules/${stem}.html`, origin);
-  const orderedMedia = (src) => `[Image] ${mediaName(src, lessonUrl)}`;
+  const orderedMedia = (src, node) => {
+    const clip = enclosingClip(node);
+    const canonical = clip && attr(clip, 'data-clip-mode') === 'click-to-play' ? attr(clip, 'data-clip-src') : src;
+    return `[Image] ${mediaName(canonical, lessonUrl)}`;
+  };
   const label = `src/content/modules/${stem}.mdx`;
   const errors = [];
   const anchors = JSON.parse(await readText(anchorFile(stem)));
@@ -188,11 +198,32 @@ async function reviewModuleBuild(dist, number, stem, mdx, { htmlByPath, creditId
   if (renderedImages.length !== expectedAssets.length) {
     errors.push(`Rendered ${renderedImages.length} images but the MDX authors ${expectedAssets.length}.`);
   }
-  for (const [index, { directory, file, alt }] of expectedAssets.entries()) {
+  for (const [index, { component, directory, file, alt, clickToPlay }] of expectedAssets.entries()) {
     const path = assetPath(directory, file);
     const element = renderedImages[index];
     const asset = assets[path];
-    if (!element || !asset || attr(element, 'src') !== base + path
+    const clipFigure = enclosingClip(element);
+    const expectedPilot = component === 'Clip' && clickToPlayPilotStems.has(stem);
+    if (component === 'Clip' && Boolean(clickToPlay) !== expectedPilot) {
+      errors.push(`Unexpected clickToPlay scope for ${stem}: ${path}`);
+    }
+    if (expectedPilot) {
+      const pPath = posterPath(file);
+      const pAsset = assets[pPath];
+      if (!element || !asset || !pAsset || !clipFigure
+          || attr(clipFigure, 'data-clip-mode') !== 'click-to-play'
+          || attr(clipFigure, 'data-clip-state') !== 'stopped'
+          || attr(clipFigure, 'data-clip-src') !== base + path
+          || attr(element, 'src') !== base + pPath
+          || attr(element, 'width') !== String(asset.width) || attr(element, 'height') !== String(asset.height)
+          || pAsset.width !== asset.width || pAsset.height !== asset.height
+          || attr(element, 'loading') !== 'lazy' || attr(element, 'decoding') !== 'async' || !attr(element, 'alt')?.trim()
+          || !(await stat(new URL(pPath, dist)).catch(() => undefined))?.isFile()
+          || !(await stat(new URL(path, dist)).catch(() => undefined))?.isFile()) {
+        errors.push(`Invalid, missing or unpaired click-to-play asset: ${path}`);
+      }
+    } else if (!element || !asset || attr(element, 'src') !== base + path
+        || (clipFigure && attr(clipFigure, 'data-clip-mode') === 'click-to-play')
         || attr(element, 'width') !== String(asset.width) || attr(element, 'height') !== String(asset.height)
         || attr(element, 'loading') !== 'lazy' || attr(element, 'decoding') !== 'async' || !attr(element, 'alt')?.trim()
         || !(await stat(new URL(path, dist)).catch(() => undefined))?.isFile()) {
