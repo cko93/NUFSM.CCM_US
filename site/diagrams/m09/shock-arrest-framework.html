@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bedside Echo in Shock &amp; Cardiac Arrest</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-paper: #ffffff;
+      --color-paper-2: #f1f1f1;
+      --color-ink: #000000;
+      --color-muted: #474747;
+      --color-accent: #1b1b1b;
+      --font-sans: Figtree, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, "SF Mono", Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+    body {
+      font-family: var(--font-sans);
+      background: var(--color-paper);
+      color: var(--color-ink);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+    }
+    .frame { max-width: 960px; width: 100%; }
+    .diagram-container { width: 100%; overflow-x: auto; }
+    svg { width: 100%; height: auto; min-width: 880px; display: block; }
+    @media print {
+      .diagram-container { overflow-x: visible; }
+      svg { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <div class="diagram-container">
+      <svg width="880" height="620" viewBox="0 0 880 620" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="shock-arrest-framework-title shock-arrest-framework-desc">
+        <title id="shock-arrest-framework-title">Bedside Echo in Shock &amp; Cardiac Arrest</title>
+        <desc id="shock-arrest-framework-desc">Flowchart for bedside echocardiography in undifferentiated shock and cardiac arrest. Undifferentiated shock enters a systematic four-question sequence (pericardium, LV, RV, IVC), discordant-views fallback, and serial reassessment loop. A separate cardiac arrest caveat notes that intra-arrest POCUS is an optional, targeted exam by an experienced operator for a suspected reversible cause only, prepared before a scheduled rhythm check without adding or prolonging CPR pauses.</desc>
+        <defs>
+          <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#474747"/></marker>
+          <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#1b1b1b"/></marker>
+        </defs>
+
+        <!-- Background -->
+        <rect width="100%" height="100%" fill="#ffffff"/>
+
+        <!-- Header -->
+        <text x="24" y="26" fill="#474747" font-size="9" font-weight="500" font-family="ui-monospace, 'SF Mono', Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" letter-spacing="0.14em">MODULE 09 · HEMODYNAMIC INTEGRATION</text>
+        <text x="24" y="48" fill="#000000" font-size="18" font-weight="600" font-family="Figtree, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">Bedside Echo in Shock &amp; Cardiac Arrest</text>
+        <line x1="24" y1="58" x2="856" y2="58" stroke="rgba(0,0,0,0.08)" stroke-width="1"/>
+
+        <!-- Zone: Systematic 4-Question Sequence -->
+        <rect x="28" y="140" width="504" height="404" rx="10" fill="#f1f1f1" stroke="#d4d4d4" stroke-width="1"/>
+        <text x="44" y="156" fill="#474747" font-size="8.5" font-weight="600" font-family="ui-monospace, 'SF Mono', Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" letter-spacing="0.12em">SYSTEMATIC FOUR-QUESTION SEQUENCE</text>
+
+        <!-- Connectors (drawn before foreground nodes) -->
+        <!-- Entry -> Q1 -->
+        <line x1="280" y1="124" x2="280" y2="168" stroke="#1b1b1b" stroke-width="1.5" marker-end="url(#arrow-accent)"/>
+        <!-- Q1 -> Q2 -> Q3 -> Q4 -->
+        <line x1="280" y1="240" x2="280" y2="264" stroke="#1b1b1b" stroke-width="1.5" marker-end="url(#arrow-accent)"/>
+        <line x1="280" y1="336" x2="280" y2="360" stroke="#1b1b1b" stroke-width="1.5" marker-end="url(#arrow-accent)"/>
+        <line x1="280" y1="432" x2="280" y2="456" stroke="#1b1b1b" stroke-width="1.5" marker-end="url(#arrow-accent)"/>
+        <!-- Q2 -> Insufficient / Discordant Views -->
+        <line x1="516" y1="288" x2="620" y2="288" stroke="#474747" stroke-width="1.3" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+        <!-- Discordant -> Serial Reassessment -->
+        <line x1="738" y1="328" x2="738" y2="412" stroke="#474747" stroke-width="1.3" marker-end="url(#arrow)"/>
+        <!-- Q4 -> Serial Reassessment -->
+        <line x1="516" y1="492" x2="620" y2="492" stroke="#1b1b1b" stroke-width="1.5" marker-end="url(#arrow-accent)"/>
+        <!-- Serial Reassessment -> Q1 Return Loop -->
+        <path d="M 738 528 L 738 560 Q 738 568 730 568 L 24 568 Q 16 568 16 560 L 16 212 Q 16 204 24 204 L 44 204" fill="none" stroke="#1b1b1b" stroke-width="1.3" stroke-dasharray="5,4" marker-end="url(#arrow-accent)"/>
+
+        <!-- Arrow Label Masks (painted after connectors, clear of nodes) -->
+        <rect x="540" y="268" width="72" height="12" rx="2" fill="#ffffff"/>
+        <text x="576" y="277" fill="#474747" font-size="8" font-weight="600" font-family="ui-monospace, 'SF Mono', Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" text-anchor="middle" letter-spacing="0.08em">IF UNCLEAR</text>
+
+        <rect x="748" y="364" width="84" height="12" rx="2" fill="#ffffff"/>
+        <text x="790" y="373" fill="#474747" font-size="8" font-weight="600" font-family="ui-monospace, 'SF Mono', Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" text-anchor="middle" letter-spacing="0.08em">INTEGRATE</text>
+
+        <rect x="540" y="472" width="72" height="12" rx="2" fill="#ffffff"/>
+        <text x="576" y="481" fill="#000000" font-size="8" font-weight="600" font-family="ui-monospace, 'SF Mono', Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" text-anchor="middle" letter-spacing="0.08em">INTERVENE</text>
+
+        <rect x="308" y="548" width="128" height="12" rx="2" fill="#ffffff"/>
+        <text x="372" y="557" fill="#000000" font-size="8" font-weight="600" font-family="ui-monospace, 'SF Mono', Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" text-anchor="middle" letter-spacing="0.08em">REASSESS SERIALLY</text>
+
+        <!-- Entry Node (Oval rx=24) -->
+        <rect x="44" y="72" width="308" height="52" rx="24" fill="#ffffff" stroke="#1b1b1b" stroke-width="1.5"/>
+        <text x="198" y="90" fill="#474747" font-size="8.5" font-weight="600" font-family="ui-monospace, 'SF Mono', Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" text-anchor="middle" letter-spacing="0.10em">CLINICAL TRIGGER</text>
+        <text x="198" y="108" fill="#000000" font-size="11.5" font-weight="600" font-family="Figtree, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" text-anchor="middle">Undifferentiated Shock</text>
+
+        <!-- Prominent Cardiac Arrest Caveat Banner -->
+        <rect x="384" y="68" width="472" height="60" rx="6" fill="#f1f1f1" stroke="#c9303a" stroke-width="1.5"/>
+        <rect x="384" y="68" width="6" height="60" rx="2" fill="#c9303a"/>
+        <!-- Non-color vector warning triangle + [!] -->
+        <g aria-hidden="true" transform="translate(400, 75)">
+          <polygon points="8,1 15,13 1,13" fill="none" stroke="#c9303a" stroke-width="1.5" stroke-linejoin="round"/>
+          <line x1="8" y1="5.5" x2="8" y2="9" stroke="#c9303a" stroke-width="1.5" stroke-linecap="round"/>
+          <circle cx="8" cy="11.2" r="0.8" fill="#c9303a"/>
+        </g>
+        <text x="422" y="87" fill="#c0262c" font-size="9.5" font-weight="700" font-family="ui-monospace, 'SF Mono', Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" letter-spacing="0.05em">[!] CARDIAC ARREST · OPTIONAL TARGETED EXAM</text>
+        <text x="400" y="104" fill="#000000" font-size="9.5" font-weight="500" font-family="Figtree, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">Experienced operator for suspected reversible cause only (not routine 4-Q);</text>
+        <text x="400" y="119" fill="#c0262c" font-size="9.5" font-weight="700" font-family="Figtree, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">prepare before rhythm check — NEVER add or prolong CPR pauses.</text>
+
+        <!-- Question 1 -->
+        <rect x="44" y="168" width="472" height="72" rx="6" fill="#ffffff" stroke="#1b1b1b" stroke-width="1.2"/>
+        <text x="60" y="189" fill="#000000" font-size="12" font-weight="600" font-family="Figtree, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">1. Pericardium &amp; Tamponade?</text>
+        <text x="60" y="208" fill="#474747" font-size="10" font-weight="400" font-family="Figtree, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">If clinically supported, activate drainage while resuscitating</text>
+        <text x="60" y="224" fill="#474747" font-size="10" font-weight="400" font-family="Figtree, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">(M04). Isolated signs ≠ tamponade.</text>
+
+        <!-- Question 2 -->
+        <rect x="44" y="264" width="472" height="72" rx="6" fill="#ffffff" stroke="#1b1b1b" stroke-width="1.2"/>
+        <text x="60" y="285" fill="#000000" font-size="12" font-weight="600" font-family="Figtree, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">2. LV Systolic Function?</text>
+        <text x="60" y="304" fill="#474747" font-size="10" font-weight="400" font-family="Figtree, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">Reduced EF ≠ cardiac output or sole shock cause; hyperdynamic</text>
+        <text x="60" y="320" fill="#474747" font-size="10" font-weight="400" font-family="Figtree, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">LV can still have low SV (M02).</text>
+
+        <!-- Question 3 -->
+        <rect x="44" y="360" width="472" height="72" rx="6" fill="#ffffff" stroke="#1b1b1b" stroke-width="1.2"/>
+        <text x="60" y="381" fill="#000000" font-size="12" font-weight="600" font-family="Figtree, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">3. RV Size &amp; Function?</text>
+        <text x="60" y="400" fill="#474747" font-size="10" font-weight="400" font-family="Figtree, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">Dilation / D-sign: consider PE, ARDS, RV ischemia, PH.</text>
+        <text x="60" y="416" fill="#474747" font-size="10" font-weight="400" font-family="Figtree, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">Avoid large empiric fluid loads (M03).</text>
+
+        <!-- Question 4 -->
+        <rect x="44" y="456" width="472" height="72" rx="6" fill="#ffffff" stroke="#1b1b1b" stroke-width="1.2"/>
+        <text x="60" y="477" fill="#000000" font-size="12" font-weight="600" font-family="Figtree, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">4. IVC &amp; Congestion?</text>
+        <text x="60" y="496" fill="#474747" font-size="10" font-weight="400" font-family="Figtree, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">Interpret with ventilation/effort; use dynamic testing +</text>
+        <text x="60" y="512" fill="#474747" font-size="10" font-weight="400" font-family="Figtree, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">assess congestion (M05).</text>
+
+        <!-- Branch: Insufficient / Discordant Views -->
+        <rect x="620" y="196" width="236" height="132" rx="6" fill="#ffffff" stroke="#474747" stroke-width="1.2" stroke-dasharray="5,3"/>
+        <text x="634" y="214" fill="#474747" font-size="8.5" font-weight="600" font-family="ui-monospace, 'SF Mono', Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" letter-spacing="0.08em">BRANCH · FALLBACK</text>
+        <text x="634" y="233" fill="#000000" font-size="11.5" font-weight="600" font-family="Figtree, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">Insufficient / Discordant Views</text>
+        <text x="634" y="254" fill="#474747" font-size="10" font-weight="400" font-family="Figtree, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">Poor windows or conflicting</text>
+        <text x="634" y="270" fill="#474747" font-size="10" font-weight="400" font-family="Figtree, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">findings? Integrate perfusion,</text>
+        <text x="634" y="286" fill="#474747" font-size="10" font-weight="400" font-family="Figtree, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">ECG, labs &amp; comprehensive</text>
+        <text x="634" y="302" fill="#474747" font-size="10" font-weight="400" font-family="Figtree, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">echo; avoid forcing 1 phenotype.</text>
+
+        <!-- Action: Serial Reassessment -->
+        <rect x="620" y="412" width="236" height="116" rx="6" fill="#d4d4d4" stroke="#1b1b1b" stroke-width="1.5"/>
+        <text x="634" y="430" fill="#474747" font-size="8.5" font-weight="600" font-family="ui-monospace, 'SF Mono', Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" letter-spacing="0.08em">CONTINUOUS LOOP</text>
+        <text x="634" y="449" fill="#000000" font-size="12" font-weight="600" font-family="Figtree, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">Serial Reassessment</text>
+        <text x="634" y="470" fill="#000000" font-size="10" font-weight="500" font-family="Figtree, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">Intervene → Reassess serially</text>
+        <text x="634" y="486" fill="#474747" font-size="10" font-weight="400" font-family="Figtree, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">(trend EF, RV:LV, IVC,</text>
+        <text x="634" y="502" fill="#474747" font-size="10" font-weight="400" font-family="Figtree, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">tamponade resolution).</text>
+
+        <!-- Footer -->
+        <line x1="24" y1="588" x2="856" y2="588" stroke="rgba(0,0,0,0.08)" stroke-width="1"/>
+        <text x="24" y="606" fill="#474747" font-size="9.5" font-weight="400" font-family="Figtree, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">Schematic decision guide · Authored module prose remains the full clinical context</text>
+      </svg>
+    </div>
+  </div>
+</body>
+</html>

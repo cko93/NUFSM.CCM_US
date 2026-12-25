@@ -1,0 +1,23 @@
+---
+import Logbook from '../components/logbook/Logbook.tsx';
+import Shell from '../layouts/Shell.astro';
+import '../layouts/logbook.css';
+import { siteUrl } from '../lib/site-url';
+import { apiEndpoint } from '../lib/worker';
+---
+
+<Shell title="Case Logbook" indexable={false}>
+  <Logbook
+    client:load
+    apiBase={apiEndpoint}
+    curriculumHref={siteUrl('index.html#modules')}
+    moduleHrefTemplate={siteUrl('modules/{stem}.html')}
+    aboutHref={siteUrl('about.html')}
+  />
+  <noscript>
+    <p class="logbook-noscript">
+      The Case Logbook needs JavaScript to sign in and save scans. The
+      <a href={siteUrl('index.html#modules')}>curriculum</a> works without it.
+    </p>
+  </noscript>
+</Shell>

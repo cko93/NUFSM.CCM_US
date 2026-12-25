@@ -4,7 +4,6 @@ import { modules } from '../src/lib/modules.ts';
 
 export const repository = new URL('../../', import.meta.url);
 export const site = new URL('../', import.meta.url);
-export const pilotStem = '01-windows';
 export const caseMdx = new URL('fixtures/02-lv-case-1.mdx', site);
 export const moduleMdx = (stem) => new URL(`src/content/modules/${stem}.mdx`, site);
 export const anchorFile = (stem) => new URL(`src/content/anchors/${stem}.json`, site);
@@ -13,32 +12,31 @@ export const normalize = (text) => text.replace(/\s+/g, ' ').trim();
 export const normalizeQuotes = (text) => text.replace(/[‘’]/g, "'").replace(/[“”]/g, '"');
 export { modules };
 
+// Every lesson in the module manifest must have its MDX source. After cutover MDX is the only
+// authoring source, so a missing lesson is an error rather than an unconverted module.
 export async function convertedModules() {
-  const converted = [];
-  for (const module of modules) {
-    const mdx = await readText(moduleMdx(module.stem)).catch((error) => {
-      if (error.code !== 'ENOENT' || module.stem === pilotStem) throw error;
-    });
-    if (mdx !== undefined) converted.push({ ...module, mdx });
-  }
-  return converted;
+  return Promise.all(modules.map(async (module) => ({ ...module, mdx: await readText(moduleMdx(module.stem)) })));
 }
 
-export function qmdQuiz(source, label) {
-  const questions = [...source.matchAll(/^\*\*Q(\d+)\.\*\*/gm)];
-  const answers = [...source.matchAll(/^:{3,}[ \t]+\{\.callout-caution[ \t]+collapse="true"\}[ \t]*$/gm)];
-  const pairs = [...source.matchAll(/^(\*\*Q(\d+)\.\*\*[^\n]*(?:\n(?!\n|:::)[^\n]*)*)\n[ \t]*\n:{3,}[ \t]+\{\.callout-caution[ \t]+collapse="true"\}[ \t]*\n([\s\S]+?)^:{3,}[ \t]*$/gm)];
-  const invalid = questions.find((question, index) => question.index !== pairs[index]?.index
-    || Number(question[1]) !== index + 1 || !/^\*\*Answer\*\*\s+\S/m.test(pairs[index][3]));
-  if (invalid || answers.length !== pairs.length) {
-    const line = source.slice(0, invalid?.index ?? answers.find(({ index }) =>
-      !pairs.some((pair) => index > pair.index && index < pair.index + pair[0].length))?.index ?? 0).split('\n').length;
-    throw new Error(`${label}:${line}: a numbered question or collapsed answer could not be paired.`);
+// Parse authored QuizItem blocks: each needs a unique id and exactly one Question followed by one Answer.
+export function mdxQuiz(source, label) {
+  const items = [...source.matchAll(/<QuizItem\b([^>]*)>([\s\S]*?)<\/QuizItem>/g)];
+  const ids = new Set();
+  const parsed = items.map((match) => {
+    const [, props, body] = match;
+    const id = /\bid="([^"]+)"/.exec(props)?.[1];
+    const pair = /^\s*<Question>\s*(\S[\s\S]*?)<\/Question>\s*<Answer\b[^>]*>\s*(\S[\s\S]*?)<\/Answer>\s*$/.exec(body);
+    if (!id || ids.has(id) || !pair) {
+      const line = source.slice(0, match.index).split('\n').length;
+      throw new Error(`${label}:${line}: invalid or duplicate quiz item ${id}.`);
+    }
+    ids.add(id);
+    return { id, question: pair[1], answer: pair[2] };
+  });
+  if (items.length !== [...source.matchAll(/<QuizItem\b/g)].length) {
+    throw new Error(`${label}: an unclosed QuizItem was found.`);
   }
-  return pairs.map((match) => ({
-    question: match[1], number: Number(match[2]), answer: match[3].trim(),
-    start: match.index, end: match.index + match[0].length,
-  }));
+  return parsed;
 }
 
 export function* elements(node) {
@@ -60,24 +58,26 @@ export function textContent(node) {
 
 export const decodeHtml = (value) => textContent(parseFragment(value));
 export const assetPath = (directory, file) => ['modules', directory, file].map((s) => encodeURIComponent(s).replace(/%2B/gi, '+')).join('/');
-
-export function qmdMedia(source) {
-  const images = /<img\b[^>]*>|^!\[[^\]\n]*\]\((?:gifs|images)\/[^\n]+?\)(?=\{|\s*$)/gim;
-  return [...source.matchAll(images)].flatMap(([tag]) => {
-    const src = tag.startsWith('<')
-      ? attr([...elements(parseFragment(tag))][0], 'src')
-      : tag.slice(tag.indexOf('](') + 2, -1);
-    const path = /^(gifs|images)\/(.+)$/.exec(src ?? '');
-    return path ? [{ directory: path[1], file: path[2] }] : [];
-  });
-}
+export const posterFile = (file) => file.replace(/\.gif$/i, '.webp');
+export const posterPath = (file) => assetPath('posters', posterFile(file));
+export const clickToPlayPilotStems = new Set(['02-lv']);
 
 export function mdxMedia(source, label) {
   return [...source.matchAll(/<(Clip|Figure)\b((?:"[^"]*"|'[^']*'|[^"'<>])*)>/g)].map((match) => {
     const [, component, props] = match;
-    const file = /(?:^|\s)file="([^"]+)"/.exec(props)?.[1];
-    const alt = /(?:^|\s)alt="([^"]+)"/.exec(props)?.[1];
-    const folder = /(?:^|\s)directory="([^"]+)"/.exec(props)?.[1];
+    const attrs = new Map();
+    for (const attrMatch of props.matchAll(/([A-Za-z_][\w-]*)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|\{([^}]*)\}))?/g)) {
+      const [, name, dq, sq, expr] = attrMatch;
+      attrs.set(name, dq ?? sq ?? (expr !== undefined ? expr.trim() : true));
+    }
+    const file = typeof attrs.get('file') === 'string' ? attrs.get('file') : undefined;
+    const darkFile = component === 'Figure' && typeof attrs.get('darkFile') === 'string'
+      ? decodeHtml(attrs.get('darkFile'))
+      : undefined;
+    const alt = typeof attrs.get('alt') === 'string' ? attrs.get('alt') : undefined;
+    const folder = typeof attrs.get('directory') === 'string' ? attrs.get('directory') : undefined;
+    const rawClickToPlay = attrs.get('clickToPlay');
+    const clickToPlay = component === 'Clip' && (rawClickToPlay === true || rawClickToPlay === 'true');
     if (!file || !alt?.trim() || (folder && !['gifs', 'images'].includes(folder))) {
       const line = source.slice(0, match.index).split('\n').length;
       throw new Error(`${label}:${line}: media needs literal file and alt props and a valid directory.`);
@@ -86,6 +86,9 @@ export function mdxMedia(source, label) {
       component,
       directory: component === 'Clip' ? 'gifs' : folder ?? 'images',
       file: decodeHtml(file),
+      ...(darkFile ? { darkFile } : {}),
+      alt: decodeHtml(alt),
+      clickToPlay,
     };
   });
 }

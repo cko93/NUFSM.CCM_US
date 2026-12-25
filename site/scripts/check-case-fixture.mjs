@@ -3,12 +3,15 @@ import { stat } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { parse } from 'parse5';
 import config from '../astro.config.mjs';
-import { caseId, caseSource, convertCase } from './convert-case.mjs';
 import { moduleAssets } from './module-assets.mjs';
-import { sourceHtml, textBlocks } from './pilot-review.mjs';
-import { assetPath, attr, caseMdx, elements, hasAttr, qmdMedia, readText, site } from './pilot-source.mjs';
+import { textBlocks } from './pilot-review.mjs';
+import { assetPath, attr, caseMdx, elements, hasAttr, mdxMedia, normalize, readText, site } from './pilot-source.mjs';
 
-if (await readText(caseMdx) !== await convertCase()) throw new Error('M02 case fixture differs from its QMD conversion.');
+// CaseCard regression test: render the committed M02 Case 1 fixture through the real lesson
+// components and check its heading, ordered teaching text, closed interpretation and local clip.
+const caseId = 'case-1-hypotension-after-stemi';
+const caseTitle = 'Case 1: Hypotension after STEMI';
+const fixture = await readText(caseMdx);
 
 const dist = new URL('.astro/pilot/fixture-dist/', site);
 const route = '/m02-case-preview';
@@ -37,17 +40,24 @@ const cases = [...elements(html)].filter((node) => hasAttr(node, 'data-case'));
 if (cases.length !== 1) throw new Error('Expected exactly one rendered M02 case.');
 const [caseCard] = cases;
 const nodes = [...elements(caseCard)];
-const { title, lines } = await caseSource();
-const expected = await sourceHtml(`### ${title}\n${lines.join('\n').replace('**How does this change management?**\n', '**How does this change management?**\n\n')}`);
-const media = qmdMedia(lines.join('\n'));
-if (media.length !== 1) throw new Error('The M02 QMD case must reference one clip.');
+const media = mdxMedia(fixture, 'fixtures/02-lv-case-1.mdx');
+if (media.length !== 1) throw new Error('The M02 case fixture must reference one clip.');
 const path = assetPath(media[0].directory, media[0].file);
+const blocks = textBlocks(caseCard, () => '[Image]');
+const details = nodes.find((node) => node.tagName === 'details');
+const image = nodes.find((node) => node.tagName === 'img');
+// Teaching text and the clip must render in authored order, ending with the closed interpretation.
+const order = [caseTitle, 'Clinical scenario:', 'What exam would you perform?', '[Image]', 'What you see:', 'How does this change management?']
+  .map((text) => blocks.findIndex((block) => block.startsWith(text)));
 if (attr(caseCard, 'aria-labelledby') !== caseId
     || !nodes.some((node) => node.tagName === 'h3' && attr(node, 'id') === caseId)
-    || !nodes.some((node) => node.tagName === 'details' && !hasAttr(node, 'open'))
-    || !nodes.some((node) => node.tagName === 'img' && attr(node, 'src') === `${config.base}/${path}`)
-    || !(await stat(new URL(path, dist))).isFile()
-    || JSON.stringify(textBlocks(caseCard)) !== JSON.stringify(textBlocks(expected))) {
+    || blocks[0] !== caseTitle
+    || order.some((at, index) => at === -1 || (index > 0 && at <= order[index - 1]))
+    || !details || hasAttr(details, 'open')
+    || !details.childNodes.some((node) => node.tagName === 'summary' && normalize(textBlocks(node).join(' ')) === 'How does this change management?')
+    || textBlocks(details).length < 2
+    || attr(image ?? {}, 'src') !== `${config.base}/${path}` || normalize(attr(image ?? {}, 'alt') ?? '') !== normalize(media[0].alt)
+    || !(await stat(new URL(path, dist))).isFile()) {
   throw new Error('The M02 fixture is missing its case heading, ordered teaching text, disclosure, or local clip.');
 }
 

@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="840" height="256" viewBox="0 0 840 256" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="learning-path-title learning-path-desc" id="learning-path-root">
+        <title id="learning-path-title">Curriculum Learning Path</title>
+        <desc id="learning-path-desc">Three sequential curriculum groups moving from cardiac foundations (Modules 01 to 05) through lung, abdominal, and vascular ultrasound (Modules 06 to 08) to hemodynamic integration (Module 09).</desc>
+
+        <!-- Background -->
+  <defs>
+      <style>#learning-path-root { --color-paper: #ffffff;
+      --color-paper-2: #f1f1f1;
+      --color-ink: #000000;
+      --color-muted: #474747;
+      --color-accent: #1b1b1b;
+      --font-sans: Figtree, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, "SF Mono", Monaco, Consolas, "Liberation Mono", "Courier New", monospace; }
+      #learning-path-root { font-family: var(--font-sans); color: var(--color-ink); }
+      #learning-path-root .diagram-container { width: 100%; overflow-x: auto; }
+      @media print {
+#learning-path-root .diagram-container { overflow-x: visible; }
+}</style>
+  </defs>
+        <rect width="100%" height="100%" fill="#ffffff"/>
+
+        <!-- Header -->
+        <text x="24" y="22" fill="#474747" font-size="8.5" font-weight="500" font-family="ui-monospace, 'SF Mono', Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" letter-spacing="0.14em">CURRICULUM OVERVIEW</text>
+        <text x="24" y="42" fill="#000000" font-size="18" font-weight="600" font-family="Figtree, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">Curriculum Learning Path</text>
+
+        <!-- Contiguous 3-Stage Rail (x=24..816, 3 segments x 264px) -->
+        <g aria-hidden="true">
+          <rect x="24" y="56" width="264" height="24" fill="#000000" data-role="rail" data-step="cardiac" data-index="1" fill-opacity="0.05"/>
+          <rect x="288" y="56" width="264" height="24" fill="#000000" data-role="rail" data-step="multisystem" data-index="2" fill-opacity="0.09"/>
+          <rect x="552" y="56" width="264" height="24" fill="#d4d4d4" data-role="rail" data-step="integration" data-index="3" data-focal="true"/>
+          <line x1="552" y1="56" x2="816" y2="56" stroke="#1b1b1b" stroke-width="1"/>
+          <line x1="552" y1="80" x2="816" y2="80" stroke="#1b1b1b" stroke-width="1"/>
+        </g>
+
+        <!-- Stage Medallions (centered on 156, 420, 684) -->
+        <g aria-hidden="true">
+          <circle cx="156" cy="68" r="14" fill="#ffffff" stroke="#474747" stroke-width="1.2" data-role="medallion" data-step="cardiac"/>
+          <circle cx="420" cy="68" r="14" fill="#ffffff" stroke="#474747" stroke-width="1.2" data-role="medallion" data-step="multisystem"/>
+          <circle cx="684" cy="68" r="14" fill="#1b1b1b" stroke="#1b1b1b" stroke-width="1.5" data-role="medallion" data-step="integration" data-focal="true"/>
+        </g>
+        <g font-family="ui-monospace, 'SF Mono', Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="10" font-weight="600" text-anchor="middle">
+          <text x="156" y="72" fill="#000000" data-role="number" data-step="cardiac">01</text>
+          <text x="420" y="72" fill="#000000" data-role="number" data-step="multisystem">02</text>
+          <text x="684" y="72" fill="#ffffff" data-role="number" data-step="integration">03</text>
+        </g>
+
+        <!-- Stage 1 Card (x=32..280, w=248, cx=156) -->
+        <rect x="32" y="96" width="248" height="116" rx="6" fill="#f1f1f1" stroke="#474747" stroke-width="1"/>
+        <text x="156" y="116" fill="#474747" font-size="8.5" font-weight="600" font-family="ui-monospace, 'SF Mono', Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" text-anchor="middle" letter-spacing="0.10em">MODULES 01–05</text>
+        <text x="156" y="136" fill="#000000" font-size="11.5" font-weight="600" font-family="Figtree, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" text-anchor="middle">1 · Cardiac Foundations</text>
+        <line x1="48" y1="148" x2="264" y2="148" stroke="#d4d4d4" stroke-width="1"/>
+        <text x="156" y="168" fill="#474747" font-size="10" font-weight="400" font-family="Figtree, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" text-anchor="middle">Windows &amp; Acquisition · LV · RV</text>
+        <text x="156" y="186" fill="#474747" font-size="10" font-weight="400" font-family="Figtree, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" text-anchor="middle">Pericardium · IVC &amp; Volume</text>
+
+        <!-- Stage 2 Card (x=296..544, w=248, cx=420) -->
+        <rect x="296" y="96" width="248" height="116" rx="6" fill="#f1f1f1" stroke="#474747" stroke-width="1"/>
+        <text x="420" y="116" fill="#474747" font-size="8.5" font-weight="600" font-family="ui-monospace, 'SF Mono', Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" text-anchor="middle" letter-spacing="0.10em">MODULES 06–08</text>
+        <text x="420" y="136" fill="#000000" font-size="11" font-weight="600" font-family="Figtree, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" text-anchor="middle">2 · Lung, Abdominal &amp; Vascular</text>
+        <line x1="312" y1="148" x2="528" y2="148" stroke="#d4d4d4" stroke-width="1"/>
+        <text x="420" y="168" fill="#474747" font-size="10" font-weight="400" font-family="Figtree, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" text-anchor="middle">Lung Ultrasound · Abdominal</text>
+        <text x="420" y="186" fill="#474747" font-size="10" font-weight="400" font-family="Figtree, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" text-anchor="middle">Ultrasound · Vascular / DVT</text>
+
+        <!-- Stage 3 Card (x=560..808, w=248, cx=684, focal synthesis) -->
+        <rect x="560" y="96" width="248" height="116" rx="6" fill="#d4d4d4" stroke="#1b1b1b" stroke-width="1.5"/>
+        <text x="684" y="116" fill="#474747" font-size="8.5" font-weight="600" font-family="ui-monospace, 'SF Mono', Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" text-anchor="middle" letter-spacing="0.10em">MODULE 09</text>
+        <text x="684" y="136" fill="#000000" font-size="11.5" font-weight="600" font-family="Figtree, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" text-anchor="middle">3 · Integration</text>
+        <line x1="576" y1="148" x2="792" y2="148" stroke="#474747" stroke-width="1"/>
+        <text x="684" y="168" fill="#000000" font-size="10" font-weight="400" font-family="Figtree, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" text-anchor="middle">Shock &amp; Arrest · Four-Question</text>
+        <text x="684" y="186" fill="#000000" font-size="10" font-weight="400" font-family="Figtree, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" text-anchor="middle">Framework · Serial Trending</text>
+
+        <!-- Footer -->
+        <line x1="24" y1="226" x2="816" y2="226" stroke="#000000" stroke-width="1" stroke-opacity="0.08"/>
+        <text x="24" y="242" fill="#474747" font-size="9.5" font-weight="400" font-family="Figtree, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">Supplementary overview · No fixed pacing — open any module from the index below</text>
+      </svg>

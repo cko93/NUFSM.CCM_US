@@ -1,45 +1,11 @@
-import { mkdir, writeFile } from 'node:fs/promises';
-import { parse } from 'parse5';
-import {
-  anchorFile, attr, convertedModules, elements, normalize, normalizeQuotes, readText, repository, textContent,
-} from './pilot-source.mjs';
+import { normalize, normalizeQuotes } from './pilot-source.mjs';
 
-export async function publishedModule(stem) {
-  return parse(await readText(new URL(`docs/modules/${stem}.html`, repository)));
-}
-
-export async function snapshotAnchors(stem, html) {
-  html ??= await publishedModule(stem);
-  const nodes = [...elements(html)];
-  const main = nodes.find((node) => attr(node, 'id') === 'quarto-document-content');
-  const toc = nodes.find((node) => attr(node, 'id') === 'TOC');
-  if (!main || !toc) throw new Error(`${stem}: missing the published lesson or TOC.`);
-  const content = [...elements(main)];
-  const headings = content.filter((node) => attr(node, 'data-anchor-id')).map((node) => ({
-    id: attr(node, 'data-anchor-id'),
-    depth: Number(node.tagName[1]),
-    text: normalize(textContent(node)),
-  }));
-  const quiz = content.filter((node) => /^callout-\d+$/.test(attr(node, 'id') ?? '')
-    && (attr(node, 'class') ?? '').split(/\s+/).includes('callout-collapse')).map((node) => attr(node, 'id'));
-  const tocTargets = [...elements(toc)].filter((node) => attr(node, 'data-scroll-target')).map((node) => ({
-    id: attr(node, 'id'),
-    target: attr(node, 'data-scroll-target').slice(1),
-  }));
-  const tocIds = [...elements(toc)].map((node) => attr(node, 'id')).filter(Boolean);
-  const links = content.filter((node) => node.tagName === 'a' && attr(node, 'href') !== undefined)
-    .map((node) => attr(node, 'href'));
-  const covered = new Set([...headings.map(({ id }) => id), ...quiz]);
-  const extraIds = content.map((node) => attr(node, 'id')).filter((id) => id && !covered.has(id));
-  const ids = [...covered, ...extraIds, ...tocIds];
-  if (covered.size !== headings.length + quiz.length || new Set(ids).size !== ids.length
-      || ids.some((id) => nodes.filter((node) => attr(node, 'id') === id).length !== 1)
-      || tocTargets.some(({ target }) => !headings.some(({ id }) => id === target))) {
-    throw new Error(`${stem}: invalid IDs in published anchor baseline.`);
-  }
-  return { headings, quiz, extraIds, tocIds, tocTargets, links };
-}
-
+// The per-module snapshots in src/content/anchors/ record every heading, quiz disclosure, TOC and
+// lesson ID published by the Quarto site (captured from the rollback snapshot before cutover). They
+// are a published-URL contract for bookmarks and deep links: the build fails if any is lost. They
+// are no longer regenerated. Headings receive their legacy ID by matching depth and text, so to
+// rename a heading, change its `text` in the snapshot in the same PR and keep its `id`. Never drop a
+// published ID.
 export function legacyHeadings(inventory) {
   return () => ({
     name: 'pocus-legacy-heading-ids',
@@ -54,15 +20,4 @@ export function legacyHeadings(inventory) {
       },
     },
   });
-}
-
-if (import.meta.main) {
-  const [selected] = process.argv.slice(2);
-  const stems = (await convertedModules()).map(({ stem }) => stem);
-  if (selected && !stems.includes(selected)) throw new Error(`No converted module: ${selected}`);
-  for (const stem of selected ? [selected] : stems) {
-    const file = anchorFile(stem);
-    await mkdir(new URL('.', file), { recursive: true });
-    await writeFile(file, `${JSON.stringify(await snapshotAnchors(stem), null, 2)}\n`);
-  }
 }

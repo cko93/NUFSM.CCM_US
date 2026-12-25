@@ -1,0 +1,397 @@
+/* Competency Registry layout. Neutral tokens only; components bring their own styles. */
+.site-main:has(.registry) {
+  max-inline-size: 90rem;
+}
+
+.registry,
+.registry-header,
+.registry-section,
+.registry-focused,
+.registry-item,
+.registry-milestones,
+.registry-form,
+.registry-dialog {
+  display: grid;
+  gap: var(--spacing-3);
+  min-inline-size: 0;
+}
+
+.registry {
+  gap: var(--spacing-5);
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.registry-header {
+  gap: var(--spacing-2);
+}
+
+.registry-lede,
+.registry-section > p,
+.registry-form > p {
+  max-inline-size: 68ch;
+  color: var(--color-text-secondary);
+}
+
+.registry-return,
+.registry-actions,
+.registry-legend,
+.registry-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-2);
+}
+
+.registry-return {
+  gap: var(--spacing-2) var(--spacing-4);
+  font-size: 0.9375rem;
+}
+
+.registry-actions-end {
+  justify-content: flex-end;
+}
+
+.registry-notices:empty {
+  display: none;
+}
+
+.registry-h2 {
+  font-family: var(--font-family-heading);
+  font-size: 1.375rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.registry-fine,
+.registry-noscript {
+  font-size: 0.875rem;
+  color: var(--color-text-secondary);
+}
+
+.registry-savebar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-3);
+  min-block-size: 3.5rem;
+  padding: var(--spacing-2) var(--spacing-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-container);
+  background: var(--color-background-surface);
+  font-size: 0.9375rem;
+}
+
+.registry-savebar.is-error {
+  border-color: var(--color-border-error);
+  color: var(--color-text-error);
+  font-weight: 600;
+}
+
+.registry-stats {
+  display: grid;
+  gap: var(--spacing-3);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  margin: 0;
+}
+
+.registry-stats > div {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  padding: var(--spacing-3) var(--spacing-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-container);
+  background: var(--color-background-card);
+}
+
+.registry-stats dt {
+  font-size: 0.875rem;
+  color: var(--color-text-secondary);
+}
+
+.registry-stats dd {
+  margin: 0;
+  font-family: var(--font-family-heading);
+  font-size: 1.75rem;
+  font-weight: 700;
+}
+
+.registry-stats small {
+  font-size: 1rem;
+  color: var(--color-text-secondary);
+}
+
+.registry-legend {
+  gap: var(--spacing-2) var(--spacing-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.875rem;
+}
+
+.registry-legend li {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+}
+
+.registry-swatch {
+  inline-size: 1.125rem;
+  block-size: 1.125rem;
+  border: 1px solid var(--color-border-emphasized);
+  border-radius: var(--radius-inner);
+}
+
+/* Entrustment levels: one accent ramp, always paired with the number. */
+.registry :is(.l0, .l1, .l2, .l3, .l4) {
+  print-color-adjust: exact;
+}
+
+.registry .l0 { background: var(--color-background-surface); border-style: dashed; color: var(--color-text-secondary); }
+.registry .l1 { background: color-mix(in srgb, var(--color-accent) 12%, var(--color-background-surface)); color: var(--color-text-primary); }
+.registry .l2 { background: color-mix(in srgb, var(--color-accent) 28%, var(--color-background-surface)); color: var(--color-text-primary); }
+.registry .l3 { background: color-mix(in srgb, var(--color-accent) 70%, var(--color-background-surface)); color: var(--color-on-accent); }
+.registry .l4 { background: var(--color-accent); color: var(--color-on-accent); }
+
+.registry-level {
+  min-inline-size: 2.75rem;
+  min-block-size: 2.75rem;
+  border: 1px solid var(--color-border-emphasized);
+  border-radius: var(--radius-element);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.registry-matrix,
+.registry-roster {
+  overflow: auto;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-container);
+  background: var(--color-background-surface);
+}
+
+.registry-matrix {
+  max-block-size: min(75vh, 52rem);
+  /* Keeps a focused cell clear of the sticky header row and label column. */
+  scroll-padding-block-start: 6rem;
+  scroll-padding-inline-start: 20rem;
+}
+
+.registry-matrix table,
+.registry-roster table {
+  inline-size: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 0.875rem;
+}
+
+.registry-matrix :is(th, td),
+.registry-roster :is(th, td) {
+  padding: var(--spacing-2) var(--spacing-3);
+  border-block-end: 1px solid var(--color-border);
+  text-align: start;
+  vertical-align: middle;
+}
+
+.registry-matrix td {
+  min-inline-size: 8rem;
+  text-align: center;
+}
+
+.registry-matrix thead th {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 2;
+  background: var(--color-background-card);
+  text-align: center;
+}
+
+.registry-matrix thead th:first-child {
+  z-index: 3;
+  text-align: start;
+}
+
+.registry-matrix :is(th[scope="row"], thead th:first-child) {
+  position: sticky;
+  inset-inline-start: 0;
+  min-inline-size: 14rem;
+  max-inline-size: 20rem;
+}
+
+.registry-matrix th[scope="row"] {
+  z-index: 1;
+  background: var(--color-background-surface);
+  font-weight: 500;
+}
+
+.registry-matrix small,
+.registry-item small {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 400;
+  color: var(--color-text-secondary);
+}
+
+.registry-domain th {
+  background: var(--color-background-muted);
+  font-weight: 700;
+}
+
+.registry-domain th > span {
+  position: sticky;
+  inset-inline-start: var(--spacing-3);
+  display: inline-block;
+}
+
+.registry-scan {
+  display: grid;
+  justify-items: center;
+  gap: var(--spacing-1);
+}
+
+.registry-scan input,
+.registry-select {
+  box-sizing: border-box;
+  min-block-size: 2.75rem;
+  padding: var(--spacing-2) var(--spacing-3);
+  border: 1px solid var(--color-border-emphasized);
+  border-radius: var(--radius-element);
+  background: var(--color-background-surface);
+  color: var(--color-text-primary);
+  font: inherit;
+  color-scheme: inherit;
+}
+
+.registry-select {
+  inline-size: 100%;
+}
+
+.registry-scan input {
+  inline-size: 6rem;
+  text-align: center;
+}
+
+.registry-scan.is-met input {
+  border-color: var(--color-border-success);
+  font-weight: 700;
+}
+
+.registry-scan-note {
+  display: grid;
+  font-size: 0.75rem;
+  color: var(--color-text-secondary);
+}
+
+.registry-scan a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 2.75rem;
+  font-size: 0.8125rem;
+}
+
+.registry-segments {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(2.75rem, 1fr));
+  gap: var(--spacing-1);
+}
+
+.registry-segments [aria-pressed="false"] {
+  background: var(--color-background-surface);
+  border-style: solid;
+  color: var(--color-text-primary);
+  font-weight: 400;
+}
+
+.registry-segments [aria-pressed="true"] {
+  outline: 3px solid var(--color-text-primary);
+  outline-offset: -3px;
+}
+
+.registry-segments [aria-pressed="true"]:focus-visible {
+  outline: 3px solid var(--color-text-accent);
+  outline-offset: 2px;
+}
+
+.registry-cards {
+  display: grid;
+  gap: var(--spacing-4);
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+}
+
+.registry-code,
+.registry-codebox {
+  font-family: var(--font-family-code);
+  overflow-wrap: anywhere;
+}
+
+.registry-codebox {
+  padding: var(--spacing-3);
+  border: 2px dashed var(--color-border-emphasized);
+  border-radius: var(--radius-element);
+  font-size: 1.125rem;
+  text-align: center;
+  user-select: all;
+}
+
+.registry-roster-cards {
+  display: grid;
+  gap: var(--spacing-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.registry-row-actions {
+  gap: var(--spacing-1);
+}
+
+.registry-provenance {
+  padding-block-start: var(--spacing-4);
+  border-block-start: 1px solid var(--color-border);
+}
+
+@media (max-width: 47.99rem) {
+  /* 44px touch targets on phones. */
+  .registry :is(.registry-actions, .registry-savebar) button {
+    min-block-size: 2.75rem;
+  }
+}
+
+@media print {
+  .registry-toolbar,
+  .registry-savebar,
+  .registry-notices,
+  .registry-tools,
+  .registry-return,
+  .registry-hint,
+  .registry-row-actions,
+  .registry-scan a,
+  .registry button:not(.registry-level) {
+    display: none !important;
+  }
+
+  .registry-matrix,
+  .registry-roster {
+    max-block-size: none;
+    overflow: visible;
+  }
+
+  .registry-matrix :is(th, td) {
+    position: static !important;
+    min-inline-size: 0;
+    max-inline-size: none;
+    padding: var(--spacing-1);
+  }
+
+  .registry-matrix tr,
+  .registry-cards > * {
+    break-inside: avoid;
+  }
+
+  .registry textarea {
+    field-sizing: content;
+  }
+}

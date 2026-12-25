@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="880" height="340" viewBox="0 0 880 340" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="lung-acquisition-steps-dark-title lung-acquisition-steps-dark-desc" id="lung-acquisition-steps-dark-root">
+        <title id="lung-acquisition-steps-dark-title">Lung Ultrasound Acquisition Protocol</title>
+        <desc id="lung-acquisition-steps-dark-desc">Four sequential steps for lung ultrasound acquisition: probe and settings, pleura and landmarks, bilateral survey, and documentation with scan limits.</desc>
+
+        <!-- Background -->
+  <defs>
+      <style>#lung-acquisition-steps-dark-root { --color-paper: #262626;
+      --color-paper-2: #1b1b1b;
+      --color-ink: #ffffff;
+      --color-muted: #9e9e9e;
+      --color-accent: #f1f1f1;
+      --font-sans: Figtree, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, "SF Mono", Monaco, Consolas, "Liberation Mono", "Courier New", monospace; }
+      #lung-acquisition-steps-dark-root { font-family: var(--font-sans); color: var(--color-ink); }
+      #lung-acquisition-steps-dark-root .diagram-container { width: 100%; overflow-x: auto; }
+      @media print {
+#lung-acquisition-steps-dark-root .diagram-container { overflow-x: visible; }
+}</style>
+  </defs>
+        <rect width="100%" height="100%" fill="#262626"/>
+
+        <!-- Header -->
+        <text x="24" y="24" fill="#9e9e9e" font-size="9" font-weight="500" font-family="ui-monospace, 'SF Mono', Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" letter-spacing="0.14em">MODULE 06 · ACQUISITION WORKFLOW</text>
+        <text x="24" y="46" fill="#ffffff" font-size="18" font-weight="600" font-family="Figtree, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">Lung Ultrasound Acquisition Protocol</text>
+
+        <!-- Contiguous 4-Stage Rail (x=24..856, 4 segments x 208px) -->
+        <g aria-hidden="true">
+          <rect x="24" y="72" width="208" height="24" fill="#ffffff" data-role="rail" data-step="probe" data-index="1" fill-opacity="0.06"/>
+          <rect x="232" y="72" width="208" height="24" fill="#474747" data-role="rail" data-step="pleura" data-index="2" data-focal="true"/>
+          <line x1="232" y1="72" x2="440" y2="72" stroke="#f1f1f1" stroke-width="1"/>
+          <line x1="232" y1="96" x2="440" y2="96" stroke="#f1f1f1" stroke-width="1"/>
+          <rect x="440" y="72" width="208" height="24" fill="#ffffff" data-role="rail" data-step="survey" data-index="3" fill-opacity="0.11"/>
+          <rect x="648" y="72" width="208" height="24" fill="#ffffff" data-role="rail" data-step="document" data-index="4" fill-opacity="0.06"/>
+        </g>
+
+        <!-- Stage Medallions (centered on 128, 336, 544, 752) -->
+        <g aria-hidden="true">
+          <circle cx="128" cy="84" r="16" fill="#262626" stroke="#9e9e9e" stroke-width="1.2" data-role="medallion" data-step="probe"/>
+          <circle cx="336" cy="84" r="16" fill="#f1f1f1" stroke="#f1f1f1" stroke-width="1.5" data-role="medallion" data-step="pleura" data-focal="true"/>
+          <circle cx="544" cy="84" r="16" fill="#262626" stroke="#9e9e9e" stroke-width="1.2" data-role="medallion" data-step="survey"/>
+          <circle cx="752" cy="84" r="16" fill="#262626" stroke="#9e9e9e" stroke-width="1.2" data-role="medallion" data-step="document"/>
+        </g>
+        <g font-family="ui-monospace, 'SF Mono', Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="10" font-weight="600" text-anchor="middle">
+          <text x="128" y="88" fill="#ffffff" data-role="number" data-step="probe">01</text>
+          <text x="336" y="88" fill="#111111" data-role="number" data-step="pleura">02</text>
+          <text x="544" y="88" fill="#ffffff" data-role="number" data-step="survey">03</text>
+          <text x="752" y="88" fill="#ffffff" data-role="number" data-step="document">04</text>
+        </g>
+
+        <!-- Step 01 -->
+        <rect x="32" y="116" width="192" height="176" rx="6" fill="#1b1b1b" stroke="#9e9e9e" stroke-width="1"/>
+        <text x="128" y="136" fill="#ffffff" font-size="11" font-weight="600" font-family="Figtree, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" text-anchor="middle">01 · Probe &amp; Settings</text>
+        <line x1="44" y1="146" x2="212" y2="146" stroke="#525252" stroke-width="1"/>
+        <text x="44" y="166" fill="#9e9e9e" font-size="9.5" font-weight="400" font-family="Figtree, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">Linear (pleura) or</text>
+        <text x="44" y="182" fill="#9e9e9e" font-size="9.5" font-weight="400" font-family="Figtree, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">curvilinear/phased-array</text>
+        <text x="44" y="198" fill="#9e9e9e" font-size="9.5" font-weight="400" font-family="Figtree, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">(depth); supine/</text>
+        <text x="44" y="214" fill="#9e9e9e" font-size="9.5" font-weight="400" font-family="Figtree, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">semirecumbent; lung preset.</text>
+        <text x="44" y="230" fill="#9e9e9e" font-size="9.5" font-weight="400" font-family="Figtree, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">Disable harmonics/</text>
+        <text x="44" y="246" fill="#9e9e9e" font-size="9.5" font-weight="400" font-family="Figtree, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">compounding if artifacts</text>
+        <text x="44" y="262" fill="#9e9e9e" font-size="9.5" font-weight="400" font-family="Figtree, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">fade; focus near pleura.</text>
+
+        <!-- Step 02 (Focal Landmark Check) -->
+        <rect x="240" y="116" width="192" height="176" rx="6" fill="#474747" stroke="#f1f1f1" stroke-width="1.5"/>
+        <text x="336" y="136" fill="#ffffff" font-size="11" font-weight="600" font-family="Figtree, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" text-anchor="middle">02 · Pleura &amp; Landmarks</text>
+        <line x1="252" y1="146" x2="420" y2="146" stroke="#9e9e9e" stroke-width="1"/>
+        <text x="252" y="166" fill="#ffffff" font-size="9.5" font-weight="400" font-family="Figtree, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">Longitudinal, indicator</text>
+        <text x="252" y="182" fill="#ffffff" font-size="9.5" font-weight="400" font-family="Figtree, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">cephalad. Frame 2 ribs +</text>
+        <text x="252" y="198" fill="#ffffff" font-size="9.5" font-weight="400" font-family="Figtree, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">shadows; confirm pleura</text>
+        <text x="252" y="214" fill="#ffffff" font-size="9.5" font-weight="400" font-family="Figtree, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">(~0.5 cm deeper than</text>
+        <text x="252" y="230" fill="#ffffff" font-size="9.5" font-weight="400" font-family="Figtree, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">ribs, not fascia) &amp;</text>
+        <text x="252" y="246" fill="#ffffff" font-size="9.5" font-weight="400" font-family="Figtree, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">diaphragm / liver /</text>
+        <text x="252" y="262" fill="#ffffff" font-size="9.5" font-weight="400" font-family="Figtree, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">spleen at bases.</text>
+
+        <!-- Step 03 -->
+        <rect x="448" y="116" width="192" height="176" rx="6" fill="#1b1b1b" stroke="#9e9e9e" stroke-width="1"/>
+        <text x="544" y="136" fill="#ffffff" font-size="10" font-weight="600" font-family="Figtree, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" text-anchor="middle">03 · Bilateral Survey (R &amp; L)</text>
+        <line x1="460" y1="146" x2="628" y2="146" stroke="#525252" stroke-width="1"/>
+        <text x="460" y="166" fill="#9e9e9e" font-size="9.5" font-weight="400" font-family="Figtree, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">Rapid BLUE (upper, lower,</text>
+        <text x="460" y="182" fill="#9e9e9e" font-size="9.5" font-weight="400" font-family="Figtree, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">PLAPS) or 8-zone</text>
+        <text x="460" y="198" fill="#9e9e9e" font-size="9.5" font-weight="400" font-family="Figtree, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">anterolateral (R &amp; L</text>
+        <text x="460" y="214" fill="#9e9e9e" font-size="9.5" font-weight="400" font-family="Figtree, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">upper/lower, 4th ICS</text>
+        <text x="460" y="230" fill="#9e9e9e" font-size="9.5" font-weight="400" font-family="Figtree, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">boundary) + posterior</text>
+        <text x="460" y="246" fill="#9e9e9e" font-size="9.5" font-weight="400" font-family="Figtree, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">when safe; sweep for</text>
+        <text x="460" y="262" fill="#9e9e9e" font-size="9.5" font-weight="400" font-family="Figtree, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">focal lesions.</text>
+
+        <!-- Step 04 -->
+        <rect x="656" y="116" width="192" height="176" rx="6" fill="#1b1b1b" stroke="#9e9e9e" stroke-width="1"/>
+        <text x="752" y="136" fill="#ffffff" font-size="11" font-weight="600" font-family="Figtree, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" text-anchor="middle">04 · Document &amp; Limits</text>
+        <line x1="668" y1="146" x2="836" y2="146" stroke="#525252" stroke-width="1"/>
+        <text x="668" y="166" fill="#9e9e9e" font-size="9.5" font-weight="400" font-family="Figtree, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">Record position, O₂/vent,</text>
+        <text x="668" y="182" fill="#9e9e9e" font-size="9.5" font-weight="400" font-family="Figtree, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">settings, exact</text>
+        <text x="668" y="198" fill="#9e9e9e" font-size="9.5" font-weight="400" font-family="Figtree, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">interspaces &amp; loops.</text>
+        <text x="668" y="214" fill="#9e9e9e" font-size="9.5" font-weight="400" font-family="Figtree, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">Mark inaccessible zones</text>
+        <text x="668" y="230" fill="#9e9e9e" font-size="9.5" font-weight="400" font-family="Figtree, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">"Not assessed" — never</text>
+        <text x="668" y="246" fill="#9e9e9e" font-size="9.5" font-weight="400" font-family="Figtree, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">"normal".</text>
+
+        <!-- Footer -->
+        <line x1="24" y1="308" x2="856" y2="308" stroke="#ffffff" stroke-width="1" stroke-opacity="0.10"/>
+        <text x="24" y="326" fill="#9e9e9e" font-size="9.5" font-weight="400" font-family="Figtree, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">Use comparable probe/settings for serial trends · Incomplete or negative scan cannot exclude focal pneumonia or pneumothorax</text>
+      </svg>

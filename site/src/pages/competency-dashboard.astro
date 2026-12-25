@@ -1,0 +1,22 @@
+---
+import Registry from '../components/registry/Registry.tsx';
+import Shell from '../layouts/Shell.astro';
+import '../layouts/registry.css';
+import { siteUrl } from '../lib/site-url';
+import { apiEndpoint } from '../lib/worker';
+---
+
+<Shell title="Competency Registry" indexable={false}>
+  <Registry
+    client:load
+    apiBase={apiEndpoint}
+    curriculumHref={siteUrl('index.html#modules')}
+    logbookHref={siteUrl('case-logbook.html')}
+  />
+  <noscript>
+    <p class="registry-noscript">
+      The Competency Registry needs JavaScript to sign in and save assessments. The
+      <a href={siteUrl('index.html#modules')}>curriculum</a> works without it.
+    </p>
+  </noscript>
+</Shell>

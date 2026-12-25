@@ -1,4 +1,4 @@
-import { readdir, readFile } from 'node:fs/promises';
+import { readdir, readFile, stat } from 'node:fs/promises';
 import { extname, join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
@@ -8,8 +8,11 @@ import config from '../astro.config.mjs';
 import { moduleGroups } from '../src/lib/modules.ts';
 
 const dist = fileURLToPath(new URL('../dist/', import.meta.url));
-const publicDir = fileURLToPath(new URL('../public/', import.meta.url));
-const legacyAppRoutes = new Set(['case-logbook.html', 'competency-dashboard.html']);
+// Rebuilt apps hydrate on load, so their client:load islands count as initial JS.
+const appRoutes = new Map([
+  ['case-logbook.html', { cap: 220 * 1024, name: 'Logbook', dialogs: 'ConfirmDialogs', dialogsLabel: 'confirm dialogs' }],
+  ['competency-dashboard.html', { cap: 250 * 1024, name: 'Registry', dialogs: 'RegistryDialogs', dialogsLabel: 'dialogs' }],
+]);
 const origin = 'https://static.invalid';
 const base = `${config.base.replace(/\/$/, '')}/`;
 const cssCap = 60 * 1024;
@@ -57,7 +60,7 @@ function* dynamicImports(node) {
   }
 }
 
-async function measureDeferredEntry(route, initial, inlineModules, label, pattern) {
+async function measureDeferredEntry(route, initial, inlineModules, label, pattern, { sharesRuntime = false } = {}) {
   const entries = new Set();
   const sources = [...inlineModules, ...[...initial].map((url) => [url, assets.get(url).source])];
   for (const [from, source] of sources) {
@@ -68,11 +71,13 @@ async function measureDeferredEntry(route, initial, inlineModules, label, patter
   }
   if (entries.size !== 1) throw new Error(`${route} must have one dynamic ${label} entry.`);
 
+  const [entry] = entries;
+  if (initial.has(entry)) throw new Error(`${route} loads ${label} before activation.`);
   const chunks = new Set();
-  await addAsset([...entries][0], origin, 'module', chunks);
+  await addAsset(entry, origin, 'module', chunks);
   // Vite shares its loader and the curriculum manifest with small initial scripts.
   // React, Astryx, and feature code must stay deferred.
-  if ([...chunks].some((chunk) => initial.has(chunk) && !/\/(?:preload-helper|modules)[.-][^/]+\.js$/.test(chunk))) {
+  if (!sharesRuntime && [...chunks].some((chunk) => initial.has(chunk) && !/\/(?:preload-helper|modules)[.-][^/]+\.js$/.test(chunk))) {
     throw new Error(`${route} loads ${label} or one of its dependencies before activation.`);
   }
   const bytes = assetBytes([...chunks].filter((chunk) => !initial.has(chunk)));
@@ -83,8 +88,12 @@ async function measureDeferredEntry(route, initial, inlineModules, label, patter
 const measureQuiz = (route, initial, inlineModules) =>
   measureDeferredEntry(route, initial, inlineModules, 'Quiz feedback', /(?:^|\/)QuizFeedback[.-][^/]+\.js$/);
 
-const measureChat = (route, initial, inlineModules) =>
-  measureDeferredEntry(route, initial, inlineModules, 'Chat assistant', /(?:^|\/)ChatAssistant[.-][^/]+\.js$/);
+const measureChat = (route, initial, inlineModules, options) =>
+  measureDeferredEntry(route, initial, inlineModules, 'Chat assistant', /(?:^|\/)ChatAssistant[.-][^/]+\.js$/, options);
+
+// Export/import helpers load on first use; they must stay out of the initial app bundle.
+const measureTransfer = (route, initial, inlineModules, name) =>
+  measureDeferredEntry(route, initial, inlineModules, `${name} export/import`, /(?:^|\/)transfer[.-][^/]+\.js$/, { sharesRuntime: true });
 
 function importedStylesheets(source) {
   const css = source.replace(/\/\*[\s\S]*?\*\//g, '');
@@ -127,33 +136,26 @@ async function measureRoute(path) {
   const rawBuffer = await readFile(path);
   const html = parseHtml(rawBuffer.toString('utf8'));
 
-  if (legacyAppRoutes.has(file)) {
-    const sourceBuffer = await readFile(join(publicDir, file));
-    if (!rawBuffer.equals(sourceBuffer)) {
-      throw new Error(`dist/${file} differs from public/${file}; legacy apps must be copied byte-for-byte.`);
-    }
-    let inlineCss = 0;
-    let inlineJs = 0;
-    for (const node of elements(html)) {
-      if (node.tagName === 'style') inlineCss += gzipBytes(text(node));
-      if (node.tagName === 'script' && !node.attrs.some(({ name }) => name === 'src')) {
-        inlineJs += gzipBytes(text(node));
-      }
-    }
-    console.log(`${route}: ${kib(inlineCss)} KiB inline CSS, ${kib(inlineJs)} KiB inline JS (unchanged phase-1 app baseline; ${kib(gzipBytes(rawBuffer))} KiB total gzip)`);
-    return;
-  }
-
   const css = new Set();
   const initial = new Set();
   const inlineModules = [];
   const scriptPreloads = [];
   const islands = [];
+  const posters = new Set();
+  const pilotGifs = new Set();
+  let posterRefs = 0;
   let inlineCss = 0;
   let inlineJs = 0;
 
   for (const node of elements(html)) {
     const attrs = Object.fromEntries(node.attrs.map(({ name, value }) => [name, value]));
+    if (node.tagName === 'figure' && attrs['data-clip-mode'] === 'click-to-play' && attrs['data-clip-src']) {
+      pilotGifs.add(localUrl(attrs['data-clip-src'], url));
+    }
+    if (node.tagName === 'img' && attrs.src && attrs.src.includes('/modules/posters/')) {
+      posters.add(localUrl(attrs.src, url));
+      posterRefs++;
+    }
     if (node.tagName === 'style' && attrs.media !== 'print') {
       const source = text(node);
       inlineCss += gzipBytes(source);
@@ -182,6 +184,16 @@ async function measureRoute(path) {
     if (node.tagName === 'astro-island' && attrs['component-url']) islands.push(attrs);
   }
   for (const href of scriptPreloads) await addAsset(href, url, 'script', initial);
+  const app = appRoutes.get(file);
+  if (app) {
+    const loaded = islands.filter((island) => island.client === 'load');
+    if (!loaded.length) throw new Error(`${route} must hydrate its app island with client:load.`);
+    for (const island of loaded) {
+      for (const entry of ['component-url', 'renderer-url', 'before-hydration-url']) {
+        if (island[entry]) await addAsset(island[entry], url, 'module', initial);
+      }
+    }
+  }
 
   const cssBytes = assetBytes(css) + inlineCss;
   const initialBytes = assetBytes(initial) + inlineJs;
@@ -192,9 +204,29 @@ async function measureRoute(path) {
   }
   if (file.startsWith('modules/')) {
     assertBudget(`${route} initial JS`, initialBytes, 20 * 1024);
+    if (posters.size) {
+      let posterRawBytes = 0;
+      for (const posterUrl of posters) {
+        const name = decodeURIComponent(new URL(posterUrl).pathname.slice(base.length));
+        posterRawBytes += (await stat(join(dist, name))).size;
+      }
+      let gifRawBytes = 0;
+      for (const gifUrl of pilotGifs) {
+        const name = decodeURIComponent(new URL(gifUrl).pathname.slice(base.length));
+        gifRawBytes += (await stat(join(dist, name))).size;
+      }
+      console.log(`  Click-to-play posters: ${posters.size} distinct (${posterRefs} embeds), ${kib(posterRawBytes)} KiB total (defers ${(gifRawBytes / (1024 * 1024)).toFixed(2)} MiB distinct GIFs)`);
+    }
     await measureQuiz(route, initial, inlineModules);
   }
-  await measureChat(route, initial, inlineModules);
+  if (app) {
+    assertBudget(`${route} initial JS`, initialBytes, app.cap);
+    const islandSources = [...initial].map((chunk) => [chunk, assets.get(chunk).source]);
+    await measureTransfer(route, initial, [...inlineModules, ...islandSources], app.name);
+    await measureDeferredEntry(route, initial, [...inlineModules, ...islandSources], `${app.name} ${app.dialogsLabel}`,
+      new RegExp(`(?:^|/)${app.dialogs}[.-][^/]+\\.js$`), { sharesRuntime: true });
+  }
+  await measureChat(route, initial, inlineModules, { sharesRuntime: Boolean(app) });
   if (initial.has(new URL(searchEntry, origin).href)) {
     throw new Error(`${route} loads Pagefind before search intent.`);
   }

@@ -111,6 +111,37 @@
   border-radius: var(--radius-inner);
 }
 
+.figure-scroll-region {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  border-radius: var(--radius-inner);
+}
+
+.figure-scroll-region picture,
+.figure-scroll-region img {
+  display: block;
+}
+
+@media (max-width: 40rem) {
+  .figure-scroll-region img {
+    min-inline-size: 36rem;
+  }
+}
+
+@media print {
+  .figure-scroll-region {
+    overflow: visible;
+  }
+
+  .figure-scroll-region img {
+    min-inline-size: 0;
+  }
+}
+
+.figure-long-desc {
+  margin-block-start: var(--spacing-2);
+}
+
 .still {
   max-inline-size: var(--figure-width, 100%);
   margin-inline: auto;
@@ -131,6 +162,34 @@
   width: 100%;
   height: 100%;
   border-radius: var(--radius-inner);
+}
+
+.clip-frame .clip-animated {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: contain;
+  border-radius: var(--radius-inner);
+}
+
+.clip-pilot[data-clip-state="loading"] .clip-animated {
+  visibility: hidden;
+}
+
+.clip-pilot[data-clip-state="playing"] .clip-poster {
+  visibility: hidden;
+}
+
+.clip-pilot[data-clip-state="error"] .clip-status {
+  color: var(--color-error, var(--color-text-primary));
+}
+
+.clip-pilot .clip-status,
+.clip-pilot .clip-status:empty {
+  min-block-size: 1.5em;
+  line-height: 1.5;
+  margin-block: var(--spacing-2) 0;
 }
 
 html[data-reduced-clips] .clip:not([data-clip-state]) img,
@@ -220,4 +279,7 @@ html[data-reduced-clips] .clip:not([data-clip-state]) img,
   .lesson-layout { display: block; }
   .lesson-button, .module-toc, [data-quiz-feedback] { display: none; }
   .lesson-media { break-inside: avoid; }
+  .clip-pilot .clip-animated { display: none; }
+  .clip-pilot .clip-poster,
+  .clip-pilot[data-clip-state="playing"] .clip-poster { visibility: visible; }
 }

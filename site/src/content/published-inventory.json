@@ -1,14 +1,19 @@
 {
-  "description": "Explicit owner-approved dispositions for legacy Quarto docs/ files not referenced by module MDX, plus phase-1 switchover exceptions.",
+  "description": "Owner-approved dispositions for every file published by the legacy Quarto docs/ site (the rollback snapshot), plus phase-1 switchover exceptions. docs/ was removed from main in PR 8; the rollback snapshot is the tagged commit below, and its exact per-file manifest is src/content/rollback-baseline.sha256.txt.",
+  "rollbackSnapshot": {
+    "tag": "rollback-quarto-pr0-2026-12-15",
+    "commit": "bfdeffa",
+    "sha256": "38664eb8d4f49495683782cf4c2ce94e926d1d088924ddd0351f55687e5231cc",
+    "fileCount": 138,
+    "totalBytes": 131478580,
+    "manifest": "src/content/rollback-baseline.sha256.txt"
+  },
   "phase1Exceptions": {
     "legacyAppsNoReturnLink": {
       "confirmed": true,
       "confirmedDate": "2026-12-15",
-      "files": [
-        "case-logbook.html",
-        "competency-dashboard.html"
-      ],
-      "notes": "Owner confirmed phase-1 exception: both legacy apps remain strictly byte-for-byte unchanged with no back-to-curriculum link until phase-2 rebuilds (PRs 9-10)."
+      "files": [],
+      "notes": "Closed. The phase-1 exception let the legacy apps ship byte-for-byte unchanged with no back-to-curriculum link until their phase-2 rebuilds. PR 9 rebuilt case-logbook.html and PR 10 rebuilt competency-dashboard.html in Astro at the same URLs, so no file is excepted."
     },
     "riskGateRoute": {
       "disposition": "drop-approved",
@@ -96,6 +101,14 @@
       "inCredits": false,
       "disposition": "keep",
       "notes": "Owner approved keeping published URL (2026-12-15). Staged from source modules/gifs/ into site/dist/; unembedded and uncredited pending future review."
+    },
+    {
+      "path": "modules/images/plax-landmarks.svg",
+      "bytes": 3665,
+      "inSource": false,
+      "inCredits": false,
+      "disposition": "drop-approved",
+      "notes": "Owner approved dropping redundant plax-landmarks.svg (2026-12-25); PLAX.svg remains the complete PLAX anatomy view."
     }
   ]
 }

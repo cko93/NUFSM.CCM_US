@@ -1,6 +1,7 @@
 ---
 import { Button } from '@astryxdesign/core/Button';
 import type { MarkdownHeading } from 'astro';
+import Figure from '../components/lesson/Figure.astro';
 import Shell from '../layouts/Shell.astro';
 import { moduleGroups, modules } from '../lib/modules';
 import { siteAssetUrl, siteUrl } from '../lib/site-url';
@@ -27,6 +28,18 @@ const getHeadings = import.meta.glob<() => MarkdownHeading[]>('../content/module
         <Button className="site-action" label="Resume" variant="primary" size="lg" href={start} />
       </span>
     </div>
+  </section>
+
+  <section class="learning-path" aria-labelledby="learning-path-heading">
+    <h2 id="learning-path-heading">Curriculum overview</h2>
+    <Figure
+      file="learning-path.svg"
+      darkFile="learning-path-dark.svg"
+      alt="Three-stage curriculum learning path: Group 1 Cardiac Foundations (Modules 01–05), Group 2 Lung, Abdominal and Vascular Ultrasound (Modules 06–08), and Group 3 Shock and Arrest Integration (Module 09), with no fixed pacing."
+      credit="home-learning-path"
+      maxWidth={840}
+      scrollLabel="Curriculum learning path overview"
+    />
   </section>
 
   <section class="module-index" aria-labelledby="modules">
@@ -93,9 +106,53 @@ const getHeadings = import.meta.glob<() => MarkdownHeading[]>('../content/module
     min-block-size: 44px;
   }
 
+  .learning-path,
   .module-index,
   .tools {
     margin-block-start: var(--spacing-8);
+  }
+
+  .learning-path :global(.lesson-media) {
+    background: var(--color-background-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-container);
+    padding: var(--spacing-3);
+    margin-block-start: var(--spacing-3);
+  }
+
+  .learning-path :global(.lesson-media img) {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+    border-radius: var(--radius-inner);
+  }
+
+  .learning-path :global(.figure-scroll-region) {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    border-radius: var(--radius-inner);
+  }
+
+  .learning-path :global(.media-credit) {
+    margin-block-start: var(--spacing-2);
+    color: var(--color-text-secondary);
+    font-size: 0.875rem;
+  }
+
+  @media (max-width: 40rem) {
+    .learning-path :global(.figure-scroll-region img) {
+      min-inline-size: 36rem;
+    }
+  }
+
+  @media print {
+    .learning-path :global(.figure-scroll-region) {
+      overflow: visible;
+    }
+
+    .learning-path :global(.figure-scroll-region img) {
+      min-inline-size: 0;
+    }
   }
 
   .module-group {

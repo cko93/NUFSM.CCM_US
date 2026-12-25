@@ -8,6 +8,7 @@ import Answer from '../../components/lesson/Answer.astro';
 import Callout from '../../components/lesson/Callout.astro';
 import CaseCard from '../../components/lesson/CaseCard.astro';
 import Clip from '../../components/lesson/Clip.astro';
+import Figure from '../../components/lesson/Figure.astro';
 import ModuleLink from '../../components/lesson/ModuleLink.astro';
 import Question from '../../components/lesson/Question.astro';
 import Quiz from '../../components/lesson/Quiz.astro';
@@ -51,6 +52,30 @@ RV dilation and septal flattening suggest abnormal RV loading/function. Consider
 Interpret IVC diameter and respiration with ventilation, effort, and other right-sided findings. They can contribute to RA pressure assessment, but do not alone establish fluid responsiveness or tolerance. Use a suitable dynamic test and assess congestion; see <ModuleLink module="05">Module 5</ModuleLink>.
 
 <Clip file="Septal Dyskinesis (Subcostal View).gif" alt="Septal dyskinesis on subcostal view — example of RV/LV interaction" credit="m09-septal-dyskinesis" />
+
+<Figure
+  file="shock-arrest-framework.svg"
+  darkFile="shock-arrest-framework-dark.svg"
+  alt="Bedside echo decision flowchart: undifferentiated shock enters the four-question sequence (pericardium, LV, RV, IVC), discordant-views fallback, and serial reassessment loop; a separate cardiac arrest caveat notes that intra-arrest POCUS is an optional, targeted exam by an experienced operator for a suspected reversible cause only, without adding or prolonging CPR pauses."
+  credit="m09-shock-arrest-framework"
+  maxWidth={880}
+  caption="Four-question bedside echo framework for undifferentiated shock, with a separate cardiac arrest caveat for optional targeted intra-arrest POCUS, fallback for discordant/poor views, and serial reassessment."
+  scrollLabel="Bedside echo in shock and cardiac arrest flowchart"
+>
+  <details slot="description" class="lesson-answer">
+    <summary>Text description of the shock and cardiac arrest flowchart</summary>
+    <p><strong>Clinical trigger (four-question workflow):</strong> Undifferentiated shock.</p>
+    <p><strong>Cardiac arrest caveat (not a routine four-question exam):</strong> Intra-arrest POCUS is an optional, targeted exam performed by an experienced operator for a suspected reversible cause only. Prepare the probe before a scheduled rhythm check and never add or prolong interruptions in chest compressions.</p>
+    <ol>
+      <li><strong>Pericardium &amp; tamponade?</strong> If clinically supported, activate definitive drainage while continuing resuscitation (Module 04). Isolated echo signs do not establish tamponade.</li>
+      <li><strong>LV systolic function?</strong> Reduced EF does not establish cardiac output or the sole shock mechanism; a hyperdynamic LV can still have low stroke volume (Module 02).</li>
+      <li><strong>RV size &amp; function?</strong> RV dilation or D-sign raises concern for PE, ARDS, RV ischemia, or pulmonary hypertension; avoid large empiric fluid loads (Module 03).</li>
+      <li><strong>IVC &amp; congestion?</strong> Interpret with ventilation and patient effort; use dynamic testing for fluid responsiveness and assess venous congestion (Module 05).</li>
+    </ol>
+    <p><strong>Insufficient or discordant views:</strong> If windows are poor or findings conflict, integrate perfusion, ECG, laboratories, and comprehensive echo rather than forcing a single phenotype.</p>
+    <p><strong>Serial reassessment:</strong> Intervene and reassess serially across shifts, trending EF category, RV:LV ratio, IVC, and tamponade resolution. Authored module prose remains the full clinical context.</p>
+  </details>
+</Figure>
 
 ---
 

@@ -22,8 +22,8 @@ const onModule = path.startsWith(siteAssetUrl('modules/'));
 const search = siteUrl('search.html');
 const primaryLinks = [
   { label: 'Curriculum', href: home, current: onHome, active: onModule },
-  { label: 'Case Logbook', href: siteAssetUrl('case-logbook.html') },
-  { label: 'Competency Registry', href: siteAssetUrl('competency-dashboard.html') },
+  { label: 'Case Logbook', href: siteAssetUrl('case-logbook.html'), current: path === siteAssetUrl('case-logbook.html') || path === siteUrl('case-logbook.html') },
+  { label: 'Competency Registry', href: siteAssetUrl('competency-dashboard.html'), current: path === siteAssetUrl('competency-dashboard.html') || path === siteUrl('competency-dashboard.html') },
 ];
 const secondaryLinks = [
   { label: 'About', href: siteUrl('about.html') },
@@ -52,11 +52,23 @@ const secondaryLinks = [
           // Keep System when storage is unavailable.
         }
 
+        function syncThemedFigures() {
+          const media = preference === 'dark'
+            ? 'screen'
+            : preference === 'light'
+              ? 'not all'
+              : 'screen and (prefers-color-scheme: dark)';
+          for (const source of document.querySelectorAll('picture[data-themed-figure] > source[data-theme-source]')) {
+            source.setAttribute('media', media);
+          }
+        }
+
         function applyTheme() {
           root.dataset.themePreference = preference;
           root.dataset.theme = preference === 'system'
             ? (system.matches ? 'dark' : 'light')
             : preference;
+          syncThemedFigures();
         }
 
         function syncPickers() {
@@ -64,10 +76,16 @@ const secondaryLinks = [
             select.value = preference;
             select.disabled = false;
           }
+          syncThemedFigures();
         }
 
         applyTheme();
         system.addEventListener('change', applyTheme);
+        window.addEventListener('beforeprint', () => {
+          for (const img of document.querySelectorAll('figure.lesson-media img[loading="lazy"]')) {
+            img.loading = 'eager';
+          }
+        });
         document.addEventListener('DOMContentLoaded', syncPickers);
         document.addEventListener('change', (event) => {
           const select = event.target;
