@@ -1,7 +1,7 @@
 {
   "description": "Reviewed per-module MDX counts: media = Clip references (modules/gifs/), figures = Figure references (modules/images/), quiz = QuizItem pairs. Update with npm run snapshot:counts only for an intended, reviewed content change.",
   "totals": {
-    "media": 101,
+    "media": 127,
     "figures": 21,
     "quiz": 49
   },
@@ -97,7 +97,7 @@
     {
       "number": "07",
       "stem": "09-abdominal",
-      "media": 7,
+      "media": 23,
       "figures": 0,
       "quiz": 5,
       "quizIds": [
@@ -111,7 +111,7 @@
     {
       "number": "08",
       "stem": "10-dvt",
-      "media": 4,
+      "media": 11,
       "figures": 0,
       "quiz": 5,
       "quizIds": [
@@ -125,7 +125,7 @@
     {
       "number": "09",
       "stem": "06-integration",
-      "media": 5,
+      "media": 8,
       "figures": 1,
       "quiz": 5,
       "quizIds": [
