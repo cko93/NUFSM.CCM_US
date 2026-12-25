@@ -1,6 +1,6 @@
 import { existsSync } from 'node:fs';
 import { parse, parseFragment } from 'parse5';
-import { attr, elements, modules, normalize, posterFile, readText, repository, site, textContent } from './pilot-source.mjs';
+import { assetPath, attr, elements, hasAttr, mdxMedia, modules, normalize, posterFile, readText, repository, site, textContent } from './pilot-source.mjs';
 
 export const creditsMdx = new URL('src/content/credits.mdx', site);
 const anchorFile = new URL('src/content/anchors/credits.json', site);
@@ -20,7 +20,7 @@ export async function moduleCredits() {
   for (const row of rows) {
     const id = attr(row, 'id');
     const [title, contributor] = cells(row).map(label);
-    if (!/^m\d{2}-[a-z\d-]+$/.test(id) || !title || !contributor || Object.hasOwn(credits, id)) {
+    if (!/^(?:m\d{2}|home)-[a-z\d-]+$/.test(id) || !title || !contributor || Object.hasOwn(credits, id)) {
       throw new Error(`credits.mdx: invalid or duplicate credit row ${id}`);
     }
     credits[id] = {
@@ -101,11 +101,31 @@ export async function checkCredits(dist) {
   let clipCount = 0;
   let matchedCount = 0;
   const base = '/NUFSM.CCM_US/';
-  for (const { stem } of modules) {
-    const route = `modules/${stem}.html`;
+  const homeFigures = mdxMedia(await readText(new URL('src/pages/index.astro', site)), 'src/pages/index.astro');
+  const pagesToCheck = ['index.html', ...modules.map(({ stem }) => `modules/${stem}.html`)];
+  for (const route of pagesToCheck) {
     const lesson = parse(await readText(new URL(route, dist)));
-    const mediaWithCredit = [...elements(lesson)].filter((node) => attr(node, 'class')?.split(/\s+/).includes('lesson-media')
-      && [...elements(node)].some((child) => attr(child, 'data-pilot-added') === 'media attribution'));
+    const allMedia = [...elements(lesson)].filter((node) => attr(node, 'class')?.split(/\s+/).includes('lesson-media'));
+    if (route === 'index.html') {
+      if (allMedia.length !== homeFigures.length) {
+        throw new Error(`index.html: rendered ${allMedia.length} figures, expected ${homeFigures.length}.`);
+      }
+      for (const [index, ref] of homeFigures.entries()) {
+        const fig = allMedia[index];
+        if (![...elements(fig)].some((child) => attr(child, 'data-pilot-added') === 'media attribution')) {
+          throw new Error(`index.html: figure ${ref.file} is missing media attribution credit.`);
+        }
+        if (ref.darkFile) {
+          const darkSource = [...elements(fig)].find((node) => node.tagName === 'source' && hasAttr(node, 'data-theme-source'));
+          const expectedSrcset = base + assetPath(ref.directory, ref.darkFile);
+          if (!darkSource || attr(darkSource, 'media') !== 'screen and (prefers-color-scheme: dark)'
+              || attr(darkSource, 'srcset') !== expectedSrcset) {
+            throw new Error(`index.html: figure ${ref.file} is missing valid dark source ${expectedSrcset}.`);
+          }
+        }
+      }
+    }
+    const mediaWithCredit = allMedia.filter((node) => [...elements(node)].some((child) => attr(child, 'data-pilot-added') === 'media attribution'));
     for (const clip of mediaWithCredit) {
       const credits = [...elements(clip)].filter((node) => attr(node, 'data-pilot-added') === 'media attribution');
       const creditLinks = credits.flatMap(links);
@@ -130,6 +150,13 @@ export async function checkCredits(dist) {
       }
       const id = row && attr(row, 'id');
       if (!rowFiles.get(id)?.includes(file)) throw new Error(`${route}: ${file} links to credit row ${id}, which does not list it`);
+      const darkSource = [...elements(clip)].find((node) => node.tagName === 'source' && hasAttr(node, 'data-theme-source'));
+      if (darkSource) {
+        const darkFile = decodeURIComponent((attr(darkSource, 'srcset') ?? '').split('/').pop());
+        if (!darkFile || !rowFiles.get(id)?.includes(darkFile)) {
+          throw new Error(`${route}: dark variant ${darkFile} links to credit row ${id}, which does not list it`);
+        }
+      }
       matchedCount++;
     }
   }

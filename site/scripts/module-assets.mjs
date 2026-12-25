@@ -1,11 +1,12 @@
 import { createReadStream } from 'node:fs';
 import { copyFile, mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import { extname } from 'node:path';
+import { parseFragment } from 'parse5';
 import publishedInventory from '../src/content/published-inventory.json' with { type: 'json' };
 import { creditsMdx, moduleCredits } from './credits.mjs';
 import {
-  anchorFile, assetPath, caseMdx, clickToPlayPilotStems, convertedModules, frontmatter, mdxMedia, moduleMdx, modules,
-  posterFile, posterPath, readText, repository, site,
+  anchorFile, assetPath, attr, caseMdx, clickToPlayPilotStems, convertedModules, elements, frontmatter, mdxMedia, moduleMdx, modules,
+  posterFile, posterPath, readText, repository, site, textContent,
 } from './pilot-source.mjs';
 
 const contentId = 'virtual:pocus-content';
@@ -84,7 +85,7 @@ async function inventory(references) {
     })),
   ])));
   const entries = new Map();
-  for (const { file, directory, component, clickToPlay } of references) {
+  for (const { file, darkFile, directory, component, clickToPlay } of references) {
     const path = assetPath(directory, file);
     if (!directories[directory]?.has(file) || /[/\\]/.test(file)) {
       throw new Error(`Missing exact source filename: modules/${directory}/${file}`);
@@ -101,6 +102,57 @@ async function inventory(references) {
       }
       entry = { width, height, type: mimeTypes[extension], bytes: bytes.byteLength };
       entries.set(path, entry);
+    }
+    if (darkFile) {
+      const darkExt = extname(darkFile).toLowerCase();
+      if (darkExt !== '.svg' || !directories[directory]?.has(darkFile) || /[/\\]/.test(darkFile)) {
+        throw new Error(`Missing or non-SVG dark variant: modules/${directory}/${darkFile}`);
+      }
+      const dPath = assetPath(directory, darkFile);
+      let dEntry = entries.get(dPath);
+      if (!dEntry) {
+        const dBytes = await readFile(new URL(dPath, repository));
+        const [dWidth, dHeight] = dimensions(dBytes, darkExt) ?? [];
+        if (!Number.isSafeInteger(dWidth) || !Number.isSafeInteger(dHeight) || dWidth <= 0 || dHeight <= 0) {
+          throw new Error(`Cannot determine intrinsic dimensions: ${dPath}`);
+        }
+        dEntry = { width: dWidth, height: dHeight, type: mimeTypes[darkExt], bytes: dBytes.byteLength };
+        entries.set(dPath, dEntry);
+      }
+      if (dEntry.width !== entry.width || dEntry.height !== entry.height) {
+        throw new Error(`Dark variant dimensions ${dEntry.width}x${dEntry.height} differ from light ${entry.width}x${entry.height}: ${dPath}`);
+      }
+      for (const svgPath of [path, dPath]) {
+        const svg = await readFile(new URL(svgPath, repository), 'utf8');
+        const root = [...elements(parseFragment(svg))].find((node) => node.tagName === 'svg');
+        const labelledBy = attr(root ?? {}, 'aria-labelledby')?.trim();
+        if (!root || attr(root, 'role') !== 'img' || !labelledBy) {
+          throw new Error(`Themed diagram SVG missing role="img" or aria-labelledby: ${svgPath}`);
+        }
+        const labeledIds = labelledBy.split(/\s+/);
+        const ids = [...elements(root)].map((node) => attr(node, 'id')).filter((id) => id !== undefined);
+        if (ids.some((id) => !id) || new Set(ids).size !== ids.length) {
+          throw new Error(`Themed diagram SVG contains empty or duplicate IDs: ${svgPath}`);
+        }
+        for (const id of labeledIds) {
+          if (!ids.includes(id)) throw new Error(`Themed diagram SVG missing aria-labelledby target #${id}: ${svgPath}`);
+        }
+        const childElements = (root.childNodes ?? []).filter((node) => node.tagName);
+        const [titleNode, descNode] = childElements;
+        if (titleNode?.tagName !== 'title' || descNode?.tagName !== 'desc'
+            || !textContent(titleNode).trim() || !textContent(descNode).trim()) {
+          throw new Error(`Themed diagram SVG must start with non-empty <title> and <desc>: ${svgPath}`);
+        }
+        const titleId = attr(titleNode, 'id');
+        const descId = attr(descNode, 'id');
+        if (!titleId || !descId || !labeledIds.includes(titleId) || !labeledIds.includes(descId)) {
+          throw new Error(`Themed diagram SVG aria-labelledby must reference both <title> and <desc> IDs: ${svgPath}`);
+        }
+        if (/northwestern/i.test(svg)) {
+          throw new Error(`Themed diagram SVG contains disallowed institutional text: ${svgPath}`);
+        }
+      }
+      entry.dark = dPath;
     }
     if (clickToPlay) {
       const pFile = posterFile(file);
@@ -166,8 +218,11 @@ export async function validateManifest() {
 }
 
 async function compiledInventory(includeFixture) {
-  const files = (await readdir(new URL('src/content/modules/', site)))
-    .filter((name) => name.endsWith('.mdx')).map((name) => new URL(`src/content/modules/${name}`, site));
+  const files = [
+    ...(await readdir(new URL('src/content/modules/', site)))
+      .filter((name) => name.endsWith('.mdx')).map((name) => new URL(`src/content/modules/${name}`, site)),
+    new URL('src/pages/index.astro', site),
+  ];
   if (includeFixture) files.push(caseMdx);
   const refs = await Promise.all(files.map(async (file) => mdxMedia(await readText(file), file.pathname)));
   return inventory(refs.flat());

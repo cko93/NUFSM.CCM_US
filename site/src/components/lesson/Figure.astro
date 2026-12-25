@@ -4,20 +4,41 @@ import { lessonMedia } from '../../lib/lesson-media';
 
 interface Props {
   file: string;
+  darkFile?: string;
   alt: string;
   credit?: string;
   directory?: 'gifs' | 'images';
   maxWidth?: number;
   caption?: string;
+  scrollLabel?: string;
 }
 
-const { file, alt, credit, directory = 'images', maxWidth, caption } = Astro.props;
+const { file, darkFile, alt, credit, directory = 'images', maxWidth, caption, scrollLabel } = Astro.props;
 const { url, width, height } = lessonMedia(directory, file);
+const darkUrl = darkFile ? lessonMedia(directory, darkFile).url : undefined;
 ---
 
 <figure class="lesson-media still" style={maxWidth ? `--figure-width: ${maxWidth}px` : undefined}>
-  <img src={url} {alt} {width} {height} loading="lazy" decoding="async" />
+  {scrollLabel ? (
+    <div class="figure-scroll-region" tabindex="0" role="region" aria-label={scrollLabel}>
+      {darkUrl ? (
+        <picture data-themed-figure>
+          <source data-theme-source media="screen and (prefers-color-scheme: dark)" srcset={darkUrl} />
+          <img src={url} {alt} {width} {height} loading="lazy" decoding="async" />
+        </picture>
+      ) : (
+        <img src={url} {alt} {width} {height} loading="lazy" decoding="async" />
+      )}
+    </div>
+  ) : darkUrl ? (
+    <picture data-themed-figure>
+      <source data-theme-source media="screen and (prefers-color-scheme: dark)" srcset={darkUrl} />
+      <img src={url} {alt} {width} {height} loading="lazy" decoding="async" />
+    </picture>
+  ) : (
+    <img src={url} {alt} {width} {height} loading="lazy" decoding="async" />
+  )}
   {(caption || Astro.slots.has('default')) && <figcaption>{caption}<slot /></figcaption>}
-  {Astro.slots.has('description') && <div><slot name="description" /></div>}
+  {Astro.slots.has('description') && <div class="figure-long-desc"><slot name="description" /></div>}
   {credit && <CreditLink {credit} {alt} />}
 </figure>

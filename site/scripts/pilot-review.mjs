@@ -198,7 +198,7 @@ async function reviewModuleBuild(dist, number, stem, mdx, { htmlByPath, creditId
   if (renderedImages.length !== expectedAssets.length) {
     errors.push(`Rendered ${renderedImages.length} images but the MDX authors ${expectedAssets.length}.`);
   }
-  for (const [index, { component, directory, file, alt, clickToPlay }] of expectedAssets.entries()) {
+  for (const [index, { component, directory, file, darkFile, alt, clickToPlay }] of expectedAssets.entries()) {
     const path = assetPath(directory, file);
     const element = renderedImages[index];
     const asset = assets[path];
@@ -228,6 +228,19 @@ async function reviewModuleBuild(dist, number, stem, mdx, { htmlByPath, creditId
         || attr(element, 'loading') !== 'lazy' || attr(element, 'decoding') !== 'async' || !attr(element, 'alt')?.trim()
         || !(await stat(new URL(path, dist)).catch(() => undefined))?.isFile()) {
       errors.push(`Invalid, missing or out-of-order rendered asset: ${path}`);
+    }
+    if (darkFile) {
+      const dPath = assetPath(directory, darkFile);
+      const picture = element?.parentNode;
+      const source = picture?.tagName === 'picture'
+        ? [...elements(picture)].find((node) => node.tagName === 'source' && hasAttr(node, 'data-theme-source'))
+        : undefined;
+      if (!source || !hasAttr(picture, 'data-themed-figure')
+          || attr(source, 'media') !== 'screen and (prefers-color-scheme: dark)'
+          || attr(source, 'srcset') !== base + dPath
+          || !(await stat(new URL(dPath, dist)).catch(() => undefined))?.isFile()) {
+        errors.push(`Invalid or missing dark themed figure source: ${dPath}`);
+      }
     }
     if (element && normalize(alt) !== normalize(attr(element, 'alt') ?? '')) {
       errors.push(`Rendered alt text differs from the MDX: ${path}`);
