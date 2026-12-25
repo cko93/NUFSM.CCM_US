@@ -101,6 +101,14 @@
       "inCredits": false,
       "disposition": "keep",
       "notes": "Owner approved keeping published URL (2026-12-15). Staged from source modules/gifs/ into site/dist/; unembedded and uncredited pending future review."
+    },
+    {
+      "path": "modules/images/plax-landmarks.svg",
+      "bytes": 3665,
+      "inSource": false,
+      "inCredits": false,
+      "disposition": "drop-approved",
+      "notes": "Owner approved dropping redundant plax-landmarks.svg (2026-12-25); PLAX.svg remains the complete PLAX anatomy view."
     }
   ]
 }

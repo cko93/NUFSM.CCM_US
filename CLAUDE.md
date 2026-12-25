@@ -60,7 +60,7 @@ Use the lesson components — never raw `<img>` tags or Markdown image syntax. T
 
 ```mdx
 <Clip file="exact filename.gif" alt="What the clip teaches" credit="m02-anterior-wall" />
-<Figure file="plax-landmarks.svg" alt="What the diagram teaches" credit="m01-plax-landmarks" maxWidth={500} />
+<Figure file="PLAX.svg" alt="What the diagram teaches" maxWidth={500} />
 <Figure directory="gifs" file="Abnormal EPSS M-mode.png" alt="What the still shows" credit="m02-epss" />
 ```
 

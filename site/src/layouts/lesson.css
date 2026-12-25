@@ -111,6 +111,37 @@
   border-radius: var(--radius-inner);
 }
 
+.figure-scroll-region {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  border-radius: var(--radius-inner);
+}
+
+.figure-scroll-region picture,
+.figure-scroll-region img {
+  display: block;
+}
+
+@media (max-width: 40rem) {
+  .figure-scroll-region img {
+    min-inline-size: 36rem;
+  }
+}
+
+@media print {
+  .figure-scroll-region {
+    overflow: visible;
+  }
+
+  .figure-scroll-region img {
+    min-inline-size: 0;
+  }
+}
+
+.figure-long-desc {
+  margin-block-start: var(--spacing-2);
+}
+
 .still {
   max-inline-size: var(--figure-width, 100%);
   margin-inline: auto;

@@ -71,6 +71,9 @@ export function mdxMedia(source, label) {
       attrs.set(name, dq ?? sq ?? (expr !== undefined ? expr.trim() : true));
     }
     const file = typeof attrs.get('file') === 'string' ? attrs.get('file') : undefined;
+    const darkFile = component === 'Figure' && typeof attrs.get('darkFile') === 'string'
+      ? decodeHtml(attrs.get('darkFile'))
+      : undefined;
     const alt = typeof attrs.get('alt') === 'string' ? attrs.get('alt') : undefined;
     const folder = typeof attrs.get('directory') === 'string' ? attrs.get('directory') : undefined;
     const rawClickToPlay = attrs.get('clickToPlay');
@@ -83,6 +86,7 @@ export function mdxMedia(source, label) {
       component,
       directory: component === 'Clip' ? 'gifs' : folder ?? 'images',
       file: decodeHtml(file),
+      ...(darkFile ? { darkFile } : {}),
       alt: decodeHtml(alt),
       clickToPlay,
     };
